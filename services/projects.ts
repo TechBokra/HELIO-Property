@@ -38,7 +38,15 @@ const parseProjectQueryOptions = (cityIdOrContext?: string | ProjectQueryOptions
             'fetchImpl' in cityIdOrContext ||
             'client' in cityIdOrContext)
     ) {
-        return cityIdOrContext as ProjectQueryOptions;
+        // React Query v5 calls queryFn(context) and that context has a `client` field
+        // (the QueryClient). Only a real database client (with .from) is accepted.
+        const opts = { ...(cityIdOrContext as any) };
+        if ('client' in opts && typeof opts.client?.from !== 'function') delete opts.client;
+        if ('signal' in opts || 'queryKey' in opts) {
+            const { cityId, publicOnly, forceRefresh, forceSupabase, fetchImpl, client } = opts;
+            return { cityId, publicOnly, forceRefresh, forceSupabase, fetchImpl, client } as ProjectQueryOptions;
+        }
+        return opts as ProjectQueryOptions;
     }
     return {};
 };
