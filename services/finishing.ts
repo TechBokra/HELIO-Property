@@ -1,4 +1,4 @@
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { 
     FinishingService, 
     FinishingPricingTier, 
@@ -274,7 +274,7 @@ export const getFinishingServices = async (
 ): Promise<FinishingService[]> => {
     const includeInactive = Boolean(options?.includeInactive);
     const forceRefresh = Boolean(options?.forceRefresh);
-    const customClient = options?.client;
+    const customClient = resolveDbClient(options?.client, undefined as any);
     const cacheKey = includeInactive ? 'all' : 'active';
     const now = Date.now();
 
@@ -385,7 +385,7 @@ export const saveFinishingServices = async (
         ]);
     }
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const nowIso = new Date().toISOString();
 
     const normalized = services.map((s, idx) => {
@@ -473,7 +473,7 @@ export const deleteFinishingService = async (
             Permission.MANAGE_SITE_CONTENT,
         ]);
     }
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const { error } = await dbClient
         .from('finishing_services')
         .delete()

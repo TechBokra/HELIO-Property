@@ -1,4 +1,4 @@
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import type { DecorationCategory } from '../types';
 
 export const DECORATION_MANAGER_ID = 'f476c295-e80a-41ca-a63b-61ff2f579f71';
@@ -11,7 +11,7 @@ const mapCategoryFromDb = (row: any): DecorationCategory => ({
 });
 
 export const getDecorationCategories = async (options?: { client?: any; throwOnError?: boolean }): Promise<DecorationCategory[]> => {
-    const readClient = options?.client || supabasePublic;
+    const readClient = resolveDbClient(options?.client, supabasePublic);
     try {
         const { data, error } = await readClient
             .from('decoration_categories')

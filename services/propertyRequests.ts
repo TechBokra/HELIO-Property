@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { supabase, resolveDbClient } from '../lib/supabase';
 import { getAllRequests, getRequestById, updateRequest, deleteRequest, addRequest } from './requests';
 import {
     addProperty,
@@ -96,7 +96,7 @@ export const approvePropertyListingRequest = async (
         Permission.MANAGE_ALL_PROPERTIES,
     ]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const request = await getRequestById(requestId, { client: dbClient });
     if (!request) {
         throw new Error('Listing request was not found.');

@@ -1,4 +1,4 @@
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { Permission, type Project } from '../types';
 import { projectsData } from '../data/projects';
 import { requireAnyPermission } from './authGuard';
@@ -14,7 +14,7 @@ export interface ProjectQueryOptions {
 }
 
 const getReadClient = (overrideClient?: any) => {
-    if (overrideClient) return overrideClient;
+    if (overrideClient && typeof overrideClient.from === 'function') return overrideClient;
     try {
         const user = useAuthStore.getState().currentUser;
         if (user && !user.isDemo) {
@@ -332,7 +332,7 @@ export const addProject = async (
 ): Promise<Project> => {
     requireAnyPermission([Permission.MANAGE_ALL_PROJECTS, Permission.MANAGE_OWN_PROJECTS]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const dbPayload: Record<string, any> = {
         partner_id: project.partnerId,
         name_ar: project.name.ar,
@@ -365,7 +365,7 @@ export const updateProject = async (
 ): Promise<Project | undefined> => {
     requireAnyPermission([Permission.MANAGE_ALL_PROJECTS, Permission.MANAGE_OWN_PROJECTS]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const dbUpdates: Record<string, any> = {};
     if (updates.partnerId) dbUpdates.partner_id = updates.partnerId;
     if (updates.name) {
@@ -397,7 +397,7 @@ export const updateProject = async (
 export const deleteProject = async (projectId: string, options?: { client?: any }): Promise<boolean> => {
     requireAnyPermission([Permission.MANAGE_ALL_PROJECTS, Permission.MANAGE_OWN_PROJECTS]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const { error } = await dbClient.from('projects').delete().eq('id', projectId);
     if (error) {
         throw error;

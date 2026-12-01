@@ -1,5 +1,5 @@
 
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { createAccountOnServer } from './credentials';
 import { Role, Permission, type Partner, type PartnerStatus, type PartnerRequest, type AdminPartner, type SubscriptionPlan, type PartnerType } from '../types';
 import { mapPartnerTypeToRole } from '../data/permissions';
@@ -116,7 +116,7 @@ export const getAllPartners = async (options?: { client?: any }): Promise<Partne
 
     const fetchPromise = (async (): Promise<Partner[]> => {
         try {
-            const client = options?.client || supabasePublic;
+            const client = resolveDbClient(options?.client, supabasePublic);
             const { data, error } = await client
                 .from('partners')
                 .select('*')
@@ -163,7 +163,7 @@ export const getAllPartnersForAdmin = async (): Promise<AdminPartner[]> => {
 
 export const getPartnerById = async (id: string, options?: { client?: any }): Promise<Partner | undefined> => {
     try {
-        const client = options?.client || supabasePublic;
+        const client = resolveDbClient(options?.client, supabasePublic);
         const { data, error } = await client
             .from('partners')
             .select('*')
@@ -302,7 +302,7 @@ export const addPartner = async (
     options?: { client?: any }
 ): Promise<Partner> => {
     let newPartnerId: string;
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
 
     if (options?.client && (request as any).id && !String((request as any).id).startsWith('req-')) {
         newPartnerId = (request as any).id;
@@ -355,7 +355,7 @@ export const addPartner = async (
 
 export const addInternalUser = async (userData: any, options?: { client?: any }): Promise<AdminPartner> => {
     requirePermission(Permission.MANAGE_USERS);
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     let newId: string;
 
     if (options?.client && userData.id) {
@@ -408,7 +408,7 @@ export const updatePartner = async (
     updates: any,
     options?: { client?: any; throwOnError?: boolean }
 ): Promise<boolean> => {
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const dbUpdates: any = {};
     if (updates.nameAr !== undefined) dbUpdates.name_ar = updates.nameAr;
     if (updates.nameEn !== undefined) dbUpdates.name_en = updates.nameEn;
