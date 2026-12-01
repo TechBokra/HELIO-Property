@@ -1,5 +1,5 @@
 
-import { supabase } from '../lib/supabase';
+import { supabase, resolveDbClient } from '../lib/supabase';
 import { RequestType, Role, Permission, OperationalStatus } from '../types';
 import type { Request, RequestStatus, Lead, LeadMessage, RequestHistoryEntry, UnifiedRequest, OperationalDomain, OperationalMetrics, Partner } from '../types';
 import { addNotification } from './notifications';
@@ -134,7 +134,7 @@ export const getRequestById = async (
     options?: { client?: any }
 ): Promise<Request | undefined> => {
     try {
-        const dbClient = options?.client || supabase;
+        const dbClient = resolveDbClient(options?.client, supabase);
         const { data, error } = await dbClient
             .from('requests')
             .select('*')
@@ -362,7 +362,7 @@ export const updateRequest = async (
         Permission.MANAGE_DECORATIONS_LEADS
     ]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const dbUpdates: any = {};
     if (updates.status !== undefined) dbUpdates.status = updates.status;
     if (updates.assignedTo !== undefined) dbUpdates.assigned_to = updates.assignedTo;

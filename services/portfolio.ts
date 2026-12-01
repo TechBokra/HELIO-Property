@@ -1,4 +1,4 @@
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import type { PortfolioItem } from '../types';
 import { resolveServiceReferenceCode } from '../utils/propertyFormShared';
 
@@ -18,7 +18,7 @@ const mapPortfolioFromDb = (row: any): PortfolioItem => ({
 });
 
 export const getAllPortfolioItems = async (options?: { client?: any; throwOnError?: boolean }): Promise<PortfolioItem[]> => {
-    const readClient = options?.client || supabasePublic;
+    const readClient = resolveDbClient(options?.client, supabasePublic);
     const { data, error } = await readClient
         .from('portfolio_items')
         .select('*')
@@ -37,7 +37,7 @@ export const getAllPortfolioItems = async (options?: { client?: any; throwOnErro
 
 export const getPortfolioByPartnerId = async (partnerId: string, options?: { client?: any }): Promise<PortfolioItem[]> => {
     if (!partnerId) return [];
-    const readClient = options?.client || supabasePublic;
+    const readClient = resolveDbClient(options?.client, supabasePublic);
     const { data, error } = await readClient
         .from('portfolio_items')
         .select('*')
@@ -54,7 +54,7 @@ export const getPortfolioByPartnerId = async (partnerId: string, options?: { cli
 
 export const getPortfolioItemById = async (itemId: string, options?: { client?: any }): Promise<PortfolioItem | undefined> => {
     if (!itemId) return undefined;
-    const readClient = options?.client || supabasePublic;
+    const readClient = resolveDbClient(options?.client, supabasePublic);
     const { data, error } = await readClient
         .from('portfolio_items')
         .select('*')
@@ -69,7 +69,7 @@ export const addPortfolioItem = async (
     item: Omit<PortfolioItem, 'id'>,
     options?: { client?: any }
 ): Promise<PortfolioItem> => {
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const dbPayload: any = {
         partner_id: item.partnerId,
         category_id: item.categoryId || null,
@@ -103,7 +103,7 @@ export const updatePortfolioItem = async (
     updates: Partial<PortfolioItem>,
     options?: { client?: any }
 ): Promise<PortfolioItem | undefined> => {
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const dbUpdates: any = {};
     if (updates.partnerId !== undefined) dbUpdates.partner_id = updates.partnerId;
     if (updates.categoryId !== undefined) dbUpdates.category_id = updates.categoryId || null;
@@ -138,7 +138,7 @@ export const updatePortfolioItem = async (
 };
 
 export const deletePortfolioItem = async (itemId: string, options?: { client?: any }): Promise<boolean> => {
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const { error } = await dbClient
         .from('portfolio_items')
         .delete()

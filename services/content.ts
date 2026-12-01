@@ -1,4 +1,4 @@
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { Permission, type SiteContent } from '../types';
 import { siteContentData as fallbackData } from '../data/content';
 import { requirePermission } from './authGuard';
@@ -296,7 +296,7 @@ export interface ContentServiceOptions {
 export const getContent = async (options?: ContentServiceOptions): Promise<SiteContent> => {
     const now = Date.now();
     const forceRefresh = Boolean(options?.forceRefresh);
-    const customClient = options?.client;
+    const customClient = resolveDbClient(options?.client, undefined as any);
 
     if (!forceRefresh && !customClient && cachedContent && (now - cachedContent.timestamp) < CACHE_TTL_MS) {
         return cachedContent.data;
@@ -355,7 +355,7 @@ export const updateContent = async (
         return getContent({ forceRefresh: true, client: options?.client });
     }
 
-    const dbClient = options?.client ?? supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const sanitizedPatch = sanitizeContentPayload(updates);
     let savedRawContent: any = null;
 

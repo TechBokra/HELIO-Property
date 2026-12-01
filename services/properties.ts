@@ -1,4 +1,4 @@
-import { supabase, supabasePublic } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { getAllPartners, getPartnerById } from './partners';
 import { getAllProjects, getProjectById } from './projects';
 import {
@@ -1216,7 +1216,7 @@ export const addProperty = async (
         Permission.MANAGE_OWN_PROPERTIES,
     ]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const id =
         typeof crypto !== 'undefined' && crypto.randomUUID
             ? crypto.randomUUID()
@@ -1322,7 +1322,7 @@ export const updateProperty = async (
         Permission.MANAGE_OWN_PROPERTIES,
     ]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const now = new Date().toISOString();
     const existing = await getPropertyById(propertyId, { client: options?.client, forceSupabase: true }).catch(() => undefined);
 
@@ -1495,7 +1495,7 @@ export const deleteProperty = async (propertyId: string, options?: { client?: an
         Permission.MANAGE_OWN_PROPERTIES,
     ]);
 
-    const dbClient = options?.client || supabase;
+    const dbClient = resolveDbClient(options?.client, supabase);
     const { error } = await dbClient.from('properties').delete().eq('id', propertyId);
     if (error) {
         console.error('Error deleting property:', error);

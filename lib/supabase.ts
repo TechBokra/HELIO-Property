@@ -63,3 +63,12 @@ export const supabasePublic = createClient({
     auth: { url: authUrl, allowAnonymous: true },
     dataApi: { url: dataApiUrl },
 });
+
+/**
+ * Returns `candidate` only when it is a real database client. Service functions are often
+ * passed straight to React Query as `queryFn`, which calls them with a QueryFunctionContext
+ * whose `client` is the QueryClient (no `.from`), so a naive `options?.client || fallback`
+ * picks the wrong object and every query fails with "x.from is not a function".
+ */
+export const resolveDbClient = <T>(candidate: unknown, fallback: T): T =>
+    candidate && typeof (candidate as { from?: unknown }).from === 'function' ? (candidate as T) : fallback;
