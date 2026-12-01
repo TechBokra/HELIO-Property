@@ -19,6 +19,19 @@ import { propertiesData } from '../data/properties';
 import { requireAnyPermission } from './authGuard';
 import { useAuthStore } from '../store/useAuthStore';
 
+/** Arabic labels for finishing values stored in English (properties.finishing_status). */
+const FINISHING_STATUS_AR: Record<string, string> = {
+    'core & shell': 'طوب أحمر',
+    'core and shell': 'طوب أحمر',
+    'semi finished': 'نصف تشطيب',
+    'fully finished': 'تشطيب كامل',
+    'super lux': 'سوبر لوكس',
+    'ultra super lux': 'ألترا سوبر لوكس',
+    'luxury': 'تشطيب فاخر',
+    'furnished': 'مفروش',
+};
+const normalizeFinishingKey = (value: string) => value.trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
+
 export interface PropertyQueryOptions {
     cityId?: string;
     publicOnly?: boolean;
@@ -458,7 +471,7 @@ export const mapPropertyFromDb = (row: any): Property => {
         finishingStatus: row.finishing_status
             ? {
                   en: row.finishing_status,
-                  ar: row.finishing_status,
+                  ar: FINISHING_STATUS_AR[normalizeFinishingKey(row.finishing_status)] || row.finishing_status,
               }
             : undefined,
 

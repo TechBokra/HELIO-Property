@@ -1,6 +1,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { getOptimizedImageUrl } from '../../utils/imageUtils';
+import { useLanguage } from '../shared/LanguageContext';
 
 interface StackedImageGalleryProps {
   images: string[];
@@ -9,6 +10,7 @@ interface StackedImageGalleryProps {
 }
 
 const StackedImageGallery: React.FC<StackedImageGalleryProps> = ({ images, onImageClick, alt }) => {
+  const { language } = useLanguage();
   if (!images || images.length === 0) {
     return null;
   }
@@ -75,7 +77,7 @@ const StackedImageGallery: React.FC<StackedImageGalleryProps> = ({ images, onIma
       aria-label="Image gallery, click to open full view"
     >
       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center pointer-events-none z-20">
-        <span className="text-white text-xl font-bold text-shadow">View Gallery</span>
+        <span className="text-white text-xl font-bold text-shadow">{language === 'ar' ? 'عرض كل الصور' : 'View Gallery'}</span>
       </div>
       {images.map((src, index) => {
         const isActive = index === activeIndex;

@@ -103,6 +103,24 @@ export const invalidatePartnersCache = () => {
     inFlightPartnersPromise = null;
 };
 
+/**
+ * Columns visitors (anonymous role) may read from partners. Emails and internal fields are
+ * granted only to signed-in roles, so an anonymous `select('*')` is refused (42501) and we
+ * retry with this list.
+ */
+export const PUBLIC_PARTNER_COLUMNS =
+    'id,name_en,name_ar,description_en,description_ar,image_url,type,role,status,subscription_plan,display_type,contact_methods,parent_id,allowed_cities,profile_kind,created_at,updated_at';
+
+export const isColumnPermissionError = (error: any): boolean =>
+    Boolean(error) && (error.code === '42501' || /permission denied/i.test(String(error.message || '')));
+
+/** Runs a partners query with all columns, falling back to the public columns for visitors. */
+export const selectPartnersWithFallback = async <T>(run: (columns: string) => PromiseLike<{ data: T; error: any }>) => {
+    const full = await run('*');
+    if (!isColumnPermissionError(full.error)) return full;
+    return run(PUBLIC_PARTNER_COLUMNS);
+};
+
 export const getAllPartners = async (options?: { client?: any }): Promise<Partner[]> => {
     const useCache = !options?.client;
     const now = Date.now();
@@ -117,10 +135,9 @@ export const getAllPartners = async (options?: { client?: any }): Promise<Partne
     const fetchPromise = (async (): Promise<Partner[]> => {
         try {
             const client = resolveDbClient(options?.client, supabasePublic);
-            const { data, error } = await client
-                .from('partners')
-                .select('*')
-                .order('created_at', { ascending: false });
+            const { data, error } = await selectPartnersWithFallback((columns) =>
+                client.from('partners').select(columns).order('created_at', { ascending: false })
+            );
 
             if (error) {
                 console.warn('Notice fetching partners from Supabase, using fallback:', error.message || error);
@@ -164,11 +181,9 @@ export const getAllPartnersForAdmin = async (): Promise<AdminPartner[]> => {
 export const getPartnerById = async (id: string, options?: { client?: any }): Promise<Partner | undefined> => {
     try {
         const client = resolveDbClient(options?.client, supabasePublic);
-        const { data, error } = await client
-            .from('partners')
-            .select('*')
-            .eq('id', id)
-            .maybeSingle();
+        const { data, error } = await selectPartnersWithFallback((columns) =>
+            client.from('partners').select(columns).eq('id', id).maybeSingle()
+        );
 
         if (error) {
             console.warn('Notice fetching partner by ID from Supabase, checking fallback:', error.message || error);

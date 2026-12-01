@@ -111,7 +111,6 @@ const PROJECT_SELECT_SQL = `
 const PARTNER_SELECT_SQL = `
     SELECT
         pr.id,
-        pr.email,
         pr.name_en,
         pr.name_ar,
         pr.description_en,
