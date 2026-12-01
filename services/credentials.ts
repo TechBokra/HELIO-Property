@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase';
+import { supabase, resolveNeonUrls } from '../lib/supabase';
 import { Permission, Role } from '../types';
 import { requireAnyPermission } from './authGuard';
 
@@ -190,4 +190,35 @@ export const createAccountOnServer = async (
         throw new Error(data.error || 'تعذر إنشاء الحساب.');
     }
     return data.userId as string;
+};
+
+/**
+ * Changes the signed-in user's own password (Neon Auth / Better Auth `change-password`).
+ * The current password is required by the auth service. Other sessions stay signed in.
+ */
+export const changeOwnPassword = async (currentPassword: string, newPassword: string): Promise<void> => {
+    if (!currentPassword) {
+        throw new Error('أدخل كلمة المرور الحالية لتغييرها.');
+    }
+    if (!newPassword || newPassword.length < 8) {
+        throw new Error('يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل.');
+    }
+    const { authUrl } = resolveNeonUrls();
+    const res = await fetch(`${authUrl}/change-password`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword, revokeOtherSessions: false }),
+    });
+    if (!res.ok) {
+        const body: any = await res.json().catch(() => ({}));
+        const code = String(body?.code || '');
+        if (code === 'PASSWORD_TOO_SHORT') throw new Error('كلمة المرور الجديدة قصيرة جداً (8 أحرف على الأقل).');
+        if (code === 'PASSWORD_TOO_LONG') throw new Error('كلمة المرور الجديدة طويلة جداً.');
+        if (code === 'INVALID_PASSWORD' || code === 'INVALID_EMAIL_OR_PASSWORD') {
+            throw new Error('كلمة المرور الحالية غير صحيحة.');
+        }
+        if (res.status === 401) throw new Error('انتهت الجلسة. سجّل الدخول من جديد ثم حاول مرة أخرى.');
+        throw new Error(body?.message || `تعذر تغيير كلمة المرور (HTTP ${res.status}).`);
+    }
 };

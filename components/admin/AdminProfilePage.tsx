@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { updateUser } from '../../services/partners';
+import { changeOwnPassword } from '../../services/credentials';
 import { useToast } from '../shared/ToastContext';
 import { useLanguage } from '../shared/LanguageContext';
 import { Button } from '../ui/Button';
@@ -17,7 +18,7 @@ import { uploadFile } from '../../services/upload';
 const uploadImage = (file: File): Promise<string> => uploadFile(file, { folder: 'partners' });
 
 const AdminProfilePage: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const t_dash = t.dashboard;
     const { currentUser } = useAuth();
     const { showToast } = useToast();
@@ -36,6 +37,7 @@ const AdminProfilePage: React.FC = () => {
                 nameEn: user.name,
                 email: user.email,
                 password: '',
+                currentPassword: '',
             });
             setLogoPreview(currentUser.imageUrl);
         }
@@ -77,16 +79,23 @@ const AdminProfilePage: React.FC = () => {
             }
         }
         
+        const isArPw = language === 'ar';
+        if (data.password) {
+            try {
+                await changeOwnPassword(data.currentPassword || '', data.password);
+                showToast(isArPw ? 'تم تغيير كلمة المرور بنجاح' : 'Password changed successfully', 'success');
+            } catch (err: any) {
+                showToast(err?.message || 'Password change failed', 'error');
+                return;
+            }
+        }
+
+        // Email is the sign-in name; it is not changed from the profile form.
         const updates: any = {
             nameAr: data.nameAr,
             name: data.nameEn, // Internal users mainly use 'name' as EN and 'nameAr' for AR
-            email: data.email,
             imageUrl: imageUrl,
         };
-
-        if (data.password) {
-            updates.password = data.password;
-        }
 
         mutation.mutate({ id: currentUser.id, updates });
     };
@@ -151,14 +160,22 @@ const AdminProfilePage: React.FC = () => {
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                 {t.auth.email}
                             </label>
-                            <Input type="email" {...register("email", { required: true })} />
+                            <Input type="email" readOnly className="opacity-70 cursor-not-allowed" {...register("email")} />
+                            <p className="text-xs text-gray-500 mt-1">{language === 'ar' ? 'البريد الإلكتروني هو اسم الدخول ولا يمكن تغييره من هنا' : "The email is your sign-in name and can't be changed here"}</p>
                         </div>
 
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                 {t.auth.password} <span className="text-xs text-gray-500 font-normal">({t.adminDashboard.userManagement.form.passwordHelp})</span>
                             </label>
-                            <Input type="password" {...register("password")} placeholder="••••••••" />
+                            <Input type="password" autoComplete="new-password" {...register("password")} placeholder="••••••••" />
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {language === 'ar' ? 'كلمة المرور الحالية (مطلوبة لتغيير كلمة المرور)' : 'Current password (required to change it)'}
+                            </label>
+                            <Input type="password" autoComplete="current-password" {...register("currentPassword")} placeholder="••••••••" />
                         </div>
 
                         <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">

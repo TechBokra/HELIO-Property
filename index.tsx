@@ -18,8 +18,12 @@ if (!rootElement) {
 const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
-            retry: 1,
-            refetchOnWindowFocus: false,
+            // Up to 3 retries with backoff (1s, 2s, 4s): the first request after the database
+            // wakes up, or right after sign-in while the session is being set up, can fail.
+            retry: 3,
+            retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
+            // Re-try queries that ended in error when the user returns to the tab.
+            refetchOnWindowFocus: (query) => query.state.status === 'error',
             staleTime: 1000 * 60 * 5, // 5 minutes fresh
             gcTime: 1000 * 60 * 15,    // 15 minutes in memory cache
             throwOnError: false,

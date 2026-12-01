@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { useAuthStore } from '../../store/useAuthStore';
 import { updateUser } from '../../services/partners';
+import { changeOwnPassword } from '../../services/credentials';
 import { useToast } from '../shared/ToastContext';
 import { useLanguage } from '../shared/LanguageContext';
 import { Button } from '../ui/Button';
@@ -35,6 +36,7 @@ const UserProfilePage = () => {
                 email: user.email,
                 phone: user.contactMethods?.phone?.number || '',
                 password: '',
+                currentPassword: '',
             });
             setLogoPreview(currentUser.imageUrl);
         }
@@ -82,19 +84,26 @@ const UserProfilePage = () => {
             }
         }
         
+        const isArPw = language === 'ar';
+        if (data.password) {
+            try {
+                await changeOwnPassword(data.currentPassword || '', data.password);
+                showToast(isArPw ? 'تم تغيير كلمة المرور بنجاح' : 'Password changed successfully', 'success');
+            } catch (err: any) {
+                showToast(err?.message || 'Password change failed', 'error');
+                return;
+            }
+        }
+
+        // Email is the sign-in name; it is not changed from the profile form.
         const updates: any = {
             name: data.name,
-            email: data.email,
             imageUrl: imageUrl,
             contactMethods: {
                 ...currentUser.contactMethods,
                 phone: { enabled: true, number: data.phone }
             }
         };
-
-        if (data.password) {
-            updates.password = data.password;
-        }
 
         mutation.mutate({ id: currentUser.id, updates });
     };
@@ -150,7 +159,8 @@ const UserProfilePage = () => {
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     {t.auth.email}
                                 </label>
-                                <Input type="email" {...register("email", { required: true })} className={inputClasses} />
+                                <Input type="email" readOnly {...register("email")} className={`${inputClasses} opacity-70 cursor-not-allowed`} />
+                                <p className="text-xs text-gray-500 mt-1">{language === 'ar' ? 'البريد الإلكتروني هو اسم الدخول ولا يمكن تغييره من هنا' : "The email is your sign-in name and can't be changed here"}</p>
                             </div>
                              <div>
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -168,8 +178,14 @@ const UserProfilePage = () => {
                                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     {language === 'ar' ? 'تغيير كلمة المرور' : 'Change Password'}
                                 </label>
-                                <Input type="password" {...register("password")} placeholder="••••••••" className={inputClasses} />
+                                <Input type="password" autoComplete="new-password" {...register("password")} placeholder="••••••••" className={inputClasses} />
                                 <p className="text-xs text-gray-500 mt-1">{t.adminDashboard.userManagement.form.passwordHelp}</p>
+                            </div>
+                            <div className="mt-4">
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    {language === 'ar' ? 'كلمة المرور الحالية (مطلوبة لتغيير كلمة المرور)' : 'Current password (required to change it)'}
+                                </label>
+                                <Input type="password" autoComplete="current-password" {...register("currentPassword")} placeholder="••••••••" className={inputClasses} />
                             </div>
                         </div>
 

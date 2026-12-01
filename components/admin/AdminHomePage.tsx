@@ -102,6 +102,7 @@ const AdminHomePage: React.FC = () => {
         data: rawProperties, 
         isLoading: loadingProperties, 
         isError: errorProperties, 
+        error: errorPropertiesDetail,
         refetch: refetchProperties 
     } = useQuery({ 
         queryKey: propertyQueryKeys.operationalAll(currentUser, propertySource), 
@@ -113,6 +114,7 @@ const AdminHomePage: React.FC = () => {
         data: partners, 
         isLoading: loadingPartners, 
         isError: errorPartners, 
+        error: errorPartnersDetail,
         refetch: refetchPartners 
     } = useQuery({ 
         queryKey: ['allPartnersAdmin'], 
@@ -124,6 +126,7 @@ const AdminHomePage: React.FC = () => {
         data: rawProjects, 
         isLoading: loadingProjects, 
         isError: errorProjects, 
+        error: errorProjectsDetail,
         refetch: refetchProjects 
     } = useQuery({ 
         queryKey: ['allProjects'], 
@@ -135,6 +138,7 @@ const AdminHomePage: React.FC = () => {
         data: leads, 
         isLoading: loadingLeads, 
         isError: errorLeads, 
+        error: errorLeadsDetail,
         refetch: refetchLeads 
     } = useQuery({ 
         queryKey: ['allLeads'], 
@@ -146,6 +150,7 @@ const AdminHomePage: React.FC = () => {
         data: rawRequests, 
         isLoading: loadingRequests, 
         isError: errorRequests, 
+        error: errorRequestsDetail,
         refetch: refetchRequests 
     } = useQuery({ 
         queryKey: ['allRequestsAdmin'], 
@@ -176,6 +181,20 @@ const AdminHomePage: React.FC = () => {
         (errorLeads && (!leads || leads.length === 0)) ||
         (errorRequests && (!rawRequests || rawRequests.length === 0))
     );
+
+    // Which indicator failed and why, shown in the banner so the cause is visible without DevTools.
+    const failedIndicators = [
+        { failed: errorProperties && (!rawProperties || rawProperties.length === 0), label: isAr ? 'العقارات' : 'Properties', err: errorPropertiesDetail },
+        { failed: errorPartners && (!partners || partners.length === 0), label: isAr ? 'الشركاء' : 'Partners', err: errorPartnersDetail },
+        { failed: errorProjects && (!rawProjects || rawProjects.length === 0), label: isAr ? 'المشاريع' : 'Projects', err: errorProjectsDetail },
+        { failed: errorLeads && (!leads || leads.length === 0), label: isAr ? 'العملاء المحتملون' : 'Leads', err: errorLeadsDetail },
+        { failed: errorRequests && (!rawRequests || rawRequests.length === 0), label: isAr ? 'الطلبات' : 'Requests', err: errorRequestsDetail },
+    ].filter(x => x.failed).map(x => {
+        const e: any = x.err;
+        const msg = e?.message || e?.error_description || e?.details || (e ? String(e) : '');
+        const code = e?.code || e?.status || '';
+        return `${x.label}${code ? ` [${code}]` : ''}${msg ? `: ${String(msg).slice(0, 140)}` : ''}`;
+    });
 
     const refetchAll = () => {
         if (canViewProperties) refetchProperties();
@@ -593,7 +612,12 @@ const AdminHomePage: React.FC = () => {
                 <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <ExclamationTriangleIcon className="w-5 h-5 text-red-600 shrink-0" />
-                        <span>{isAr ? 'تعذر تحميل بعض مؤشرات العمليات. جاري استخدام البيانات المخزنة مؤقتاً.' : 'Failed to query some operational indicators. Displaying cached state.'}</span>
+                        <div className="flex flex-col gap-1">
+                            <span>{isAr ? 'تعذر تحميل بعض مؤشرات العمليات. جاري استخدام البيانات المخزنة مؤقتاً.' : 'Failed to query some operational indicators. Displaying cached state.'}</span>
+                            {failedIndicators.length > 0 && (
+                                <span dir="ltr" className="font-mono text-[11px] text-red-600 break-all">{failedIndicators.join(' | ')}</span>
+                            )}
+                        </div>
                     </div>
                     <button 
                         onClick={refetchAll}
