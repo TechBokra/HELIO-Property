@@ -1,3 +1,4 @@
+import { isWithinListingWindow } from './listingPeriod';
 import { Role, Permission, type Property, type Partner } from '../types';
 import { canUserAccessCity } from './cityScope';
 
@@ -46,11 +47,12 @@ export const isPropertyPubliclyVisible = (
         return false;
     }
 
-    if (includeSold) {
-        return listingStatus === 'active' || listingStatus === 'sold';
+    if (includeSold && listingStatus === 'sold') {
+        return true;
     }
 
-    return listingStatus === 'active';
+    // Active listings are public only inside their display window (start ≤ now < end).
+    return listingStatus === 'active' && isWithinListingWindow(property.listingStartDate, property.listingEndDate);
 };
 
 export const isListingActive = (p: Property): boolean => {

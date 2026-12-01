@@ -1,4 +1,6 @@
 import assert from 'assert';
+import { validateListingPeriod, getListingWindowState, toDateInput, startDateToTimestamp, endDateToTimestamp, addDays } from '../utils/listingPeriod';
+import { isPropertyPubliclyVisible } from '../utils/propertyUtils';
 import fs from 'fs';
 import path from 'path';
 import { handleAdminCredentialsRequest, isAuthoritativeSuperAdmin } from '../server/credentialsEndpoint';
@@ -3635,8 +3637,9 @@ async function runTests() {
 
         assert.strictEqual(propertiesRows.length, 1, 'Retry MUST NOT create a second draft property');
         assert.strictEqual(retryResult.alreadyExisted, true);
-        assert.strictEqual(retryResult.property.listingStatus, 'draft');
-        assert.strictEqual(retryResult.property.publicationStatus, 'draft');
+        // A complete owner listing (has its own title) is published on approval for its period.
+        assert.strictEqual(retryResult.property.listingStatus, 'active');
+        assert.strictEqual(retryResult.property.publicationStatus, 'published');
         assert.strictEqual(retryResult.property.sourceRequestId, reqId);
         assert.strictEqual(retryResult.request.status, 'approved');
         assert.strictEqual(retryResult.request.payload.createdPropertyId, retryResult.property.id);
@@ -3654,6 +3657,32 @@ async function runTests() {
         assert.strictEqual(propertiesRows.length, 1);
         assert.strictEqual(thirdResult.alreadyExisted, true);
         assert.strictEqual(thirdResult.property.id, retryResult.property.id);
+    });
+
+    await test('LP.1: Listing period rules: start not before today, end after start, window visibility', async () => {
+        const today = '2026-12-01';
+        assert.strictEqual(validateListingPeriod('2026-11-30', undefined, { today }), 'startInPast');
+        assert.strictEqual(validateListingPeriod(today, undefined, { today }), null);
+        assert.strictEqual(validateListingPeriod('2026-12-05', '2026-12-05', { today }), 'endNotAfterStart');
+        assert.strictEqual(validateListingPeriod('2026-12-05', '2026-12-04', { today }), 'endNotAfterStart');
+        assert.strictEqual(validateListingPeriod('2026-12-05', '2026-12-06', { today }), null);
+        // An existing listing may keep its original (past) start date while other fields change.
+        assert.strictEqual(validateListingPeriod('2026-11-20', '2026-12-20', { today, originalStart: '2026-11-20T10:00:00Z' }), null);
+        assert.strictEqual(toDateInput('2026-11-30T23:30:00Z'), '2026-12-01', 'dates are read in Cairo time');
+        assert.strictEqual(addDays('2026-12-31', 1), '2027-01-01');
+        assert.ok(startDateToTimestamp('2026-12-01').startsWith('2026-12-01T00:00:00+0'));
+        assert.ok(endDateToTimestamp('2026-12-01').startsWith('2026-12-01T23:59:59+0'));
+
+        const now = new Date('2026-12-01T12:00:00Z');
+        assert.strictEqual(getListingWindowState('2026-12-03T00:00:00Z', null, now), 'scheduled');
+        assert.strictEqual(getListingWindowState('2026-11-01T00:00:00Z', '2026-11-30T00:00:00Z', now), 'ended');
+        assert.strictEqual(getListingWindowState('2026-11-01T00:00:00Z', '2026-12-30T00:00:00Z', now), 'live');
+
+        const base: any = { listingStatus: 'active', publicationStatus: 'published' };
+        assert.strictEqual(isPropertyPubliclyVisible({ ...base, listingStartDate: '2020-01-01T00:00:00Z', listingEndDate: '2020-02-01T00:00:00Z' }), false, 'expired listing is hidden');
+        assert.strictEqual(isPropertyPubliclyVisible({ ...base, listingStartDate: '2099-01-01T00:00:00Z' }), false, 'scheduled listing is hidden');
+        assert.strictEqual(isPropertyPubliclyVisible({ ...base, listingStartDate: '2020-01-01T00:00:00Z', listingEndDate: '2099-01-01T00:00:00Z' }), true);
+        assert.strictEqual(isPropertyPubliclyVisible({ listingStatus: 'sold', publicationStatus: 'published', listingEndDate: '2020-01-01T00:00:00Z' } as any), true, 'sold stays visible');
     });
 
     await test('P11.3: Operations Center preserves property reference, status, and assignee for finishing, inquiry, and contact forms', async () => {
@@ -4866,7 +4895,9 @@ async function runTests() {
                 !['draft', 'pending_review', 'rejected', 'archived'].includes(r.publication_status);
 
             if (sqlText.includes('FROM public.properties p')) {
-                assert.match(sqlText, /p\.listing_status IN \('active', 'sold'\)/);
+                assert.match(sqlText, /p\.listing_status = 'sold'/);
+                assert.match(sqlText, /p\.listing_status = 'active'/);
+                assert.match(sqlText, /p\.listing_end_date IS NULL OR p\.listing_end_date > now\(\)/);
                 assert.match(sqlText, /p\.publication_status NOT IN \('draft', 'pending_review', 'rejected', 'archived'\)/);
                 let out = propertyRows.filter(applyPropVisibility);
                 if (sqlText.includes('WHERE p.id = $1')) {

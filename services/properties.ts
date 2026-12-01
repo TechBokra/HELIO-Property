@@ -1,3 +1,4 @@
+import { validateListingPeriod, listingPeriodErrorMessage, startDateToTimestamp, endDateToTimestamp } from '../utils/listingPeriod';
 import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { getAllPartners, getPartnerById } from './partners';
 import { getAllProjects, getProjectById } from './projects';
@@ -499,6 +500,9 @@ export const mapPropertyFromDb = (row: any): Property => {
         verificationStatus,
 
         listingStartDate: row.listing_start_date || row.created_at,
+        listingEndDate: row.listing_end_date || null,
+        archivedAt: row.archived_at || null,
+        archiveReason: row.archive_reason || null,
         contactMethod: row.contact_method,
         ownerPhone: row.owner_phone,
 
@@ -1163,7 +1167,9 @@ const mapPropertyToDbPayload = (property: Partial<Property>, existingMeta: Recor
     if (property.contactMethod) payload.contact_method = property.contactMethod;
     if (property.ownerPhone !== undefined) payload.owner_phone = property.ownerPhone;
     if (property.listingStartDate) payload.listing_start_date = property.listingStartDate;
-    if (property.listingEndDate) payload.listing_end_date = property.listingEndDate;
+    if ('listingEndDate' in property) payload.listing_end_date = property.listingEndDate || null;
+    if ('archivedAt' in property) payload.archived_at = property.archivedAt || null;
+    if ('archiveReason' in property) payload.archive_reason = property.archiveReason || null;
     if (property.cityId) payload.city_id = property.cityId;
     if (property.sourceRequestId) payload.source_request_id = property.sourceRequestId;
 
@@ -1503,4 +1509,50 @@ export const deleteProperty = async (propertyId: string, options?: { client?: an
     }
     invalidatePropertiesCache();
     return true;
+};
+
+/**
+ * Archives every active listing whose display period has ended (database function
+ * `archive_expired_listings`). Safe to call repeatedly; returns how many were archived.
+ * Public pages already hide expired listings; this moves them to the archived state for staff.
+ */
+export const archiveExpiredListings = async (options?: { client?: any }): Promise<number> => {
+    const dbClient = resolveDbClient(options?.client, supabase);
+    const { data, error } = await dbClient.rpc('archive_expired_listings');
+    if (error) {
+        console.warn('archive_expired_listings notice:', error.message || error);
+        return 0;
+    }
+    return Number(data) || 0;
+};
+
+/**
+ * Republishes an archived listing for a new period (staff only). Dates are `YYYY-MM-DD`;
+ * the start can be today or later and the end, when given, must be after the start.
+ */
+export const republishProperty = async (
+    propertyId: string,
+    period: { startDate: string; endDate?: string },
+    options?: { client?: any }
+): Promise<Property | undefined> => {
+    requireAnyPermission([
+        Permission.MANAGE_ALL_PROPERTIES,
+        Permission.MANAGE_PLATFORM_PROPERTIES,
+        Permission.MANAGE_MARKET_PROPERTIES,
+    ]);
+    const error = validateListingPeriod(period.startDate, period.endDate);
+    if (error) throw new Error(listingPeriodErrorMessage(error, 'ar'));
+
+    return updateProperty(
+        propertyId,
+        {
+            listingStatus: 'active',
+            publicationStatus: 'published',
+            listingStartDate: startDateToTimestamp(period.startDate),
+            listingEndDate: period.endDate ? endDateToTimestamp(period.endDate) : null,
+            archivedAt: null,
+            archiveReason: null,
+        },
+        options
+    );
 };

@@ -46,11 +46,7 @@ const AddPropertyPage: React.FC = () => {
                 <LocationPickerModal 
                     onClose={() => formLogic.setIsLocationModalOpen(false)}
                     onLocationSelect={formLogic.handleLocationSelect}
-                    initialLocation={
-                        formLogic.watchLatitude && formLogic.watchLongitude 
-                        ? { lat: parseFloat(formLogic.watchLatitude), lng: parseFloat(formLogic.watchLongitude) } 
-                        : undefined
-                    }
+                    initialLocation={formLogic.watchLocation}
                 />
             )}
             <div className="container mx-auto px-6 pb-32">

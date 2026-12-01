@@ -1,4 +1,5 @@
 import { CONFIG, PATTERNS } from './validation';
+import { addDays, cairoToday, endDateToTimestamp, startDateToTimestamp, toDateInput } from './listingPeriod';
 import type {
     FilterOption,
     ListingStatus,
@@ -318,7 +319,7 @@ export const mapPropertyListingPayloadToDraftInput = (
     const finishingStatus = resolveFinishingOption(pd.finishingStatus);
 
     const addressObj = normalizeBilingualText(
-        pd.address,
+        pd.addressBilingual || pd.address,
         'هليوبوليس الجديدة',
         'New Heliopolis'
     );
@@ -381,6 +382,23 @@ export const mapPropertyListingPayloadToDraftInput = (
 
     const validActorId = options?.actorId && isUuidString(options.actorId) ? options.actorId : validPartnerId;
 
+    // Listing period requested by the owner. If the request is approved after the requested
+    // start, the listing starts today and keeps the same requested duration.
+    const today = cairoToday();
+    let periodStart = toDateInput(pd.listingStartDate) || today;
+    let periodEnd = toDateInput(pd.listingEndDate) || '';
+    if (periodStart < today) {
+        if (periodEnd) {
+            const durationDays = Math.max(
+                1,
+                Math.round((new Date(`${periodEnd}T12:00:00Z`).getTime() - new Date(`${periodStart}T12:00:00Z`).getTime()) / 86400000)
+            );
+            periodEnd = addDays(today, durationDays);
+        }
+        periodStart = today;
+    }
+    if (periodEnd && periodEnd <= periodStart) periodEnd = '';
+
     return {
         cityId: payload.cityId || pd.cityId || request.cityId || 'heliopolis',
         partnerId: validPartnerId,
@@ -390,7 +408,8 @@ export const mapPropertyListingPayloadToDraftInput = (
         verificationStatus: 'pending',
         availabilityStatus: 'available',
         listingStatus: 'draft',
-        listingStartDate: pd.listingStartDate || new Date().toISOString(),
+        listingStartDate: startDateToTimestamp(periodStart),
+        listingEndDate: periodEnd ? endDateToTimestamp(periodEnd) : null,
         createdBy: validActorId,
         updatedBy: validActorId,
         title: titleObj,

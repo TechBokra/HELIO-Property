@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getRequestById, updateRequest, addMessageToLead } from '../../../services/requests';
 import { getAllPartnersForAdmin } from '../../../services/partners';
 import { approvePropertyListingRequest } from '../../../services/propertyRequests';
+import { cairoToday, toDateInput } from '../../../utils/listingPeriod';
 import { invalidateAllPropertyQueries } from '../../../utils/queryInvalidation';
 import { resolvePropertyReferenceCode } from '../../../utils/propertyFormShared';
 import { ArrowLeftIcon, CheckCircleIcon, XCircleIcon, BuildingIcon, UsersIcon, PhoneIcon, BedIcon, BathIcon, AreaIcon, FloorIcon, WrenchScrewdriverIcon } from '../../ui/Icons';
@@ -128,11 +129,13 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
             showToast(
                 alreadyExisted
                     ? (language === 'ar' ? 'تم استكمال ربط المسودة الموجودة دون تكرار.' : 'Existing draft property linked cleanly without duplication.')
-                    : (language === 'ar' ? 'تم قبول الطلب وإنشاء مسودة عقار واحدة مرتبطة بالطلب.' : 'Request accepted. Single draft property created with bidirectional link.'),
+                    : property.listingStatus === 'active'
+                        ? (language === 'ar' ? 'تم قبول الطلب وإضافة العقار لقائمة العقارات (عقار مؤهل) بمدة العرض المطلوبة.' : 'Request approved. The property was added to the list (Qualified) for its requested period.')
+                        : (language === 'ar' ? 'تم قبول الطلب وإنشاء مسودة عقار مرتبطة بالطلب.' : 'Request accepted. Draft property created and linked.'),
                 'success'
             );
             setTimeout(() => {
-                navigate(`/admin/properties/edit/${property.id}`);
+                navigate(`/admin/properties/list?tab=qualified&highlight=${property.id}`);
             }, 900);
         },
         onError: (error: any) => {
@@ -284,6 +287,27 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="pt-4 space-y-3 text-sm">
+                                {pd.title?.ar && !String(pd.title.ar).includes('في انتظار العنوان') && (
+                                    <div className="pb-3 border-b border-gray-100 dark:border-gray-700">
+                                        <p className="text-gray-500 text-xs">{language === 'ar' ? 'عنوان الإعلان' : 'Listing title'}</p>
+                                        <p className="font-bold">{pd.title[language] || pd.title.ar}</p>
+                                    </div>
+                                )}
+                                {pd.listingStartDate && (
+                                    <div className="pb-3 border-b border-gray-100 dark:border-gray-700">
+                                        <p className="text-gray-500 text-xs">{language === 'ar' ? 'مدة العرض المطلوبة' : 'Requested listing period'}</p>
+                                        <p className="font-medium" dir="ltr">
+                                            {toDateInput(pd.listingStartDate)} → {pd.listingEndDate ? toDateInput(pd.listingEndDate) : (language === 'ar' ? 'مفتوح' : 'open')}
+                                        </p>
+                                        {toDateInput(pd.listingStartDate) < cairoToday() && request.status !== 'approved' && (
+                                            <p className="text-xs text-amber-600 mt-1">
+                                                {language === 'ar'
+                                                    ? 'تاريخ البداية فات؛ عند الموافقة هيبدأ العرض النهارده بنفس المدة.'
+                                                    : 'Start date has passed; on approval the listing starts today with the same duration.'}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
                                 <div className="grid grid-cols-2 gap-4">
                                     <div><p className="text-gray-500 text-xs">Type</p><p className="font-medium">{pd.propertyType?.en || 'N/A'}</p></div>
                                     <div><p className="text-gray-500 text-xs">Status</p><p className="font-medium">{pd.purpose?.en || 'N/A'}</p></div>
@@ -333,7 +357,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                     />
                                 </div>
                                 <div className="p-3 text-xs text-center text-gray-500 bg-gray-50 dark:bg-gray-900">
-                                    {pd.address}
+                                    {typeof pd.address === 'string' ? pd.address : (pd.address?.[language] || pd.address?.ar || '')}
                                 </div>
                             </Card>
                         )}

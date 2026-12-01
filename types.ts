@@ -269,7 +269,9 @@ export interface Property {
     installments?: { downPayment: number; monthlyInstallment: number; years: number };
     location: { lat: number; lng: number };
     listingStartDate?: string | null;
-    listingEndDate?: string;
+    listingEndDate?: string | null;
+    archivedAt?: string | null;
+    archiveReason?: string | null;
     listingStatus: ListingStatus;
     publicationStatus?: PublicationStatus;
     partnerName?: string;

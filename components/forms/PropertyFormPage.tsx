@@ -17,14 +17,17 @@ import { useLanguage } from '../shared/LanguageContext';
 import { Button } from '../ui/Button';
 import FormField, { inputClasses } from '../ui/FormField';
 import { RadioGroup, RadioGroupItem } from '../ui/RadioGroup';
-import { uploadFile } from '../../services/upload';
+import { usePropertyMedia } from '../../hooks/usePropertyMedia';
 
 // Import new Sub-components
-import PropertyBasicInfo from './property/PropertyBasicInfo';
-import PropertySpecs from './property/PropertySpecs';
-import PropertyFinancials from './property/PropertyFinancials';
-import PropertyLocation from './property/PropertyLocation';
-import PropertyMedia from './property/PropertyMedia';
+import PropertyFormSections from './property/PropertyFormSections';
+import {
+    cairoToday,
+    endDateToTimestamp,
+    listingPeriodDbErrorMessage,
+    startDateToTimestamp,
+    toDateInput,
+} from '../../utils/listingPeriod';
 import LocationPickerModal from '../shared/LocationPickerModal';
 import { useCityStore } from '../../store/useCityStore';
 import { getAccessibleCitiesForUser, resolveAdminDefaultScope } from '../../utils/cityScope';
@@ -32,7 +35,6 @@ import { invalidateAllPropertyQueries } from '../../utils/queryInvalidation';
 import { getEffectivePropertySource, propertyQueryKeys } from '../../utils/propertyQueryKeys';
 import {
     validateEgyptPhone,
-    validatePropertyMediaFiles,
     formatPropertyPrice,
     getAllowedListingStatusesForRole,
 } from '../../utils/propertyFormShared';
@@ -62,6 +64,9 @@ export interface PropertyFormData {
     installments?: { downPayment: number; monthlyInstallment: number; years: number };
     contactMethod: 'platform' | 'direct';
     ownerPhone?: string;
+    /** Display window as `YYYY-MM-DD` (see utils/listingPeriod). */
+    listingStartDate?: string;
+    listingEndDate?: string;
 }
 
 const PropertyFormPage: React.FC = () => {
@@ -116,11 +121,9 @@ const PropertyFormPage: React.FC = () => {
     const methods = useForm<PropertyFormData>();
     const { handleSubmit, setValue, reset, watch } = methods;
     
-    // Image State
-    const [mainImage, setMainImage] = useState<string>('');
-    const [galleryImages, setGalleryImages] = useState<string[]>([]);
-    const [mainImageFile, setMainImageFile] = useState<File | null>(null);
-    const [galleryImageFiles, setGalleryImageFiles] = useState<File[]>([]);
+    // Images (shared with the public owner form)
+    const media = usePropertyMedia(language === 'ar' ? 'ar' : 'en');
+    const { mainImage, galleryImages, handleMainImageChange, handleGalleryImagesChange, removeGalleryImage, setInitialMedia } = media;
     
     const [isMapOpen, setIsMapOpen] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
@@ -170,7 +173,7 @@ const PropertyFormPage: React.FC = () => {
             showToast(td.addSuccess, 'success');
             handleNavigationSuccess(newProperty);
         },
-        onError: (err: any) => showToast(err?.message || (language === 'ar' ? 'فشل إضافة العقار.' : 'Failed to add property.'), 'error'),
+        onError: (err: any) => showToast(listingPeriodDbErrorMessage(err?.message, language) || err?.message || (language === 'ar' ? 'فشل إضافة العقار.' : 'Failed to add property.'), 'error'),
     });
 
     const updateMutation = useMutation({
@@ -179,7 +182,7 @@ const PropertyFormPage: React.FC = () => {
             showToast(td.updateSuccess, 'success');
             handleNavigationSuccess(updatedProperty);
         },
-        onError: (err: any) => showToast(err?.message || (language === 'ar' ? 'فشل تحديث العقار.' : 'Failed to update property.'), 'error'),
+        onError: (err: any) => showToast(listingPeriodDbErrorMessage(err?.message, language) || err?.message || (language === 'ar' ? 'فشل تحديث العقار.' : 'Failed to update property.'), 'error'),
     });
 
     useEffect(() => {
@@ -218,11 +221,11 @@ const PropertyFormPage: React.FC = () => {
                     installments: prop.installments || { downPayment: 0, monthlyInstallment: 0, years: 0 },
                     contactMethod: prop.contactMethod || 'platform',
                     ownerPhone: prop.ownerPhone || '',
+                    listingStartDate: toDateInput(prop.listingStartDate),
+                    listingEndDate: toDateInput(prop.listingEndDate),
                 } as any);
                 
-                // Set images state
-                setMainImage(prop.imageUrl);
-                setGalleryImages(prop.gallery || []);
+                setInitialMedia(prop.imageUrl, prop.gallery || []);
             } else {
                  const redirectPath = hasPermission(Permission.VIEW_ADMIN_DASHBOARD) ? '/admin/properties' : '/dashboard/properties';
                  navigate(redirectPath);
@@ -247,51 +250,11 @@ const PropertyFormPage: React.FC = () => {
                 contactMethod: 'platform', ownerPhone: '',
                 listingStatus: isAdmin ? 'active' : 'draft',
                 priceNumeric: 0,
-                title: { ar: '', en: '' }, description: { ar: '', en: '' }, address: { ar: '', en: '' }
+                title: { ar: '', en: '' }, description: { ar: '', en: '' }, address: { ar: '', en: '' },
+                listingStartDate: cairoToday(), listingEndDate: '',
             });
         }
     }, [propertyId, propertyToEdit, currentUser, navigate, reset, searchParams, hasPermission, isAdmin, defaultCityId]);
-    
-    // Image Handlers with shared media validation
-    const handleMainImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files && e.target.files[0]) {
-            const file = e.target.files[0];
-            const validation = validatePropertyMediaFiles([file], 0, language);
-            if (!validation.valid) {
-                showToast(validation.error || 'Invalid image.', 'error');
-                return;
-            }
-            setMainImageFile(file);
-            setMainImage(URL.createObjectURL(file));
-        }
-    };
-
-    const handleGalleryImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
-            const files: File[] = Array.from(e.target.files);
-            const validation = validatePropertyMediaFiles(files, galleryImages.length, language);
-            if (!validation.valid) {
-                showToast(validation.error || 'Invalid images.', 'error');
-                return;
-            }
-            setGalleryImageFiles(prev => [...prev, ...files]);
-            const newPreviews = files.map(file => URL.createObjectURL(file));
-            setGalleryImages(prev => [...prev, ...newPreviews]);
-        }
-    };
-
-    const removeGalleryImage = (index: number) => {
-        setGalleryImages(prev => prev.filter((_, i) => i !== index));
-        // Remove from file list if it was a newly added file
-        // Note: This logic assumes new files are appended. 
-        // If index >= originalGalleryLength, it's a new file.
-        // For simplicity in this fix, we are rebuilding the final list in submit.
-        setGalleryImageFiles(prev => {
-             // Logic to remove file not fully implemented for mixed arrays in this snippet 
-             // but visually it works. Submit handles reconstruction.
-             return prev; 
-        });
-    };
     
     const handleLocationSelect = (loc: { lat: number, lng: number }) => {
         setValue('location.lat', loc.lat);
@@ -305,27 +268,13 @@ const PropertyFormPage: React.FC = () => {
         setIsUploading(true);
         let finalMainImage = mainImage;
         let finalGalleryImages = galleryImages;
-
         try {
-            // Upload Main Image if changed
-            if (mainImageFile) {
-                finalMainImage = await uploadFile(mainImageFile);
-            }
-
-            // Upload New Gallery Images
-            if (galleryImageFiles.length > 0) {
-                 const uploadedGalleryUrls = await Promise.all(galleryImageFiles.map(file => uploadFile(file)));
-                 // Combine existing (URLs) with newly uploaded (URLs)
-                 // Keep existing strings (URLs) and append new ones
-                 const existingUrls = galleryImages.filter(img => !img.startsWith('blob:'));
-                 finalGalleryImages = [...existingUrls, ...uploadedGalleryUrls];
-            } else {
-                 // Even if no new files, ensure we filter out blobs if any leftover (shouldn't happen if logic correct)
-                 finalGalleryImages = galleryImages.filter(img => !img.startsWith('blob:'));
-            }
+            const uploaded = await media.uploadMedia();
+            finalMainImage = uploaded.mainImage;
+            finalGalleryImages = uploaded.gallery;
         } catch (error) {
             console.error("Image upload failed", error);
-            showToast("Failed to upload images. Check connection.", "error");
+            showToast(language === 'ar' ? 'فشل رفع الصور. اتأكد من الاتصال.' : "Failed to upload images. Check connection.", "error");
             setIsUploading(false);
             return;
         }
@@ -334,6 +283,19 @@ const PropertyFormPage: React.FC = () => {
         const priceNumeric = Number(formData.priceNumeric) || 0;
         const { price, pricePerMeter } = formatPropertyPrice(priceNumeric, Number(formData.area) || 0, formData.status?.en || 'For Sale');
 
+        // Listing period: keep stored timestamps when the date was not changed.
+        const startInput = formData.listingStartDate || cairoToday();
+        const endInput = formData.listingEndDate || '';
+        const listingStartDate =
+            propertyToEdit?.listingStartDate && toDateInput(propertyToEdit.listingStartDate) === startInput
+                ? propertyToEdit.listingStartDate
+                : startDateToTimestamp(startInput);
+        const listingEndDate = !endInput
+            ? null
+            : propertyToEdit?.listingEndDate && toDateInput(propertyToEdit.listingEndDate) === endInput
+                ? propertyToEdit.listingEndDate
+                : endDateToTimestamp(endInput);
+
         const isPartner = !isAdmin;
         const allowedStatuses = getAllowedListingStatusesForRole(isAdmin, propertyToEdit?.listingStatus);
         const requestedStatus = formData.listingStatus as any;
@@ -341,6 +303,17 @@ const PropertyFormPage: React.FC = () => {
             ? 'draft'
             : (allowedStatuses.includes(requestedStatus) ? requestedStatus : allowedStatuses[0]);
         const verificationStatus = propertyToEdit?.verificationStatus || 'pending';
+
+        if (initialStatus === 'active' && endInput && endInput <= cairoToday()) {
+            showToast(
+                language === 'ar'
+                    ? 'مدة العرض منتهية. حدد تاريخ نهاية جديد بعد النهارده عشان تنشر العقار.'
+                    : 'The listing period has ended. Set a new end date after today to publish it.',
+                'error'
+            );
+            return;
+        }
+        const republishing = initialStatus === 'active' && Boolean(propertyToEdit?.archivedAt);
 
         const resolvedPartnerId = isAdmin
             ? (formData.partnerId || propertyToEdit?.partnerId || currentUser.id)
@@ -354,6 +327,9 @@ const PropertyFormPage: React.FC = () => {
             verificationStatus,
             listingStatus: initialStatus as any,
             publicationStatus: initialStatus === 'draft' ? 'draft' : initialStatus === 'inactive' ? 'archived' : 'published',
+            listingStartDate,
+            listingEndDate,
+            ...(republishing ? { archivedAt: null, archiveReason: null } : {}),
             createdBy: propertyToEdit?.createdBy || currentUser.id,
             updatedBy: currentUser.id,
             status: { 
@@ -433,34 +409,26 @@ const PropertyFormPage: React.FC = () => {
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-5xl mx-auto">
                     
-                    <PropertyBasicInfo 
-                        projects={projects || []} 
-                        partnerProjects={partnerProjects} 
+                    <PropertyFormSections
+                        variant="staff"
+                        projects={projects || []}
+                        partnerProjects={partnerProjects}
                         isAdmin={isAdmin}
                         partners={selectablePartners}
-                    />
-                    
-                    <PropertySpecs 
                         propertyTypes={propertyTypes || []}
                         finishingStatuses={finishingStatuses || []}
                         amenities={amenities || []}
-                        isAdmin={isAdmin}
                         editingStatus={propertyToEdit?.listingStatus}
+                        onOpenMap={() => setIsMapOpen(true)}
+                        mainImage={mainImage}
+                        galleryImages={galleryImages}
+                        handleMainImageChange={handleMainImageChange}
+                        handleGalleryImagesChange={handleGalleryImagesChange}
+                        removeGalleryImage={removeGalleryImage}
+                        originalListingStart={propertyToEdit?.listingStartDate}
+                        originalListingEnd={propertyToEdit?.listingEndDate}
+                        archivedAt={propertyToEdit?.archivedAt}
                     />
-
-                    <PropertyFinancials />
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        <PropertyLocation onOpenMap={() => setIsMapOpen(true)} />
-                        
-                        <PropertyMedia 
-                            mainImage={mainImage}
-                            galleryImages={galleryImages}
-                            handleMainImageChange={handleMainImageChange}
-                            handleGalleryImagesChange={handleGalleryImagesChange}
-                            removeGalleryImage={removeGalleryImage}
-                        />
-                    </div>
 
                     {/* Contact Routing (Admin/Paid Feature) */}
                     {(isAdmin || (currentUser?.subscriptionPlan === 'paid_listing' && currentUser.type !== 'developer')) && (
