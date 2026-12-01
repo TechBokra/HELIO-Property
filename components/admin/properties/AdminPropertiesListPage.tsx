@@ -12,6 +12,7 @@ import {
     validateListingPeriod,
 } from '../../../utils/listingPeriod';
 import FormField, { inputClasses } from '../../ui/FormField';
+import { isOwnerListing } from '../../../utils/ownerListings';
 import { useAdminTable } from '../../hooks/useAdminTable';
 import { useLanguage } from '../../shared/LanguageContext';
 import type { Property, ListingStatus } from '../../../types';
@@ -35,11 +36,7 @@ import { filterRecordsByCityScope } from '../../../utils/cityScope';
 import { invalidateAllPropertyQueries } from '../../../utils/queryInvalidation';
 import { getEffectivePropertySource, propertyQueryKeys } from '../../../utils/propertyQueryKeys';
 
-type LifecycleTab = 'all' | 'qualified' | 'scheduled' | 'archived';
-
-/** Listing came from an owner's "add your property" request that staff approved. */
-const isQualifiedListing = (p: Property) =>
-    (p.sourceType === 'owner_public' || Boolean(p.sourceRequestId)) && p.listingStatus !== 'inactive';
+type LifecycleTab = 'all' | 'scheduled' | 'archived';
 
 /** Archived because its period ended (or already past its end date but not yet archived). */
 const isPeriodEnded = (p: Property) =>
@@ -50,7 +47,6 @@ const isScheduled = (p: Property) =>
     p.listingStatus === 'active' && getListingWindowState(p.listingStartDate, p.listingEndDate) === 'scheduled';
 
 const matchesTab = (p: Property, tab: LifecycleTab) => {
-    if (tab === 'qualified') return isQualifiedListing(p) && !isPeriodEnded(p);
     if (tab === 'scheduled') return isScheduled(p);
     if (tab === 'archived') return isPeriodEnded(p) || p.listingStatus === 'inactive';
     return true;
@@ -104,7 +100,8 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
     };
 
     const properties = useMemo(() => {
-        const base = propProperties || fetchedProperties || [];
+        // Owner listings (from "add your property" requests) are managed in /admin/owner-listings.
+        const base = propProperties || (fetchedProperties || []).filter((p) => !isOwnerListing(p));
         return filterRecordsByCityScope(base, adminCityScope, currentUser);
     }, [propProperties, fetchedProperties, adminCityScope, currentUser]);
 
@@ -121,7 +118,7 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
         });
     }, [queryClient]);
 
-    const activeTab = (['qualified', 'scheduled', 'archived'].includes(searchParams.get('tab') || '')
+    const activeTab = (['scheduled', 'archived'].includes(searchParams.get('tab') || '')
         ? searchParams.get('tab')
         : 'all') as LifecycleTab;
     const setTab = (tab: LifecycleTab) => {
@@ -133,7 +130,6 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
     };
     const tabCounts = useMemo(() => ({
         all: properties.length,
-        qualified: properties.filter((p) => matchesTab(p, 'qualified')).length,
         scheduled: properties.filter((p) => matchesTab(p, 'scheduled')).length,
         archived: properties.filter((p) => matchesTab(p, 'archived')).length,
     }), [properties]);
@@ -601,7 +597,6 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                 <div className="flex -mb-px gap-1">
                     {([
                         ['all', language === 'ar' ? 'الكل' : 'All'],
-                        ['qualified', language === 'ar' ? 'عقار مؤهل' : 'Qualified'],
                         ['scheduled', language === 'ar' ? 'مجدول' : 'Scheduled'],
                         ['archived', language === 'ar' ? 'مؤرشف' : 'Archived'],
                     ] as [LifecycleTab, string][]).map(([key, label]) => (
@@ -623,11 +618,12 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                     ))}
                 </div>
             </div>
-            {activeTab === 'qualified' && (
+            {!propProperties && (
                 <p className="mb-4 text-sm text-gray-500">
-                    {language === 'ar'
-                        ? 'العقارات اللي جت من طلبات «أضف عقارك» واتوافق عليها.'
-                        : 'Listings that came from approved "Add your property" requests.'}
+                    {language === 'ar' ? 'عقارات الملاك اللي جت من طلبات «أضف عقارك» ليها قسم خاص: ' : 'Owner listings from "add your property" have their own section: '}
+                    <Link to="/admin/owner-listings/listings" className="text-amber-600 font-semibold hover:underline">
+                        {language === 'ar' ? 'عقارات الملاك' : 'Owner listings'}
+                    </Link>
                 </p>
             )}
 

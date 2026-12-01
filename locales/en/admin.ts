@@ -34,6 +34,7 @@ export const admin = {
             "properties": "Properties",
             "propertiesList": "Properties List",
             "propertyRequests": "Property Requests",
+            "ownerListings": "Owner listings",
             "propertyInquiries": "Property Inquiries",
             "propertyFilters": "Property Filters",
             "projects": "Projects",

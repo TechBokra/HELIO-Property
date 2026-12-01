@@ -34,6 +34,7 @@ export const admin = {
             "properties": "العقارات",
             "propertiesList": "قائمة العقارات",
             "propertyRequests": "طلبات العقارات",
+            "ownerListings": "عقارات الملاك",
             "propertyInquiries": "استفسارات العقارات",
             "propertyFilters": "فلاتر العقارات",
             "projects": "المشاريع",

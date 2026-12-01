@@ -136,7 +136,7 @@ const AdminRequestDetailsPage: React.FC = () => {
                      res.alreadyExisted
                          ? (language === 'ar' ? 'تم استكمال ربط المسودة الموجودة دون تكرار.' : 'Linked existing draft property safely.')
                          : res.property.listingStatus === 'active'
-                             ? (language === 'ar' ? 'تم اعتماد الطلب وإضافة العقار لقائمة العقارات (عقار مؤهل).' : 'Request approved; the property was added to the list (Qualified).')
+                             ? (language === 'ar' ? 'تم اعتماد الطلب ونشر العقار في «عقارات الملاك».' : 'Request approved; the listing was published under Owner listings.')
                              : (language === 'ar' ? 'تم اعتماد الطلب وإنشاء مسودة عقار مرتبطة.' : 'Request approved and linked draft property created.'),
                      'success'
                  );

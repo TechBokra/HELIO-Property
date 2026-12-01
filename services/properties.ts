@@ -1,4 +1,4 @@
-import { validateListingPeriod, listingPeriodErrorMessage, startDateToTimestamp, endDateToTimestamp } from '../utils/listingPeriod';
+import { validateListingPeriod, listingPeriodErrorMessage, startDateToTimestamp, endDateToTimestamp, toDateInput, cairoToday } from '../utils/listingPeriod';
 import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { getAllPartners, getPartnerById } from './partners';
 import { getAllProjects, getProjectById } from './projects';
@@ -1539,6 +1539,7 @@ export const republishProperty = async (
         Permission.MANAGE_ALL_PROPERTIES,
         Permission.MANAGE_PLATFORM_PROPERTIES,
         Permission.MANAGE_MARKET_PROPERTIES,
+        Permission.MANAGE_PROPERTY_REQUESTS,
     ]);
     const error = validateListingPeriod(period.startDate, period.endDate);
     if (error) throw new Error(listingPeriodErrorMessage(error, 'ar'));
@@ -1552,6 +1553,46 @@ export const republishProperty = async (
             listingEndDate: period.endDate ? endDateToTimestamp(period.endDate) : null,
             archivedAt: null,
             archiveReason: null,
+        },
+        options
+    );
+};
+
+/** Changes the end of a live/scheduled listing's period (staff). `endDate` is `YYYY-MM-DD` or empty for open-ended. */
+export const extendListingPeriod = async (
+    property: Pick<Property, 'id' | 'listingStartDate'>,
+    endDate: string,
+    options?: { client?: any }
+): Promise<Property | undefined> => {
+    requireAnyPermission([
+        Permission.MANAGE_ALL_PROPERTIES,
+        Permission.MANAGE_PLATFORM_PROPERTIES,
+        Permission.MANAGE_MARKET_PROPERTIES,
+        Permission.MANAGE_PROPERTY_REQUESTS,
+    ]);
+    const start = toDateInput(property.listingStartDate) || cairoToday();
+    if (endDate) {
+        if (endDate <= start) throw new Error(listingPeriodErrorMessage('endNotAfterStart', 'ar'));
+        if (endDate < cairoToday()) throw new Error('تاريخ النهاية لازم يكون النهارده أو بعده');
+    }
+    return updateProperty(property.id, { listingEndDate: endDate ? endDateToTimestamp(endDate) : null }, options);
+};
+
+/** Takes a listing off the site now and keeps it in the archive (staff). */
+export const archiveListingNow = async (propertyId: string, options?: { client?: any }): Promise<Property | undefined> => {
+    requireAnyPermission([
+        Permission.MANAGE_ALL_PROPERTIES,
+        Permission.MANAGE_PLATFORM_PROPERTIES,
+        Permission.MANAGE_MARKET_PROPERTIES,
+        Permission.MANAGE_PROPERTY_REQUESTS,
+    ]);
+    return updateProperty(
+        propertyId,
+        {
+            listingStatus: 'inactive',
+            publicationStatus: 'archived',
+            archivedAt: new Date().toISOString(),
+            archiveReason: 'manual',
         },
         options
     );

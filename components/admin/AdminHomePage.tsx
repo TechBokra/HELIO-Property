@@ -246,7 +246,7 @@ const AdminHomePage: React.FC = () => {
                         ? `${pendingPropRequests.length} طلب إضافة عقار من أصحاب العقارات`
                         : `${pendingPropRequests.length} property submissions submitted by owners`,
                     actionLabel: isAr ? 'مراجعة الطلبات' : 'Review Requests',
-                    actionUrl: '/admin/properties/listing-requests',
+                    actionUrl: '/admin/owner-listings/requests',
                     urgency: 'medium',
                 });
             }

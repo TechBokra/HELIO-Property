@@ -1,6 +1,7 @@
 import assert from 'assert';
 import { validateListingPeriod, getListingWindowState, toDateInput, startDateToTimestamp, endDateToTimestamp, addDays } from '../utils/listingPeriod';
 import { isPropertyPubliclyVisible } from '../utils/propertyUtils';
+import { isOwnerListing, getOwnerListingState, daysLeft, getOwnerRequestBucket, whatsappLink } from '../utils/ownerListings';
 import fs from 'fs';
 import path from 'path';
 import { handleAdminCredentialsRequest, isAuthoritativeSuperAdmin } from '../server/credentialsEndpoint';
@@ -3683,6 +3684,25 @@ async function runTests() {
         assert.strictEqual(isPropertyPubliclyVisible({ ...base, listingStartDate: '2099-01-01T00:00:00Z' }), false, 'scheduled listing is hidden');
         assert.strictEqual(isPropertyPubliclyVisible({ ...base, listingStartDate: '2020-01-01T00:00:00Z', listingEndDate: '2099-01-01T00:00:00Z' }), true);
         assert.strictEqual(isPropertyPubliclyVisible({ listingStatus: 'sold', publicationStatus: 'published', listingEndDate: '2020-01-01T00:00:00Z' } as any), true, 'sold stays visible');
+    });
+
+    await test('OL.1: Owner listings are identified and classified by their period', async () => {
+        assert.strictEqual(isOwnerListing({ sourceType: 'owner_public' } as any), true);
+        assert.strictEqual(isOwnerListing({ sourceRequestId: 'abc' } as any), true);
+        assert.strictEqual(isOwnerListing({ sourceType: 'partner_direct' } as any), false);
+
+        const now = new Date('2026-12-01T12:00:00Z');
+        const base: any = { listingStatus: 'active', listingStartDate: '2026-11-01T00:00:00+02:00' };
+        assert.strictEqual(getOwnerListingState({ ...base, listingEndDate: '2026-12-30T23:59:59+02:00' }, now), 'live');
+        assert.strictEqual(getOwnerListingState({ ...base, listingEndDate: '2026-12-05T23:59:59+02:00' }, now), 'expiring');
+        assert.strictEqual(getOwnerListingState({ ...base, listingEndDate: '2026-11-20T23:59:59+02:00' }, now), 'ended');
+        assert.strictEqual(getOwnerListingState({ ...base, listingStartDate: '2026-12-10T00:00:00+02:00' }, now), 'scheduled');
+        assert.strictEqual(getOwnerListingState({ listingStatus: 'inactive', archiveReason: 'listing_period_ended' } as any, now), 'ended');
+        assert.strictEqual(getOwnerListingState({ listingStatus: 'inactive', archiveReason: 'manual' } as any, now), 'archived');
+        assert.strictEqual(daysLeft({ listingEndDate: '2026-12-05T23:59:59+02:00' } as any, '2026-12-01'), 4);
+        assert.strictEqual(getOwnerRequestBucket({ status: 'new' } as any), 'pending');
+        assert.strictEqual(getOwnerRequestBucket({ status: 'approved' } as any), 'approved');
+        assert.strictEqual(whatsappLink('01012345678'), 'https://wa.me/201012345678');
     });
 
     await test('P11.3: Operations Center preserves property reference, status, and assignee for finishing, inquiry, and contact forms', async () => {
