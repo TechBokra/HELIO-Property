@@ -6,6 +6,7 @@ import { AdminPartner, PartnerType, PartnerStatus } from '../../../types';
 import { useLanguage } from '../../shared/LanguageContext';
 import { useToast } from '../../shared/ToastContext';
 import { addInternalUser, updateUser, getPartnerById } from '../../../services/partners';
+import { adminResetPassword } from '../../../services/credentials';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
 import { Select } from '../../ui/Select';
@@ -106,20 +107,26 @@ const AdminUserFormPage: React.FC = () => {
     });
 
     const updateMutation = useMutation({
-        mutationFn: (data: { userId: string, updates: UserFormData }) => updateUser(data.userId, {
-            name: data.updates.nameEn,
-            nameAr: data.updates.nameAr,
-            email: data.updates.email,
-            type: data.updates.type,
-            status: data.updates.status,
-            allowedCities: selectedCities
-        }),
+        mutationFn: async (data: { userId: string, updates: UserFormData }) => {
+            // The sign-in email is not changed here (it would no longer match the login).
+            await updateUser(data.userId, {
+                name: data.updates.nameEn,
+                nameAr: data.updates.nameAr,
+                type: data.updates.type,
+                status: data.updates.status,
+                allowedCities: selectedCities
+            });
+            // A new password goes to the auth service; the profile row has no password.
+            if (data.updates.password) {
+                await adminResetPassword(data.userId, data.updates.password);
+            }
+        },
         onSuccess: () => {
             showToast('User updated successfully!', 'success');
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
             navigate('/admin/users');
         },
-        onError: () => showToast('Failed to update user.', 'error'),
+        onError: (err: any) => showToast(err?.message || 'Failed to update user.', 'error'),
     });
 
     const onSubmit = (data: UserFormData) => {
@@ -202,7 +209,7 @@ const AdminUserFormPage: React.FC = () => {
                         
                         <div>
                             <label className="block text-sm font-medium mb-1">Email</label>
-                            <Input type="email" {...register('email', { required: true })} />
+                            <Input type="email" readOnly={isEdit} className={isEdit ? 'opacity-70 cursor-not-allowed' : undefined} {...register('email', { required: !isEdit })} />
                         </div>
                         
                         {!isEdit && (
