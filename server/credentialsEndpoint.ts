@@ -1,10 +1,10 @@
-import { Role } from '../types';
+import { Role } from '../types.js';
 import {
     createNeonAdminAuthClient,
     createNeonAuthVerifyClient,
     createNeonServerClient,
     DEFAULT_SITE_ORIGIN,
-} from './neonAuthAdapters';
+} from './neonAuthAdapters.js';
 
 export interface CredentialsRequestBody {
     action: 'send_password_reset' | 'reset_password' | 'create_account';

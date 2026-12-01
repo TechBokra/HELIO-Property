@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { handleAdminCredentialsRequest } from '../../server/credentialsEndpoint';
+import { handleAdminCredentialsRequest } from '../../server/credentialsEndpoint.js';
 
 export default async function handler(req: any, res: any) {
     if (req.method !== 'POST') {

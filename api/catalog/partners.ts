@@ -1,4 +1,4 @@
-import { handleNeonCatalogRequest } from '../../server/neonCatalogEndpoint';
+import { handleNeonCatalogRequest } from '../../server/neonCatalogEndpoint.js';
 
 export default async function handler(req: any, res: any) {
     const result = await handleNeonCatalogRequest(req.method, req.url || '/api/catalog/partners', {
