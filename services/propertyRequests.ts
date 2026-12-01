@@ -123,11 +123,18 @@ export const approvePropertyListingRequest = async (
     let alreadyExisted = Boolean(linkedProperty);
 
     if (!linkedProperty) {
-        const draftInput = mapPropertyListingPayloadToDraftInput(request, {
+        const mapped = mapPropertyListingPayloadToDraftInput(request, {
             assigneeId: options?.assigneeId,
             actorId: options?.actorId,
             partners: options?.partners,
         });
+        // Requests from the current owner form carry a full listing (title, details, period), so
+        // approval publishes it for its requested period (scheduled if the start is later).
+        // Older requests without an owner title still become drafts for staff to complete.
+        const isCompleteListing = !mapped.title.ar.startsWith('[مسودة]');
+        const draftInput = isCompleteListing
+            ? { ...mapped, listingStatus: 'active' as const, publicationStatus: 'published' as const }
+            : mapped;
 
         try {
             linkedProperty = await addProperty(draftInput, { client: dbClient });
@@ -193,7 +200,7 @@ export const approvePropertyListingRequest = async (
                 sender: 'system',
                 sender_id: options?.actorId || null,
                 type: 'note',
-                content: `[LISTING APPROVED] Linked draft property ${createdPropertyReference} (ID: ${linkedProperty.id}).`,
+                content: `[LISTING APPROVED] Linked property ${createdPropertyReference} (ID: ${linkedProperty.id}, status: ${linkedProperty.listingStatus}).`,
                 created_at: new Date().toISOString(),
             });
         } catch {

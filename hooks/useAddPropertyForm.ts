@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { submitIntake } from '../services/intake';
@@ -9,20 +9,28 @@ import { getAllPropertyTypes, getAllFinishingStatuses, getAllAmenities } from '.
 import { getPlans } from '../services/plans';
 import { useLanguage } from '../components/shared/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { uploadFile } from '../services/upload';
 import { useCityStore } from '../store/useCityStore';
-import {
-    PROPERTY_PURPOSE_OPTIONS,
-    validateEgyptPhone,
-    validatePropertyMediaFiles,
-    resolvePropertyTypeOption,
-    resolveFinishingOption,
-    resolveListingPurpose,
-    normalizeBilingualText,
-} from '../utils/propertyFormShared';
+import { validateEgyptPhone } from '../utils/propertyFormShared';
+import { cairoToday } from '../utils/listingPeriod';
+import { usePropertyMedia } from './usePropertyMedia';
+import type { PropertyFormData } from '../components/forms/PropertyFormPage';
+
+/** Public owner form = the admin property form fields + the owner's contact details. */
+export interface OwnerListingFormData extends PropertyFormData {
+    customerName: string;
+    customerPhone: string;
+    contactTime: string;
+    isOwner: boolean;
+}
+
+const PURPOSE_STATUS = {
+    'For Sale': { en: 'For Sale', ar: 'للبيع' },
+    'For Rent': { en: 'For Rent', ar: 'إيجار' },
+} as const;
 
 export const useAddPropertyForm = () => {
     const { language, t } = useLanguage();
+    const lang = language === 'ar' ? 'ar' : 'en';
     const t_page = t.addPropertyPage;
     const { showToast } = useToast();
     const queryClient = useQueryClient();
@@ -31,13 +39,10 @@ export const useAddPropertyForm = () => {
     const [currentStep, setCurrentStep] = useState(1);
     const [purpose, setPurpose] = useState<'For Sale' | 'For Rent' | null>(null);
     const [cooperationType, setCooperationType] = useState<'paid_listing' | 'commission' | null>(null);
-    const [images, setImages] = useState<File[]>([]);
-    const [imagePreviews, setImagePreviews] = useState<string[]>([]);
     const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
     const [formSubmitted, setFormSubmitted] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
-    
-    // Data Fetching
+
     const { data: propertyTypes, isLoading: isLoadingPropTypes } = useQuery({ queryKey: ['propertyTypes'], queryFn: getAllPropertyTypes });
     const { data: finishingStatuses, isLoading: isLoadingFinishing } = useQuery({ queryKey: ['finishingStatuses'], queryFn: getAllFinishingStatuses });
     const { data: amenities, isLoading: isLoadingAmenities } = useQuery({ queryKey: ['amenities'], queryFn: getAllAmenities });
@@ -45,41 +50,44 @@ export const useAddPropertyForm = () => {
     const isLoadingContext = isLoadingPropTypes || isLoadingFinishing || isLoadingPlans || isLoadingAmenities;
 
     const activeCityId = useCityStore((s) => s.activeCityId);
-    const cities = useCityStore((s) => s.cities);
+    const media = usePropertyMedia(lang);
 
-    // React Hook Form
-    const { register, handleSubmit, watch, setValue, setError, clearErrors, formState: { errors }, reset, getValues } = useForm({
-        defaultValues: {
-            cityId: activeCityId || 'heliopolis',
-            customerName: '', customerPhone: '', contactTime: '',
-            description: { ar: '', en: '' },
-            propertyType: '', finishingStatus: '', area: '', price: '',
-            bedrooms: '', bathrooms: '', floor: '', address: '',
-            latitude: '', longitude: '',
-            isInCompound: 'no' as 'yes' | 'no',
-            deliveryType: 'immediate' as 'immediate' | 'future',
-            deliveryMonth: '', deliveryYear: '',
-            hasInstallments: 'no' as 'yes' | 'no',
-            realEstateFinanceAvailable: 'no' as 'yes' | 'no',
-            downPayment: '', monthlyInstallment: '', years: '',
-            listingStartDate: '', listingEndDate: '',
-            isOwner: false,
-            contactMethod: 'platform' as 'platform' | 'direct',
-            ownerPhone: '',
-            amenities: { en: [] as string[], ar: [] as string[] },
-        }
+    const buildDefaults = (): OwnerListingFormData => ({
+        cityId: activeCityId || 'heliopolis',
+        title: { ar: '', en: '' },
+        description: { ar: '', en: '' },
+        address: { ar: '', en: '' },
+        status: { ...PURPOSE_STATUS['For Sale'] },
+        type: { en: 'Apartment', ar: 'شقة' },
+        finishingStatus: { en: '', ar: '' },
+        area: 150,
+        priceNumeric: 0,
+        beds: 3,
+        baths: 2,
+        floor: 1,
+        amenities: { en: [], ar: [] },
+        location: { lat: 30.129, lng: 31.621 },
+        listingStatus: 'draft',
+        isInCompound: 'false',
+        realEstateFinanceAvailable: 'false',
+        installmentsAvailable: 'false',
+        delivery: { isImmediate: 'true', date: '' },
+        installments: { downPayment: 0, monthlyInstallment: 0, years: 0 },
+        contactMethod: 'platform',
+        ownerPhone: '',
+        listingStartDate: cairoToday(),
+        listingEndDate: '',
+        customerName: '',
+        customerPhone: '',
+        contactTime: 'evening',
+        isOwner: false,
     });
-    
-    const watchPropertyType = watch("propertyType");
-    const watchLatitude = watch("latitude");
-    const watchLongitude = watch("longitude");
-    const watchAmenities = watch('amenities');
-    const watchCityId = watch('cityId');
 
-    // Mutation for submission via Canonical Intake Architecture
+    const methods = useForm<OwnerListingFormData>({ defaultValues: buildDefaults() });
+    const { setValue, setError, clearErrors, reset, watch } = methods;
+
     const mutation = useMutation({
         mutationFn: (data: any) => submitIntake({
-            formSlug: 'add-property',
             requestType: RequestType.PROPERTY_LISTING_REQUEST,
             domain: 'real_estate',
             formData: {
@@ -92,6 +100,7 @@ export const useAddPropertyForm = () => {
             },
             contextData: {
                 cityId: data.cityId,
+                contactTime: data.contactTime,
                 propertyDetails: data.propertyDetails,
                 cooperationType: data.cooperationType,
                 images: data.images,
@@ -110,30 +119,29 @@ export const useAddPropertyForm = () => {
     });
 
     const resetForm = () => {
-        reset();
-        setImages([]);
-        setImagePreviews([]);
+        reset(buildDefaults());
+        media.resetMedia();
         setCooperationType(null);
         setPurpose(null);
         setCurrentStep(1);
         setFormSubmitted(false);
     };
 
-    // Step navigation
     const nextStep = () => setCurrentStep(prev => prev + 1);
     const prevStep = () => {
         if (currentStep === 3) setCooperationType(null);
         if (currentStep === 2) setPurpose(null);
         setCurrentStep(prev => prev - 1);
-    }
+    };
     const handlePurposeSelect = (p: 'For Sale' | 'For Rent') => {
         setPurpose(p);
+        setValue('status', { ...PURPOSE_STATUS[p] });
         nextStep();
-    }
+    };
     const handleCooperationSelect = (c: 'paid_listing' | 'commission') => {
         setCooperationType(c);
         nextStep();
-    }
+    };
 
     const plansForPurpose = useMemo(() => {
         if (!purpose || !plans?.individual) return {};
@@ -141,185 +149,136 @@ export const useAddPropertyForm = () => {
         return (plans.individual as any)[subCategory] || {};
     }, [purpose, plans]);
 
-    // Image handling with shared validation constraints
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        if (e.target.files) {
-            const filesArray: File[] = Array.from(e.target.files);
-            const validation = validatePropertyMediaFiles(filesArray, images.length, language);
-            if (!validation.valid) {
-                showToast(validation.error || 'Invalid image selection.', 'error');
-                return;
-            }
-            setImages(prev => [...prev, ...filesArray]);
-            const newPreviews = filesArray.map(file => URL.createObjectURL(file));
-            setImagePreviews(prev => [...prev, ...newPreviews]);
-        }
-    };
-    const removeImage = (index: number) => {
-        setImages(prev => prev.filter((_, i) => i !== index));
-        setImagePreviews(prev => prev.filter((_, i) => i !== index));
-    };
-
-    // Location Modal Handlers
     const handleLocationSelect = (location: { lat: number, lng: number }) => {
-        setValue('latitude', String(location.lat), { shouldValidate: true });
-        setValue('longitude', String(location.lng), { shouldValidate: true });
+        setValue('location.lat', location.lat, { shouldValidate: true });
+        setValue('location.lng', location.lng, { shouldValidate: true });
         setIsLocationModalOpen(false);
     };
 
-    // Dynamic Options
-    const availableAmenities = useMemo(() => {
-        if (!amenities) return [];
-        if (!watchPropertyType) return amenities;
-        return amenities.filter(amenity => 
-            !amenity.applicableTo || amenity.applicableTo.length === 0 || amenity.applicableTo.includes(watchPropertyType)
-        );
-    }, [amenities, watchPropertyType]);
-
-    const handleAmenityChange = (amenityEn: string) => {
-        const currentAmenitiesEn = watchAmenities?.en || [];
-        const newAmenitiesEn = currentAmenitiesEn.includes(amenityEn)
-            ? currentAmenitiesEn.filter((a: string) => a !== amenityEn)
-            : [...currentAmenitiesEn, amenityEn];
-        const amenitiesAr = newAmenitiesEn.map((en: string) => amenities?.find(a => a.en === en)?.ar || en);
-        setValue('amenities', { en: newAmenitiesEn, ar: amenitiesAr });
-    };
-    
-    // Form submission
-    const onSubmit = async (formData: any) => {
+    const onValid = async (formData: OwnerListingFormData) => {
         clearErrors(['isOwner', 'ownerPhone']);
 
-        const isOwner = Boolean(formData.isOwner || getValues('isOwner'));
-        if (!isOwner) {
+        if (!formData.isOwner) {
             setError('isOwner', { type: 'manual', message: t_page.errors.mustBeOwner });
             showToast(t_page.errors.mustBeOwner, 'error');
             return;
         }
-
         if (!cooperationType || !purpose) {
             showToast(t_page.errors.cooperationType, 'error');
             return;
         }
 
-        const resolvedContactMethod = cooperationType === 'commission'
-            ? 'platform'
-            : ((formData.contactMethod || getValues('contactMethod') || 'platform') as 'platform' | 'direct');
-        const resolvedOwnerPhone = String(formData.ownerPhone || getValues('ownerPhone') || '').trim();
-
-        if (resolvedContactMethod === 'direct') {
-            const phoneValidation = validateEgyptPhone(resolvedOwnerPhone, language);
+        const contactMethod = cooperationType === 'commission' ? 'platform' : (formData.contactMethod || 'platform');
+        const ownerPhone = String(formData.ownerPhone || '').trim();
+        if (contactMethod === 'direct') {
+            const phoneValidation = validateEgyptPhone(ownerPhone, language);
             if (phoneValidation !== true) {
                 setError('ownerPhone', { type: 'manual', message: phoneValidation });
                 showToast(phoneValidation, 'error');
                 return;
             }
         }
-        
-        if (images.length === 0) {
-            showToast(language === 'ar' ? 'يرجى رفع صورة واحدة على الأقل' : 'Please upload at least one image', 'error');
+        if (!media.hasMainImage) {
+            showToast(lang === 'ar' ? 'من فضلك ارفع الصورة الرئيسية للعقار' : 'Please upload the main image', 'error');
             return;
         }
 
         setIsUploading(true);
-        let imageUrls: string[] = [];
+        let uploaded: { mainImage: string; gallery: string[] };
         try {
-             // Upload images to Cloudinary
-             imageUrls = await Promise.all(images.map(file => uploadFile(file)));
+            uploaded = await media.uploadMedia();
         } catch (error) {
             console.error("Upload failed", error);
-            showToast(language === 'ar' ? 'فشل رفع الصور. يرجى التحقق من الاتصال.' : "Failed to upload images. Please check your connection.", "error");
+            showToast(lang === 'ar' ? 'فشل رفع الصور. يرجى التحقق من الاتصال.' : "Failed to upload images. Please check your connection.", "error");
             setIsUploading(false);
             return;
         }
         setIsUploading(false);
-        
-        const lat = formData.latitude || getValues('latitude') || '30.11';
-        const lng = formData.longitude || getValues('longitude') || '31.65';
-        const selectedCityId = formData.cityId || getValues('cityId') || activeCityId || 'heliopolis';
-        
-        const selectedTypeObj = resolvePropertyTypeOption(formData.propertyType, propertyTypes);
-        const selectedFinishingObj = resolveFinishingOption(formData.finishingStatus, finishingStatuses);
-        const selectedPurposeObj = resolveListingPurpose(purpose || PROPERTY_PURPOSE_OPTIONS[0]);
-        const descriptionObj = normalizeBilingualText({
-            ar: formData['description.ar'] || '',
-            en: formData['description.en'] || '',
-        });
 
+        const isImmediate = formData.delivery?.isImmediate !== 'false';
+        const [deliveryYear, deliveryMonth] = String(formData.delivery?.date || '').split('-');
+        const hasInstallments = formData.installmentsAvailable === 'true';
+        const titleAr = formData.title.ar.trim();
+        const addressAr = formData.address.ar.trim();
+
+        // Same shape the admin form produces, plus the legacy keys the request review page reads.
         const propertyDetails = {
-            cityId: selectedCityId,
-            purpose: selectedPurposeObj,
-            title: { ar: 'عقار جديد (في انتظار العنوان)', en: 'New Property (Pending Title)' },
-            description: descriptionObj,
-            propertyType: selectedTypeObj,
-            finishingStatus: selectedFinishingObj,
-            area: parseInt(formData.area, 10),
-            price: parseInt(formData.price, 10),
-            bedrooms: formData.bedrooms || formData.beds ? parseInt(formData.bedrooms || formData.beds, 10) : undefined,
-            bathrooms: formData.bathrooms || formData.baths ? parseInt(formData.bathrooms || formData.baths, 10) : undefined,
-            floor: formData.floor !== undefined && formData.floor !== '' ? parseInt(formData.floor, 10) : undefined,
-            address: formData.address,
-            amenities: formData.amenities || getValues('amenities'),
-            location: { lat: parseFloat(lat), lng: parseFloat(lng) },
-            isInCompound: formData.isInCompound === 'yes',
-            deliveryType: formData.deliveryType,
-            deliveryMonth: formData.deliveryMonth,
-            deliveryYear: formData.deliveryYear,
-            hasInstallments: formData.hasInstallments === 'yes',
-            realEstateFinanceAvailable: formData.realEstateFinanceAvailable === 'yes',
-            downPayment: formData.downPayment ? parseInt(formData.downPayment, 10) : undefined,
-            monthlyInstallment: formData.monthlyInstallment ? parseInt(formData.monthlyInstallment, 10) : undefined,
-            years: formData.years ? parseInt(formData.years, 10) : undefined,
+            cityId: formData.cityId,
+            purpose: formData.status,
+            title: { ar: titleAr, en: formData.title.en.trim() || titleAr },
+            description: { ar: formData.description.ar.trim(), en: formData.description.en.trim() || formData.description.ar.trim() },
+            propertyType: formData.type,
+            finishingStatus: formData.finishingStatus?.en ? formData.finishingStatus : undefined,
+            area: Number(formData.area) || 0,
+            price: Number(formData.priceNumeric) || 0,
+            bedrooms: Number.isFinite(formData.beds) ? formData.beds : undefined,
+            bathrooms: Number.isFinite(formData.baths) ? formData.baths : undefined,
+            floor: Number.isFinite(formData.floor) ? formData.floor : undefined,
+            address: addressAr || formData.address.en.trim(),
+            addressBilingual: { ar: addressAr, en: formData.address.en.trim() || addressAr },
+            amenities: formData.amenities,
+            location: { lat: Number(formData.location.lat), lng: Number(formData.location.lng) },
+            isInCompound: formData.isInCompound === 'true',
+            deliveryType: isImmediate ? 'immediate' : 'future',
+            deliveryYear: isImmediate ? undefined : deliveryYear,
+            deliveryMonth: isImmediate ? undefined : deliveryMonth,
+            hasInstallments,
+            realEstateFinanceAvailable: formData.realEstateFinanceAvailable === 'true',
+            downPayment: hasInstallments ? Number(formData.installments?.downPayment) || 0 : undefined,
+            monthlyInstallment: hasInstallments ? Number(formData.installments?.monthlyInstallment) || 0 : undefined,
+            years: hasInstallments ? Number(formData.installments?.years) || 0 : undefined,
             listingStartDate: formData.listingStartDate,
-            listingEndDate: formData.listingEndDate,
-            contactMethod: resolvedContactMethod,
-            ownerPhone: resolvedOwnerPhone || undefined,
+            listingEndDate: formData.listingEndDate || undefined,
+            contactMethod,
+            ownerPhone: ownerPhone || undefined,
         };
-        
+        const images = [uploaded.mainImage, ...uploaded.gallery];
+
         if (cooperationType === 'paid_listing') {
-            // Safe check for plan details, fall back to default price if data missing
             let priceNumeric = 0;
             const planDetails = plansForPurpose['paid_listing'];
-            
             if (planDetails) {
-                 const planPriceString = planDetails[language]?.price || "0";
-                 priceNumeric = parseInt(planPriceString.replace(/[^0-9]/g, ''), 10) || 0;
+                const planPriceString = planDetails[language]?.price || "0";
+                priceNumeric = parseInt(planPriceString.replace(/[^0-9]/g, ''), 10) || 0;
             }
-            
-            // Fallback price if DB fetch failed or returns 0
             if (priceNumeric === 0) {
                 priceNumeric = purpose === 'For Sale' ? 500 : 300;
             }
 
-            navigate('/payment', { 
-                state: { 
+            navigate('/payment', {
+                state: {
                     amount: priceNumeric,
                     description: `Property Listing Fee: ${propertyDetails.title.en || 'New Property'}`,
                     type: 'listing_fee',
-                    userId: formData.customerPhone, 
+                    userId: formData.customerPhone,
                     userName: formData.customerName,
                     data: {
                         requesterInfo: { name: formData.customerName, phone: formData.customerPhone },
                         payload: {
-                            cityId: selectedCityId,
+                            cityId: formData.cityId,
                             contactTime: formData.contactTime,
-                            cooperationType: cooperationType,
+                            cooperationType,
                             propertyDetails,
-                            images: imageUrls,
+                            images,
                         }
                     }
-                } 
+                }
             });
         } else {
             mutation.mutate({
-                cityId: selectedCityId,
+                cityId: formData.cityId,
                 customerName: formData.customerName,
                 customerPhone: formData.customerPhone,
                 contactTime: formData.contactTime,
-                cooperationType: cooperationType,
+                cooperationType,
                 propertyDetails,
-                images: imageUrls,
+                images,
             });
         }
+    };
+
+    const onInvalid = () => {
+        showToast(lang === 'ar' ? 'راجع الحقول المعلَّمة باللون الأحمر.' : 'Please check the highlighted fields.', 'error');
     };
 
     return {
@@ -330,32 +289,20 @@ export const useAddPropertyForm = () => {
         formSubmitted,
         isLoadingContext,
         isLocationModalOpen,
-        imagePreviews,
+        setIsLocationModalOpen,
+        handleLocationSelect,
         nextStep,
         prevStep,
         handlePurposeSelect,
         handleCooperationSelect,
-        handleImageChange,
-        removeImage,
-        setIsLocationModalOpen,
-        handleAmenityChange,
-        handleLocationSelect,
         resetForm,
-        register,
-        handleSubmit: handleSubmit(onSubmit),
-        watch,
-        setValue,
-        errors,
-        onSubmit,
-        cities,
-        watchCityId,
-        watchPropertyType,
-        watchAmenities,
-        availableAmenities,
-        watchLatitude,
-        watchLongitude,
-        propertyTypes,
-        finishingStatuses,
+        methods,
+        watchLocation: watch('location'),
+        submit: methods.handleSubmit(onValid, onInvalid),
+        media,
+        propertyTypes: propertyTypes || [],
+        finishingStatuses: finishingStatuses || [],
+        amenities: amenities || [],
         isSubmitting: mutation.isPending || isUploading,
     };
 };

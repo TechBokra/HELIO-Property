@@ -19,7 +19,14 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
  * Only 'active' or 'sold' listings whose publication_status is not in a hidden/draft state are exposed.
  */
 const PUBLIC_PROPERTY_VISIBILITY_SQL = `
-    p.listing_status IN ('active', 'sold')
+    (
+        p.listing_status = 'sold'
+        OR (
+            p.listing_status = 'active'
+            AND (p.listing_start_date IS NULL OR p.listing_start_date <= now())
+            AND (p.listing_end_date IS NULL OR p.listing_end_date > now())
+        )
+    )
     AND (
         p.publication_status IS NULL
         OR p.publication_status NOT IN ('draft', 'pending_review', 'rejected', 'archived')

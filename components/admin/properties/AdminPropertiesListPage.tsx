@@ -1,7 +1,17 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getAllProperties, updateProperty, deleteProperty } from '../../../services/properties';
+import { getAllProperties, updateProperty, deleteProperty, archiveExpiredListings, republishProperty } from '../../../services/properties';
+import {
+    addDays,
+    cairoToday,
+    getListingWindowState,
+    listingPeriodDbErrorMessage,
+    listingPeriodErrorMessage,
+    toDateInput,
+    validateListingPeriod,
+} from '../../../utils/listingPeriod';
+import FormField, { inputClasses } from '../../ui/FormField';
 import { useAdminTable } from '../../hooks/useAdminTable';
 import { useLanguage } from '../../shared/LanguageContext';
 import type { Property, ListingStatus } from '../../../types';
@@ -24,6 +34,27 @@ import { useAuth } from '../../auth/AuthContext';
 import { filterRecordsByCityScope } from '../../../utils/cityScope';
 import { invalidateAllPropertyQueries } from '../../../utils/queryInvalidation';
 import { getEffectivePropertySource, propertyQueryKeys } from '../../../utils/propertyQueryKeys';
+
+type LifecycleTab = 'all' | 'qualified' | 'scheduled' | 'archived';
+
+/** Listing came from an owner's "add your property" request that staff approved. */
+const isQualifiedListing = (p: Property) =>
+    (p.sourceType === 'owner_public' || Boolean(p.sourceRequestId)) && p.listingStatus !== 'inactive';
+
+/** Archived because its period ended (or already past its end date but not yet archived). */
+const isPeriodEnded = (p: Property) =>
+    p.archiveReason === 'listing_period_ended' ||
+    (p.listingStatus === 'active' && getListingWindowState(p.listingStartDate, p.listingEndDate) === 'ended');
+
+const isScheduled = (p: Property) =>
+    p.listingStatus === 'active' && getListingWindowState(p.listingStartDate, p.listingEndDate) === 'scheduled';
+
+const matchesTab = (p: Property, tab: LifecycleTab) => {
+    if (tab === 'qualified') return isQualifiedListing(p) && !isPeriodEnded(p);
+    if (tab === 'scheduled') return isScheduled(p);
+    if (tab === 'archived') return isPeriodEnded(p) || p.listingStatus === 'inactive';
+    return true;
+};
 
 interface AdminPropertiesListPageProps {
     title?: string;
@@ -79,6 +110,63 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
 
     const isLoading = propIsLoading || fetchedIsLoading;
 
+    // Archive listings whose period ended as soon as staff open the list (the daily job does
+    // the same; public pages already hide them).
+    const archiveRan = useRef(false);
+    useEffect(() => {
+        if (archiveRan.current) return;
+        archiveRan.current = true;
+        archiveExpiredListings().then((count) => {
+            if (count > 0) invalidateAllPropertyQueries(queryClient);
+        });
+    }, [queryClient]);
+
+    const activeTab = (['qualified', 'scheduled', 'archived'].includes(searchParams.get('tab') || '')
+        ? searchParams.get('tab')
+        : 'all') as LifecycleTab;
+    const setTab = (tab: LifecycleTab) => {
+        setSearchParams((prev) => {
+            if (tab === 'all') prev.delete('tab');
+            else prev.set('tab', tab);
+            return prev;
+        }, { replace: true });
+    };
+    const tabCounts = useMemo(() => ({
+        all: properties.length,
+        qualified: properties.filter((p) => matchesTab(p, 'qualified')).length,
+        scheduled: properties.filter((p) => matchesTab(p, 'scheduled')).length,
+        archived: properties.filter((p) => matchesTab(p, 'archived')).length,
+    }), [properties]);
+    const tabProperties = useMemo(() => properties.filter((p) => matchesTab(p, activeTab)), [properties, activeTab]);
+
+    // Republish an archived listing for a new period
+    const [republishTarget, setRepublishTarget] = useState<Property | null>(null);
+    const [republishStart, setRepublishStart] = useState('');
+    const [republishEnd, setRepublishEnd] = useState('');
+    const openRepublish = (prop: Property) => {
+        const today = cairoToday();
+        const start = toDateInput(prop.listingStartDate);
+        const end = toDateInput(prop.listingEndDate);
+        const durationDays = start && end && end > start
+            ? Math.round((new Date(`${end}T12:00:00Z`).getTime() - new Date(`${start}T12:00:00Z`).getTime()) / 86400000)
+            : 30;
+        setRepublishStart(today);
+        setRepublishEnd(addDays(today, durationDays));
+        setRepublishTarget(prop);
+    };
+    const republishError = republishTarget ? validateListingPeriod(republishStart, republishEnd || undefined) : null;
+    const republishMutation = useMutation({
+        mutationFn: () => republishProperty(republishTarget!.id, { startDate: republishStart, endDate: republishEnd || undefined }),
+        onSuccess: (updated) => {
+            invalidateAllPropertyQueries(queryClient, { propertyId: updated?.id, partnerId: updated?.partnerId, projectId: updated?.projectId });
+            showToast(language === 'ar' ? 'تم إعادة نشر العقار للمدة الجديدة' : 'Listing republished for the new period', 'success');
+            setRepublishTarget(null);
+        },
+        onError: (err: any) => {
+            showToast(listingPeriodDbErrorMessage(err?.message, language === 'ar' ? 'ar' : 'en') || err?.message || (language === 'ar' ? 'تعذر إعادة النشر' : 'Republish failed'), 'error');
+        },
+    });
+
     // Initial filters from URL
     const initialFilters = useMemo(() => ({
         status: searchParams.get('status') || 'all',
@@ -89,7 +177,7 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
     }), [searchParams]);
 
     const { paginatedItems, totalPages, currentPage, setCurrentPage, searchTerm, setSearchTerm, filters, setFilter } = useAdminTable({
-        data: properties,
+        data: tabProperties,
         itemsPerPage: 10,
         initialSort: { key: 'listingStartDate', direction: 'descending' },
         initialFilters,
@@ -223,6 +311,29 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
         }, { replace: true });
     };
     
+    const renderPeriod = (prop: Property) => {
+        const start = toDateInput(prop.listingStartDate);
+        const end = toDateInput(prop.listingEndDate);
+        if (!end && !isScheduled(prop)) return null;
+        const ended = isPeriodEnded(prop);
+        const scheduled = isScheduled(prop);
+        const cls = ended
+            ? 'bg-gray-100 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-700'
+            : scheduled
+                ? 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800';
+        const label = ended
+            ? (language === 'ar' ? 'انتهت المدة' : 'Ended')
+            : scheduled
+                ? (language === 'ar' ? 'مجدول' : 'Scheduled')
+                : (language === 'ar' ? 'معروض' : 'Live');
+        return (
+            <span className={`mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[10px] font-semibold ${cls}`} dir="ltr">
+                <span dir={language === 'ar' ? 'rtl' : 'ltr'}>{label}</span> · {start} → {end || '∞'}
+            </span>
+        );
+    };
+
     const renderTable = (items: Property[]) => (
         <div className="bg-white dark:bg-gray-900 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
              {selectedProperties.length > 0 && (
@@ -280,6 +391,7 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                                         )}
                                     </div>
                                     {prop.listingStatus === 'draft' && <span className="block text-xs text-amber-600 font-normal mt-0.5">(Draft / Pending Review)</span>}
+                                    {renderPeriod(prop)}
                                 </TableCell>
                                 <TableCell className="text-xs whitespace-nowrap">{prop.type?.[language] || prop.type?.en || ''}</TableCell>
                                 <TableCell className="whitespace-nowrap">
@@ -325,10 +437,13 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                                 <TableCell>
                                     <select
                                         value={prop.listingStatus}
-                                        onChange={(e) => mutation.mutate({ 
-                                            id: prop.id, 
-                                            status: e.target.value as any 
-                                        })}
+                                        onChange={(e) => {
+                                            if (e.target.value === 'active' && isPeriodEnded(prop)) {
+                                                openRepublish(prop);
+                                                return;
+                                            }
+                                            mutation.mutate({ id: prop.id, status: e.target.value as any });
+                                        }}
                                         className={`text-xs font-semibold py-1 px-2 rounded border border-gray-200 dark:border-gray-700 ${
                                             prop.listingStatus === 'active' ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300' :
                                             prop.listingStatus === 'draft' ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' :
@@ -350,6 +465,11 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                                         <Link to={`/properties/${prop.id}`} target="_blank" className="text-xs text-gray-500 hover:text-amber-600 underline">
                                             {language === 'ar' ? 'معاينة' : 'View'}
                                         </Link>
+                                        {isPeriodEnded(prop) && (
+                                            <Button variant="outline" size="sm" onClick={() => openRepublish(prop)}>
+                                                {language === 'ar' ? 'إعادة نشر' : 'Republish'}
+                                            </Button>
+                                        )}
                                     </div>
                                 </TableCell>
                             </TableRow>
@@ -391,6 +511,7 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                         <p className="flex items-center gap-1"><LocationMarkerIcon className="w-3 h-3"/> {prop.address[language]}</p>
                         <p className="flex items-center gap-1"><CalendarIcon className="w-3 h-3"/> {new Date(prop.listingStartDate || 0).toLocaleDateString()}</p>
                     </div>
+                    {renderPeriod(prop)}
                 </CardContent>
                 <div className="p-2 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 flex justify-between gap-2">
                     <Link to={`/admin/properties/edit/${prop.id}`} className="flex-1">
@@ -399,6 +520,11 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                     <Link to={`/properties/${prop.id}`} target="_blank" className="flex-1">
                         <Button variant="outline" size="sm" className="w-full">{language === 'ar' ? 'معاينة' : 'View'}</Button>
                     </Link>
+                    {isPeriodEnded(prop) && (
+                        <Button variant="outline" size="sm" className="flex-1" onClick={() => openRepublish(prop)}>
+                            {language === 'ar' ? 'إعادة نشر' : 'Republish'}
+                        </Button>
+                    )}
                 </div>
             </Card>
         );
@@ -424,6 +550,33 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
 
     return (
         <div>
+            {republishTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+                    <div className="w-full max-w-md rounded-xl bg-white dark:bg-gray-900 p-6 shadow-xl space-y-4">
+                        <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+                            {language === 'ar' ? 'إعادة نشر لمدة جديدة' : 'Republish for a new period'}
+                        </h3>
+                        <p className="text-sm text-gray-500">{republishTarget.title?.[language] || republishTarget.title?.ar}</p>
+                        <div className="grid grid-cols-2 gap-4">
+                            <FormField label={language === 'ar' ? 'تاريخ البداية' : 'Start date'} id="republishStart">
+                                <input type="date" min={cairoToday()} value={republishStart} onChange={(e) => setRepublishStart(e.target.value)} className={inputClasses} />
+                            </FormField>
+                            <FormField label={language === 'ar' ? 'تاريخ النهاية' : 'End date'} id="republishEnd">
+                                <input type="date" min={addDays(republishStart || cairoToday(), 1)} value={republishEnd} onChange={(e) => setRepublishEnd(e.target.value)} className={inputClasses} />
+                            </FormField>
+                        </div>
+                        {republishError && (
+                            <p className="text-sm text-red-600">{listingPeriodErrorMessage(republishError, language === 'ar' ? 'ar' : 'en')}</p>
+                        )}
+                        <div className="flex justify-end gap-2 pt-2">
+                            <Button variant="ghost" onClick={() => setRepublishTarget(null)}>{language === 'ar' ? 'إلغاء' : 'Cancel'}</Button>
+                            <Button onClick={() => republishMutation.mutate()} isLoading={republishMutation.isPending} disabled={Boolean(republishError)}>
+                                {language === 'ar' ? 'إعادة النشر' : 'Republish'}
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
             {actionToConfirm && selectedProperties.length > 0 && (
                 <ConfirmationModal
                     isOpen={!!actionToConfirm}
@@ -443,6 +596,40 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                     <Button>{t.dashboard.addProperty}</Button>
                 </Link>
             </div>
+
+            <div className="mb-4 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+                <div className="flex -mb-px gap-1">
+                    {([
+                        ['all', language === 'ar' ? 'الكل' : 'All'],
+                        ['qualified', language === 'ar' ? 'عقار مؤهل' : 'Qualified'],
+                        ['scheduled', language === 'ar' ? 'مجدول' : 'Scheduled'],
+                        ['archived', language === 'ar' ? 'مؤرشف' : 'Archived'],
+                    ] as [LifecycleTab, string][]).map(([key, label]) => (
+                        <button
+                            key={key}
+                            type="button"
+                            onClick={() => setTab(key)}
+                            className={`px-4 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition-colors ${
+                                activeTab === key
+                                    ? 'border-amber-500 text-amber-600'
+                                    : 'border-transparent text-gray-500 hover:text-amber-500'
+                            }`}
+                        >
+                            {label}
+                            <span className="ms-2 inline-flex min-w-[1.5rem] justify-center rounded-full bg-gray-100 dark:bg-gray-800 px-1.5 text-xs text-gray-600 dark:text-gray-300">
+                                {tabCounts[key]}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+            </div>
+            {activeTab === 'qualified' && (
+                <p className="mb-4 text-sm text-gray-500">
+                    {language === 'ar'
+                        ? 'العقارات اللي جت من طلبات «أضف عقارك» واتوافق عليها.'
+                        : 'Listings that came from approved "Add your property" requests.'}
+                </p>
+            )}
 
             <div className="mb-4 flex flex-wrap gap-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
                 {!safeHideFilters.includes('search') && <Input placeholder={t_admin.filter?.search || 'Search...'} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="max-w-sm"/>}

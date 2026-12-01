@@ -41,5 +41,11 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/archive-listings",
+      "schedule": "5 22 * * *"
+    }
   ]
 }

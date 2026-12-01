@@ -13,27 +13,31 @@ interface PropertyBasicInfoProps {
     partnerProjects: Project[];
     isAdmin: boolean;
     partners?: Partner[];
+    /** 'public' = owner submitting from the site: no partner/project pickers, English optional. */
+    variant?: 'staff' | 'public';
 }
 
-const PropertyBasicInfo: React.FC<PropertyBasicInfoProps> = ({ projects, partnerProjects, isAdmin, partners = [] }) => {
+const PropertyBasicInfo: React.FC<PropertyBasicInfoProps> = ({ projects, partnerProjects, isAdmin, partners = [], variant = 'staff' }) => {
     const { register, watch, formState: { errors } } = useFormContext<any>();
     const { language, t } = useLanguage();
     const td = t.dashboard.propertyForm;
     const { currentUser } = useAuth();
     const cities = useCityStore((s) => s.cities);
     const currentCityId = watch('cityId');
+    const isPublic = variant === 'public';
     const selectableCities = React.useMemo(() => {
+        if (isPublic) return cities.filter((c) => c.isActive !== false);
         const accessible = getAccessibleCitiesForUser(cities, currentUser);
         if (currentCityId && !accessible.some((c) => c.id === currentCityId)) {
             const matched = cities.find((c) => c.id === currentCityId);
             if (matched) return [matched, ...accessible];
         }
         return accessible;
-    }, [cities, currentUser, currentCityId]);
+    }, [cities, currentUser, currentCityId, isPublic]);
     const reqMsg = language === 'ar' ? 'هذا الحقل مطلوب' : 'This field is required';
 
     const availableProjects = isAdmin ? projects : partnerProjects;
-    const showProjectSelector = currentUser && (currentUser.role === Role.DEVELOPER_PARTNER || currentUser.role === Role.SUPER_ADMIN || currentUser.role === Role.LISTINGS_MANAGER || isAdmin);
+    const showProjectSelector = !isPublic && currentUser && (currentUser.role === Role.DEVELOPER_PARTNER || currentUser.role === Role.SUPER_ADMIN || currentUser.role === Role.LISTINGS_MANAGER || isAdmin);
 
     return (
         <div className="space-y-6 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
@@ -46,13 +50,13 @@ const PropertyBasicInfo: React.FC<PropertyBasicInfoProps> = ({ projects, partner
                     <select {...register("cityId", { required: true })} className={selectClasses}>
                         {selectableCities.map(city => (
                             <option key={city.id} value={city.id}>
-                                {city.name[language]} ({city.brandTitle[language]} — {city.subdomain})
+                                {isPublic ? city.name[language] : `${city.name[language]} (${city.brandTitle[language]} — ${city.subdomain})`}
                             </option>
                         ))}
                     </select>
                 </FormField>
 
-                {isAdmin && (
+                {isAdmin && !isPublic && (
                     <FormField label={language === 'ar' ? 'الشريك / المطور العقاري' : 'Partner / Owner'} id="partnerId">
                         <select {...register("partnerId")} className={selectClasses}>
                             {partners.map(partner => (
@@ -81,14 +85,14 @@ const PropertyBasicInfo: React.FC<PropertyBasicInfoProps> = ({ projects, partner
                     <input type="text" {...register("title.ar", { required: reqMsg })} className={inputClasses} placeholder="مثال: شقة فاخرة في التجمع" />
                 </FormField>
                 <FormField label={td.propertyTitleEn} id="title.en" error={(errors?.title as any)?.en?.message as string | undefined}>
-                    <input type="text" {...register("title.en", { required: reqMsg })} className={inputClasses} placeholder="e.g. Luxury Apartment in New Cairo" />
+                    <input type="text" {...register("title.en", { required: isPublic ? false : reqMsg })} className={inputClasses} placeholder="e.g. Luxury Apartment in New Cairo" />
                 </FormField>
                 
                 <FormField label={td.addressAr} id="address.ar" error={(errors?.address as any)?.ar?.message as string | undefined}>
                     <input type="text" {...register("address.ar", { required: reqMsg })} className={inputClasses} />
                 </FormField>
                 <FormField label={td.addressEn} id="address.en" error={(errors?.address as any)?.en?.message as string | undefined}>
-                    <input type="text" {...register("address.en", { required: reqMsg })} className={inputClasses} />
+                    <input type="text" {...register("address.en", { required: isPublic ? false : reqMsg })} className={inputClasses} />
                 </FormField>
 
                 <div className="md:col-span-2">

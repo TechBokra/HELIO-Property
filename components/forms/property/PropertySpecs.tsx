@@ -13,6 +13,8 @@ interface PropertySpecsProps {
     amenities: FilterOption[];
     isAdmin?: boolean;
     editingStatus?: ListingStatus | string;
+    /** 'public' = owner form: purpose fixed by the chosen plan, no listing-status control. */
+    variant?: 'staff' | 'public';
 }
 
 const PropertySpecs: React.FC<PropertySpecsProps> = ({
@@ -21,7 +23,9 @@ const PropertySpecs: React.FC<PropertySpecsProps> = ({
     amenities,
     isAdmin = true,
     editingStatus,
+    variant = 'staff',
 }) => {
+    const isPublic = variant === 'public';
     const { register, watch, setValue, formState: { errors } } = useFormContext<any>();
     const { language, t } = useLanguage();
     const tp = t.propertiesPage;
@@ -99,6 +103,7 @@ const PropertySpecs: React.FC<PropertySpecsProps> = ({
                         value={watchStatus?.en || 'For Sale'}
                         onChange={e => handleComplexChange('status', e.target.value)}
                         className={selectClasses}
+                        disabled={isPublic}
                     >
                         <option value="For Sale">{tp.forSale}</option>
                         <option value="For Rent">{tp.forRent}</option>
@@ -196,6 +201,7 @@ const PropertySpecs: React.FC<PropertySpecsProps> = ({
                         disabled={watchType?.en === 'Land' || watchType?.en === 'Villa'}
                     />
                 </FormField>
+                {!isPublic && (
                 <FormField label={language === 'ar' ? 'حالة الإعلان' : 'Listing Status'} id="listingStatus">
                     <select {...register("listingStatus")} className={selectClasses} disabled={!isAdmin && !editingStatus}>
                         {allowedStatuses.includes('active') && <option value="active">{language === 'ar' ? 'نشط (منشور)' : 'Active'}</option>}
@@ -204,6 +210,7 @@ const PropertySpecs: React.FC<PropertySpecsProps> = ({
                         {allowedStatuses.includes('sold') && <option value="sold">{language === 'ar' ? 'تم البيع / التأجير' : 'Sold/Rented'}</option>}
                     </select>
                 </FormField>
+                )}
             </div>
 
             <div className="pt-4 border-t border-gray-100 dark:border-gray-700">
