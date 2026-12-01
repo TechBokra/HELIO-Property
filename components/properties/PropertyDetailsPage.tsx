@@ -26,6 +26,7 @@ import { useAuth } from '../auth/AuthContext';
 import { trackPropertyView, trackWhatsAppClick, trackCallClick } from '../../services/analytics';
 import { resolvePropertyReferenceCode } from '../../utils/propertyFormShared';
 import { getEffectivePropertySource, propertyQueryKeys } from '../../utils/propertyQueryKeys';
+import { formatDisplayDate } from '../../utils/listingPeriod';
 
 const PropertyDetailsPage: React.FC = () => {
     const { propertyId } = useParams<{ propertyId: string }>();
@@ -415,7 +416,7 @@ const PropertyDetailsPage: React.FC = () => {
                                </div>
                                {property.priceUpdatedAt && (
                                    <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center gap-1">
-                                       <span>✓</span> {language === 'ar' ? 'تم تأكيد السعر حديثاً' : 'Price confirmed recently'}: {new Date(property.priceUpdatedAt).toLocaleDateString()}
+                                       <span>✓</span> {language === 'ar' ? 'تم تأكيد السعر حديثاً' : 'Price confirmed recently'}: {formatDisplayDate(property.priceUpdatedAt, language)}
                                    </p>
                                )}
                                <div className="flex items-center gap-4 text-gray-500 dark:text-gray-400 mt-4">

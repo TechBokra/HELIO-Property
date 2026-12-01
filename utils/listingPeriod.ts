@@ -102,3 +102,16 @@ export const isWithinListingWindow = (start?: string | null, end?: string | null
     const state = getListingWindowState(start, end, now);
     return state === 'live' || state === 'open';
 };
+
+/** Human date for the UI in the page language (Cairo calendar day), e.g. ٢٧ نوفمبر ٢٠٢٦. */
+export const formatDisplayDate = (value: string | null | undefined, language: 'ar' | 'en' | string): string => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG' : 'en-GB', {
+        timeZone: CAIRO_TZ,
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(d);
+};

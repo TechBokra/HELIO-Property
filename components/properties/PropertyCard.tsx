@@ -8,6 +8,7 @@ import { useToast } from '../shared/ToastContext';
 import { useLanguage } from '../shared/LanguageContext';
 import { Card, CardContent } from '../ui/Card';
 import { getResponsiveImageSources } from '../../utils/imageUtils';
+import { formatDisplayDate } from '../../utils/listingPeriod';
 
 type PropertyCardProps = Property;
 
@@ -90,7 +91,7 @@ const PropertyCard = memo<PropertyCardProps>((props) => {
             className="absolute inset-0 z-0 focus:outline-none focus:ring-2 focus:ring-amber-500 rounded-lg"
             aria-label={`${localizedTitle} - ${t.propertyCard.viewProject}`}
         >
-            <span className="sr-only">View details</span>
+            <span className="sr-only">{language === 'ar' ? 'عرض التفاصيل' : 'View details'}</span>
         </Link>
 
         <div className="relative watermarked z-0">
@@ -174,7 +175,7 @@ const PropertyCard = memo<PropertyCardProps>((props) => {
               )}
               {verifiedAt && (
                 <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1" title={language === 'ar' ? 'تاريخ التحقق من العقار' : 'Verification Date'}>
-                  <span>●</span> {language === 'ar' ? `محدث: ${verifiedAt}` : `Verified: ${verifiedAt}`}
+                  <span>●</span> {language === 'ar' ? `محدث: ${formatDisplayDate(verifiedAt, language)}` : `Verified: ${formatDisplayDate(verifiedAt, language)}`}
                 </span>
               )}
           </div>

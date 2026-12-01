@@ -10,10 +10,6 @@
       "destination": "https://ep-red-thunder-bgarx58x.apirest.c-9.eu-central-1.aws.neon.tech/helio/rest/:path*"
     },
     {
-      "source": "/sb/:path*",
-      "destination": "https://xyyvgpchkznznwbxbgrp.supabase.co/:path*"
-    },
-    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

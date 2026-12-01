@@ -1,3 +1,4 @@
+import { PUBLIC_PARTNER_COLUMNS } from './partners';
 /**
  * Finishing Marketplace data layer.
  *
@@ -123,7 +124,8 @@ export const getFinishingMarketCategories = async (options?: { includeHidden?: b
     return (data || []).map(mapFinishingCategory);
 };
 
-const PUBLIC_SERVICE_SELECT = '*, partner:partners!partner_finishing_services_partner_id_fkey(*)';
+// Visitors may only read the public partner columns (see PUBLIC_PARTNER_COLUMNS).
+const PUBLIC_SERVICE_SELECT = `*, partner:partners!partner_finishing_services_partner_id_fkey(${PUBLIC_PARTNER_COLUMNS})`;
 
 const toDirectoryEntries = (rows: any[]): FinishingDirectoryEntry[] =>
     rows

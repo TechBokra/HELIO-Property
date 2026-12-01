@@ -1,3 +1,4 @@
+import { selectPartnersWithFallback } from './partners';
 import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
 import { 
     FinishingService, 
@@ -492,11 +493,9 @@ export const deleteFinishingService = async (
  */
 export const getFinishingPartners = async (): Promise<AdminPartner[]> => {
     try {
-        const { data, error } = await supabase
-            .from('partners')
-            .select('*')
-            .eq('type', 'finishing')
-            .eq('status', 'active');
+        const { data, error } = await selectPartnersWithFallback((columns) =>
+            supabase.from('partners').select(columns).eq('type', 'finishing').eq('status', 'active') as unknown as PromiseLike<{ data: any[]; error: any }>
+        );
 
         if (!error && data && data.length > 0) {
             return data.map(p => ({
