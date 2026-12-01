@@ -130,12 +130,12 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                 alreadyExisted
                     ? (language === 'ar' ? 'تم استكمال ربط المسودة الموجودة دون تكرار.' : 'Existing draft property linked cleanly without duplication.')
                     : property.listingStatus === 'active'
-                        ? (language === 'ar' ? 'تم قبول الطلب وإضافة العقار لقائمة العقارات (عقار مؤهل) بمدة العرض المطلوبة.' : 'Request approved. The property was added to the list (Qualified) for its requested period.')
+                        ? (language === 'ar' ? 'تم قبول الطلب ونشر العقار في «عقارات الملاك» بمدة العرض المطلوبة.' : 'Request approved. The listing was published under Owner listings for its requested period.')
                         : (language === 'ar' ? 'تم قبول الطلب وإنشاء مسودة عقار مرتبطة بالطلب.' : 'Request accepted. Draft property created and linked.'),
                 'success'
             );
             setTimeout(() => {
-                navigate(`/admin/properties/list?tab=qualified&highlight=${property.id}`);
+                navigate(`/admin/owner-listings/listings?highlight=${property.id}`);
             }, 900);
         },
         onError: (error: any) => {
@@ -177,7 +177,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
         }
         await updateRequestStatusMutation.mutateAsync('rejected');
         showToast('Request rejected.', 'success');
-        navigate('/admin/properties/listing-requests');
+        navigate('/admin/owner-listings/requests');
     };
 
     const handleRequestReview = async () => {
@@ -217,7 +217,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
         return (
             <div className="max-w-7xl mx-auto animate-fadeIn pb-20">
                  <div className="mb-6 flex items-center justify-between">
-                    <Link to="/admin/properties/listing-requests" className="inline-flex items-center gap-2 text-gray-500 hover:text-amber-600 transition-colors">
+                    <Link to="/admin/owner-listings/requests" className="inline-flex items-center gap-2 text-gray-500 hover:text-amber-600 transition-colors">
                         <ArrowLeftIcon className="w-5 h-5" />
                         {t.adminShared.backToRequests}
                     </Link>

@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import LoadingFallback from '../shared/LoadingFallback';
 import ProtectedRoute from '../auth/ProtectedRoute';
 import { Permission } from '../../types';
@@ -21,6 +21,10 @@ const AdminLeadsPage = React.lazy(() => import('./AdminLeadsPage'));
 const AdminPropertiesLayout = React.lazy(() => import('./properties/AdminPropertiesLayout'));
 const AdminPropertiesDashboard = React.lazy(() => import('./properties/AdminPropertiesDashboard'));
 const AdminPropertiesListPage = React.lazy(() => import('./properties/AdminPropertiesListPage')); 
+const OwnerListingsLayout = React.lazy(() => import('./owner-listings/OwnerListingsLayout'));
+const OwnerListingsOverview = React.lazy(() => import('./owner-listings/OwnerListingsOverview'));
+const OwnerListingsPage = React.lazy(() => import('./owner-listings/OwnerListingsPage'));
+const OwnerListingRequestsPage = React.lazy(() => import('./owner-listings/OwnerListingRequestsPage'));
 const AdminPropertyRequestsPage = React.lazy(() => import('./requests/AdminPropertyRequestsPage'));
 const AdminPropertyInquiriesPage = React.lazy(() => import('./requests/AdminPropertyInquiriesPage'));
 const AdminFilterManagementPage = React.lazy(() => import('./AdminFilterManagementPage'));
@@ -259,14 +263,7 @@ const AdminRoutes: React.FC = () => {
                 >
                     <Route index element={<AdminPropertiesDashboard />} />
                     <Route path="list" element={<AdminPropertiesListPage />} />
-                    <Route 
-                        path="listing-requests" 
-                        element={
-                            <ProtectedRoute permission={Permission.MANAGE_PROPERTY_REQUESTS}>
-                                <AdminPropertyRequestsPage />
-                            </ProtectedRoute>
-                        } 
-                    />
+                    <Route path="listing-requests" element={<Navigate to="/admin/owner-listings/requests" replace />} />
                     <Route 
                         path="search-requests" 
                         element={
@@ -308,6 +305,20 @@ const AdminRoutes: React.FC = () => {
                         </ProtectedRoute>
                     } 
                 />
+
+                {/* 4b. Owner listings ("add your property" requests and the listings published from them) */}
+                <Route
+                    path="owner-listings"
+                    element={
+                        <ProtectedRoute permission={Permission.MANAGE_PROPERTY_REQUESTS}>
+                            <OwnerListingsLayout />
+                        </ProtectedRoute>
+                    }
+                >
+                    <Route index element={<OwnerListingsOverview />} />
+                    <Route path="requests" element={<OwnerListingRequestsPage />} />
+                    <Route path="listings" element={<OwnerListingsPage />} />
+                </Route>
 
                 {/* 5. Projects */}
                 <Route 

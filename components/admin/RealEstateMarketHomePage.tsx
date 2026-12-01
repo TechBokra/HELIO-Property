@@ -50,7 +50,7 @@ const RealEstateMarketHomePage: React.FC = () => {
                     title={t_home.newListingRequests} 
                     value={stats.pendingListings}
                     icon={ClipboardDocumentListIcon}
-                    linkTo="/admin/properties/listing-requests"
+                    linkTo="/admin/owner-listings/requests"
                 />
                 <StatCard 
                     title={t_home.newSearchRequests}
@@ -70,7 +70,7 @@ const RealEstateMarketHomePage: React.FC = () => {
                 <RequestList<AddPropertyRequest>
                     title={t_home.recentPropertyRequests}
                     requests={propertyRequests}
-                    linkTo="/admin/properties/listing-requests"
+                    linkTo="/admin/owner-listings/requests"
                     itemRenderer={(item) => (
                         <li key={item.id} className="py-3">
                             <Link to={`/admin/properties/listing-requests/${item.id}`} className="flex justify-between items-center group">
