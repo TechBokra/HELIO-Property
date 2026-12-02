@@ -71,29 +71,29 @@ const AdminReportsPage: React.FC = () => {
     // Configuration Definitions
     const columnDefinitions: Record<DataSourceType, Record<string, { label: string, path: string }>> = {
         leads: {
-            customerName: { label: 'Customer Name', path: 'customerName' },
-            customerPhone: { label: 'Phone', path: 'customerPhone' },
-            serviceTitle: { label: 'Service', path: 'serviceTitle' },
-            status: { label: 'Status', path: 'status' },
-            createdAt: { label: 'Date', path: 'createdAt' },
-            partnerName: { label: 'Assigned Partner', path: 'partnerName' }
+            customerName: { label: at('Customer Name'), path: 'customerName' },
+            customerPhone: { label: at('Phone'), path: 'customerPhone' },
+            serviceTitle: { label: at('Service'), path: 'serviceTitle' },
+            status: { label: at('Status'), path: 'status' },
+            createdAt: { label: at('Date'), path: 'createdAt' },
+            partnerName: { label: at('Assigned Partner'), path: 'partnerName' }
         },
         properties: {
-            title: { label: 'Title', path: `title.${language}` },
-            type: { label: 'Type', path: `type.${language}` },
-            status: { label: 'Listing Status', path: 'listingStatus' }, // Using listingStatus internally
-            price: { label: 'Price', path: 'priceNumeric' },
-            area: { label: 'Area (m²)', path: 'area' },
-            location: { label: 'Location', path: `address.${language}` },
-            partner: { label: 'Partner', path: 'partnerName' }
+            title: { label: at('Title'), path: `title.${language}` },
+            type: { label: at('Type'), path: `type.${language}` },
+            status: { label: at('Listing Status'), path: 'listingStatus' }, // Using listingStatus internally
+            price: { label: at('Price'), path: 'priceNumeric' },
+            area: { label: at('Area (m²)'), path: 'area' },
+            location: { label: at('Location'), path: `address.${language}` },
+            partner: { label: at('Partner'), path: 'partnerName' }
         },
         partners: {
-            name: { label: 'Name', path: language === 'ar' ? 'nameAr' : 'name' },
-            type: { label: 'Type', path: 'type' },
-            email: { label: 'Email', path: 'email' },
-            status: { label: 'Status', path: 'status' },
-            plan: { label: 'Subscription Plan', path: 'subscriptionPlan' },
-            joined: { label: 'Joined Date', path: 'createdAt' } 
+            name: { label: at('Name'), path: language === 'ar' ? 'nameAr' : 'name' },
+            type: { label: at('Type'), path: 'type' },
+            email: { label: at('Email'), path: 'email' },
+            status: { label: at('Status'), path: 'status' },
+            plan: { label: at('Subscription Plan'), path: 'subscriptionPlan' },
+            joined: { label: at('Joined Date'), path: 'createdAt' } 
         }
     };
 
@@ -268,7 +268,7 @@ const AdminReportsPage: React.FC = () => {
                                         onClick={() => handleDateShortcut(sc as DateRangeShortcut)}
                                         className={`text-xs py-1 px-2 rounded border ${dateRangeShortcut === sc ? 'bg-amber-100 border-amber-500 text-amber-700 font-bold' : 'bg-gray-50 border-gray-200 hover:bg-gray-100'}`}
                                     >
-                                        {sc.charAt(0).toUpperCase() + sc.slice(1)}
+                                        {at(sc.charAt(0).toUpperCase() + sc.slice(1))}
                                     </button>
                                 ))}
                              </div>

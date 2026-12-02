@@ -135,7 +135,7 @@ const AdminSettingsPage: React.FC = () => {
     return (
         <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t.adminDashboard.nav.settings}</h1>
-            <p className="text-gray-500 dark:text-gray-400 mb-8">Manage global settings for the website, such as footer content and contact information.</p>
+            <p className="text-gray-500 dark:text-gray-400 mb-8">{at('Manage global settings for the website, such as footer content and contact information.')}</p>
 
             {saveError && (
                 <div
@@ -161,11 +161,11 @@ const AdminSettingsPage: React.FC = () => {
                 <div className="bg-white dark:bg-gray-900 rounded-lg shadow border border-gray-200 dark:border-gray-700">
                     <div className="px-6 border-b border-gray-200 dark:border-gray-700">
                          <div className="flex -mb-px space-x-6 overflow-x-auto" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-                            <TabButton tabKey="general" label="General Settings" />
-                            <TabButton tabKey="banner" label="Top Banner" />
-                            <TabButton tabKey="contact" label="Contact Info" />
-                            <TabButton tabKey="finance" label="Finance & Payment" />
-                            <TabButton tabKey="social" label="Social Media" />
+                            <TabButton tabKey="general" label={at('General Settings')} />
+                            <TabButton tabKey="banner" label={at('Top Banner')} />
+                            <TabButton tabKey="contact" label={at('Contact Info')} />
+                            <TabButton tabKey="finance" label={at('Finance & Payment')} />
+                            <TabButton tabKey="social" label={at('Social Media')} />
                          </div>
                     </div>
 
@@ -392,7 +392,7 @@ const AdminSettingsPage: React.FC = () => {
                 <div className="mt-8 flex justify-end items-center gap-4">
                     {isDirty && <span className="text-sm text-yellow-600 dark:text-yellow-400">{at('You have unsaved changes.')}</span>}
                     <Button type="submit" isLoading={isSubmitting} disabled={!isDirty}>
-                        {isSubmitting ? 'Saving...' : 'Save Settings'}
+                        {isSubmitting ? at('Saving...') : at('Save Settings')}
                     </Button>
                 </div>
             </form>
