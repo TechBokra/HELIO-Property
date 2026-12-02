@@ -41,6 +41,14 @@ import {
 import { buildProviderRequestState, formatPartnerPrice } from '../components/finishing/marketplaceShared';
 
 // Test runner helpers
+// Tests never touch the network. Without this guard the default clients would
+// reach the live Neon endpoints wherever the network is open (CI runners), so
+// results would depend on the machine. Tests that need HTTP pass their own fetch.
+globalThis.fetch = (async (input: unknown) => {
+    const url = typeof input === 'string' ? input : (input as { url?: string })?.url ?? String(input);
+    throw new TypeError(`Failed to fetch (network disabled in tests): ${url}`);
+}) as typeof fetch;
+
 let passedCount = 0;
 let failedCount = 0;
 
