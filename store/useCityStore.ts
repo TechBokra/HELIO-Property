@@ -53,11 +53,28 @@ const updateBrowserUrlCityParam = (cityValue: string) => {
 
 const initial = getInitialResolution();
 
+/** The admin's chosen city dashboard survives reloads (still clamped to the user's cities). */
+const ADMIN_SCOPE_KEY = 'onlyhelio-admin-city-scope';
+const readStoredAdminScope = (): string => {
+    try {
+        return (typeof window !== 'undefined' && window.localStorage?.getItem(ADMIN_SCOPE_KEY)) || 'all';
+    } catch {
+        return 'all';
+    }
+};
+const storeAdminScope = (scope: string) => {
+    try {
+        if (typeof window !== 'undefined') window.localStorage?.setItem(ADMIN_SCOPE_KEY, scope);
+    } catch {
+        // storage unavailable: keep the in-memory value only
+    }
+};
+
 export const useCityStore = create<CityStoreState>((set, get) => ({
     cities: INITIAL_CITIES,
     portalMode: initial.portalMode,
     activeCityId: initial.cityId,
-    adminCityScope: 'all',
+    adminCityScope: readStoredAdminScope(),
     unavailableCity: initial.unavailableCity || null,
     unavailableSlug: initial.unavailableSlug || null,
     isLoading: false,
@@ -152,12 +169,14 @@ export const useCityStore = create<CityStoreState>((set, get) => ({
     },
 
     setAdminCityScope: (scope: 'all' | string) => {
+        storeAdminScope(scope);
         set({ adminCityScope: scope });
     },
 
     syncAdminScopeForUser: (user) => {
         const currentScope = get().adminCityScope;
         const nextScope = user ? resolveAdminDefaultScope(user, currentScope) : 'all';
+        if (user) storeAdminScope(nextScope);
         set({ adminCityScope: nextScope });
     },
 

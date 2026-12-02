@@ -19,6 +19,7 @@ import { ResponsiveList } from '../../shared/ResponsiveList';
 import { Card, CardContent, CardFooter } from '../../ui/Card';
 import { Button } from '../../ui/Button';
 import { Select } from '../../ui/Select';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const statusColors: { [key in LeadStatus]: string } = {
     new: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300',
@@ -37,7 +38,9 @@ const AdminFinishingRequestsPage: React.FC = () => {
     const t = i18n.adminDashboard;
     const t_dash = i18n.dashboard;
     
-    const { data: allLeads, isLoading: isLoadingLeads, refetch: refetchLeads } = useQuery({ queryKey: ['allLeadsAdmin'], queryFn: getAllLeads });
+    const { data: rawAllLeads, isLoading: isLoadingLeads, refetch: refetchLeads } = useQuery({ queryKey: ['allLeadsAdmin'], queryFn: getAllLeads });
+    // Only the open city dashboard / the admin's own cities
+    const allLeads = useCityScopedRecords(rawAllLeads);
     const { data: partners, isLoading: isLoadingPartners, refetch: refetchPartners } = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
     const isLoading = isLoadingLeads || isLoadingPartners;
     const refetchAll = useCallback(() => {

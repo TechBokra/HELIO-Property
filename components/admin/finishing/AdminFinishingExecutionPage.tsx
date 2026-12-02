@@ -10,16 +10,19 @@ import { Button } from '../../ui/Button';
 import { Card, CardContent } from '../../ui/Card';
 import { StatusBadge } from '../../ui/StatusBadge';
 import { WrenchScrewdriverIcon, DocumentCheckIcon, ClockIcon, CheckCircleIcon } from '../../ui/Icons';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 export const AdminFinishingExecutionPage: React.FC = () => {
     const { language } = useLanguage();
     const isAr = language === 'ar';
     const [searchQuery, setSearchQuery] = useState('');
 
-    const { data: allLeads = [], isLoading } = useQuery({
+    const { data: rawAllLeads = [], isLoading } = useQuery({
         queryKey: ['allLeadsAdmin'],
         queryFn: getAllLeads
     });
+    // Only the open city dashboard / the admin's own cities
+    const allLeads = useCityScopedRecords(rawAllLeads);
 
     const { data: partners = [] } = useQuery({
         queryKey: ['finishingPartnersAdmin'],

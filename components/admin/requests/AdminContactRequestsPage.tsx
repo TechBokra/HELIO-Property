@@ -17,6 +17,7 @@ import ConfirmationModal from '../../shared/ConfirmationModal';
 import { ResponsiveList } from '../../shared/ResponsiveList';
 import { Card, CardContent, CardFooter } from '../../ui/Card';
 import { statusConfig, StatusType } from '../../ui/StatusBadge';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const AdminContactRequestsPage: React.FC = () => {
     const { language, t } = useLanguage();
@@ -24,10 +25,12 @@ const AdminContactRequestsPage: React.FC = () => {
     const queryClient = useQueryClient();
     const [requestToDelete, setRequestToDelete] = React.useState<string | null>(null);
 
-    const { data: requests, isLoading } = useQuery({
+    const { data: rawRequests, isLoading } = useQuery({
         queryKey: ['contactRequests'],
         queryFn: getAllContactRequests,
     });
+    // Only the open city dashboard / the admin's own cities
+    const requests = useCityScopedRecords(rawRequests);
 
     const mutation = useMutation({
         mutationFn: ({ id, status }: { id: string; status: RequestStatus }) => updateContactRequestStatus(id, status),

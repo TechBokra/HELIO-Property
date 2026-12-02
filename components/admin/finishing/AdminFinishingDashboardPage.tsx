@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
 import RequestList from '../../shared/RequestList';
 import { Lead } from '../../../types';
 import { StatusBadge } from '../../ui/StatusBadge';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const AdminFinishingDashboardPage: React.FC = () => {
     const { language, t: i18n } = useLanguage();
@@ -17,7 +18,9 @@ const AdminFinishingDashboardPage: React.FC = () => {
     const t_page = i18n.adminDashboard.finishingManagement;
     
     // Fetch all leads
-    const { data: allLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeadsAdmin'], queryFn: getAllLeads });
+    const { data: rawAllLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeadsAdmin'], queryFn: getAllLeads });
+    // Only the open city dashboard / the admin's own cities
+    const allLeads = useCityScopedRecords(rawAllLeads);
 
     const dashboardData = useMemo(() => {
         if (!allLeads) return null;

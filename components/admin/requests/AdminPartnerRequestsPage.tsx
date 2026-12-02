@@ -13,15 +13,18 @@ import type { PartnerRequest } from '../../../types';
 import { Button } from '../../ui/Button';
 import { ResponsiveList } from '../../shared/ResponsiveList';
 import { Card, CardContent, CardFooter } from '../../ui/Card';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const AdminPartnerRequestsPage: React.FC = () => {
     const { language, t } = useLanguage();
     const t_admin = t.adminDashboard.adminRequests;
 
-    const { data: requests, isLoading } = useQuery({ 
+    const { data: rawRequests, isLoading } = useQuery({ 
         queryKey: ['partnerRequests'], 
         queryFn: getAllPartnerRequests 
     });
+    // Only the open city dashboard / the admin's own cities
+    const requests = useCityScopedRecords(rawRequests);
 
     const { paginatedItems, totalPages, currentPage, setCurrentPage } = useAdminTable({
         data: requests,
