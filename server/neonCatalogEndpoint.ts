@@ -363,6 +363,7 @@ export async function handleNeonCatalogRequest(
                     `${PARTNER_SELECT_SQL}
                      WHERE pr.id = $1
                        AND pr.status = 'active'
+                       AND pr.type IN ('developer', 'agency', 'finishing')
                      LIMIT 1`,
                     [cleanId]
                 );
@@ -380,6 +381,7 @@ export async function handleNeonCatalogRequest(
             const rows = await executeReadOnly(
                 `${PARTNER_SELECT_SQL}
                  WHERE pr.status = 'active'
+                   AND pr.type IN ('developer', 'agency', 'finishing')
                  ORDER BY pr.created_at DESC`,
                 []
             );
