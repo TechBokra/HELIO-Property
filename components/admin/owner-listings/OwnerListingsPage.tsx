@@ -24,6 +24,7 @@ import {
     periodLength,
     whatsappLink,
     type OwnerListingState,
+    paymentStatusLabel,
 } from '../../../utils/ownerListings';
 import type { Property } from '../../../types';
 
@@ -195,7 +196,7 @@ const OwnerListingsPage: React.FC = () => {
                 <a href={`tel:${r.customerPhone}`} className="text-gray-600 dark:text-gray-400 hover:text-amber-600 block" dir="ltr">{r.customerPhone}</a>
                 <div className="text-gray-400">
                     {r.cooperationType === 'paid_listing' ? (ar ? 'عرض مدفوع' : 'Paid listing') : (ar ? 'عمولة' : 'Commission')}
-                    {r.paymentStatus ? ` · ${r.paymentStatus}` : ''}
+                    {r.paymentStatus ? ` · ${paymentStatusLabel(r.paymentStatus, ar)}` : ''}
                     {r.contactTime ? ` · ${contactTimeLabel(r.contactTime, ar)}` : ''}
                 </div>
             </div>

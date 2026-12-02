@@ -82,3 +82,16 @@ export const whatsappLink = (phone?: string | null): string | null => {
     const intl = digits.startsWith('20') ? digits : digits.startsWith('0') ? `2${digits}` : `20${digits}`;
     return `https://wa.me/${intl}`;
 };
+
+/** Payment status of a paid listing request, in the page language. */
+export const paymentStatusLabel = (status: string | undefined | null, ar: boolean): string => {
+    const map: Record<string, [string, string]> = {
+        paid: ['مدفوع', 'Paid'],
+        pending: ['لم يُدفع بعد', 'Unpaid'],
+        reviewing: ['قيد المراجعة', 'Under review'],
+        failed: ['فشل الدفع', 'Failed'],
+        refunded: ['مسترد', 'Refunded'],
+    };
+    if (!status) return '';
+    return map[status] ? map[status][ar ? 0 : 1] : status;
+};
