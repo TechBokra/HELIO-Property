@@ -5,31 +5,15 @@ import { useLanguage } from '../../shared/LanguageContext';
 
 const AdminFinishingLayout: React.FC = () => {
     const { language, t } = useLanguage();
-    const t_nav = t.adminDashboard.nav;
-    const t_tabs = t.adminDashboard.finishingManagement.tabs;
     const t_page = t.adminDashboard.finishingManagement;
 
+    const isAr = language === 'ar';
     const tabs = [
-        { 
-            name: t_tabs.dashboard, 
-            href: '/admin/platform-finishing', 
-            exact: true 
-        },
-        { 
-            name: t_tabs.requests, 
-            href: '/admin/platform-finishing/requests', 
-            exact: false 
-        },
-        { 
-            name: t_tabs.services, 
-            href: '/admin/platform-finishing/services', 
-            exact: false 
-        },
-        { 
-            name: t_tabs.plans, 
-            href: '/admin/platform-finishing/plans', 
-            exact: false 
-        },
+        { name: isAr ? 'نظرة عامة' : 'Overview', href: '/admin/platform-finishing', exact: true },
+        { name: isAr ? 'الطلبات' : 'Requests', href: '/admin/platform-finishing/requests', exact: false },
+        { name: isAr ? 'عروض الأسعار' : 'Quotes', href: '/admin/platform-finishing/quotes', exact: false },
+        { name: isAr ? 'الخدمات والفئات' : 'Services & categories', href: '/admin/platform-finishing/services', exact: false },
+        { name: isAr ? 'باقات الاشتراك' : 'Subscription plans', href: '/admin/platform-finishing/plans', exact: false },
     ];
 
     const baseClasses = "px-4 py-3 font-semibold text-sm md:text-md border-b-4 transition-colors duration-200 whitespace-nowrap";

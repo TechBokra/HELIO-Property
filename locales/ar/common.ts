@@ -90,7 +90,7 @@ export const common = {
         "analytics": "التحليلات",
         "platformProperties": "عقارات المنصة",
         "platformDecorations": "خدمات الديكور",
-        "platformFinishing": "تشطيبات المنصة"
+        "platformFinishing": "إدارة التشطيبات"
     },
     "footer": {
         "quickLinks": "روابط سريعة",

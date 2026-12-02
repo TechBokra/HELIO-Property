@@ -1,183 +1,114 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllLeads } from '../../../services/leads';
-import { getFinishingPartners } from '../../../services/finishing';
+import { getAllPartnersForAdmin } from '../../../services/partners';
+import { getAllFinishingQuotes } from '../../../services/finishing';
 import { useLanguage } from '../../shared/LanguageContext';
-import { Lead } from '../../../types';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/Table';
-import { Input } from '../../ui/Input';
-import { Button } from '../../ui/Button';
 import { Card, CardContent } from '../../ui/Card';
 import { StatusBadge } from '../../ui/StatusBadge';
-import { CalculatorIcon, BuildingIcon, BanknotesIcon, ClockIcon } from '../../ui/Icons';
 import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
+import { isFinishingLead, buildPartnerNameMap, QUOTE_STATUS_LABELS, labelFor } from '../../../utils/finishingAdmin';
+import { formatDisplayDate } from '../../../utils/listingPeriod';
+import type { FinishingQuote } from '../../../types';
 
-export const AdminFinishingQuotesPage: React.FC = () => {
+const QUOTE_TONE: Record<string, string> = {
+    submitted: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300',
+    accepted: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
+    rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+};
+
+/**
+ * Admin view of every quote companies sent, grouped by request, so the cheapest/accepted
+ * offer per request is visible at a glance. Accepting a quote stays with the client.
+ */
+const AdminFinishingQuotesPage: React.FC = () => {
     const { language } = useLanguage();
     const isAr = language === 'ar';
-    const [searchQuery, setSearchQuery] = useState('');
+    const L = (ar: string, en: string) => (isAr ? ar : en);
+    const [status, setStatus] = useState<'all' | 'submitted' | 'accepted' | 'rejected'>('all');
 
-    const { data: rawAllLeads = [], isLoading: loadingLeads } = useQuery({
-        queryKey: ['allLeads'],
-        queryFn: getAllLeads
-    });
-    // Only the open city dashboard / the admin's own cities
-    const allLeads = useCityScopedRecords(rawAllLeads);
+    const leadsQuery = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
+    const partnersQuery = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
+    const quotesQuery = useQuery({ queryKey: ['allFinishingQuotes'], queryFn: getAllFinishingQuotes });
 
-    const { data: partners = [] } = useQuery({
-        queryKey: ['finishingPartnersAdmin'],
-        queryFn: getFinishingPartners
-    });
+    const scoped = useCityScopedRecords(leadsQuery.data);
+    const leadById = useMemo(() => new Map(scoped.filter(isFinishingLead).map((l) => [l.id, l])), [scoped]);
+    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data), [partnersQuery.data]);
+    const money = useMemo(() => new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 0 }), [isAr]);
 
-    const finishingLeads = useMemo(() => {
-        return allLeads.filter(l => l.serviceType === 'finishing' || l.serviceTitle?.includes('تشطيب'));
-    }, [allLeads]);
+    const groups = useMemo(() => {
+        const byRequest = new Map<string, FinishingQuote[]>();
+        (quotesQuery.data || [])
+            .filter((q) => leadById.has(q.requestId))
+            .filter((q) => status === 'all' || q.status === status)
+            .forEach((q) => byRequest.set(q.requestId, [...(byRequest.get(q.requestId) || []), q]));
+        return [...byRequest.entries()]
+            .map(([requestId, quotes]) => ({ lead: leadById.get(requestId)!, quotes: quotes.sort((a, b) => a.totalPrice - b.totalPrice) }))
+            .sort((a, b) => new Date(b.quotes[0].createdAt).getTime() - new Date(a.quotes[0].createdAt).getTime());
+    }, [quotesQuery.data, leadById, status]);
 
-    const filteredLeads = useMemo(() => {
-        if (!searchQuery.trim()) return finishingLeads;
-        const q = searchQuery.toLowerCase();
-        return finishingLeads.filter(l => 
-            (l.customerName && l.customerName.toLowerCase().includes(q)) ||
-            (l.serviceTitle && l.serviceTitle.toLowerCase().includes(q)) ||
-            (l.customerPhone && l.customerPhone.includes(q))
-        );
-    }, [finishingLeads, searchQuery]);
+    const all = (quotesQuery.data || []).filter((q) => leadById.has(q.requestId));
+    const count = (s: string) => all.filter((q) => q.status === s).length;
 
-    const stats = useMemo(() => {
-        const total = finishingLeads.length;
-        const awarded = finishingLeads.filter(l => l.status === 'completed' || l.status === 'in-progress' || (l.status as any) === 'won' || (l.status as any) === 'in_progress').length;
-        const pending = finishingLeads.filter(l => l.status === 'new' || l.status === 'contacted').length;
-        return { total, awarded, pending };
-    }, [finishingLeads]);
+    if (quotesQuery.isLoading || leadsQuery.isLoading) return <div className="p-8 text-center text-gray-500">{L('جاري التحميل…', 'Loading…')}</div>;
+    if (quotesQuery.isError) return <div className="p-6 rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm">{L('تعذّر تحميل عروض الأسعار.', 'Could not load quotes.')}</div>;
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                        {isAr ? 'عروض أسعار التشطيب' : 'Finishing Quotes & Proposals'}
-                    </h1>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        {isAr 
-                            ? 'إدارة ومقارنة عروض الأسعار المقدمة من شركاء ومقاولي التشطيب المعتمدين'
-                            : 'Manage, compare and award finishing quotes submitted by verified partners'}
-                    </p>
-                </div>
+        <div className="space-y-4 animate-fadeIn">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+                {L('عروض الأسعار اللي الشركات بعتتها لكل طلب، مرتبة من الأرخص. قبول العرض قرار العميل.', 'Quotes companies sent per request, cheapest first. Accepting is the client’s decision.')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+                {(['all', 'submitted', 'accepted', 'rejected'] as const).map((s) => (
+                    <button
+                        key={s}
+                        onClick={() => setStatus(s)}
+                        className={`px-3 py-1.5 rounded-full text-sm border ${status === s ? 'bg-amber-500 text-white border-amber-500' : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300'}`}
+                    >
+                        {s === 'all' ? L('الكل', 'All') : s === 'submitted' ? L('مستنية رد العميل', 'Awaiting client') : labelFor(QUOTE_STATUS_LABELS, s, isAr)}
+                        <span className="opacity-70 ms-1">({s === 'all' ? all.length : count(s)})</span>
+                    </button>
+                ))}
             </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="border-t-4 border-t-amber-500 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-gray-500 font-medium">{isAr ? 'إجمالي طلبات التسعير' : 'Total Quote Requests'}</p>
-                            <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{stats.total}</p>
-                        </div>
-                        <CalculatorIcon className="w-8 h-8 text-amber-500/80" />
-                    </CardContent>
-                </Card>
-
-                <Card className="border-t-4 border-t-blue-500 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-gray-500 font-medium">{isAr ? 'بانتظار العروض / الترسية' : 'Pending Quotes'}</p>
-                            <p className="text-2xl font-bold text-blue-600 mt-1">{stats.pending}</p>
-                        </div>
-                        <ClockIcon className="w-8 h-8 text-blue-500/80" />
-                    </CardContent>
-                </Card>
-
-                <Card className="border-t-4 border-t-emerald-500 shadow-sm">
-                    <CardContent className="p-4 flex items-center justify-between">
-                        <div>
-                            <p className="text-xs text-gray-500 font-medium">{isAr ? 'تمت الترسية والاتفاق' : 'Awarded / In Progress'}</p>
-                            <p className="text-2xl font-bold text-emerald-600 mt-1">{stats.awarded}</p>
-                        </div>
-                        <BanknotesIcon className="w-8 h-8 text-emerald-500/80" />
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Quotes Table */}
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 shadow-sm space-y-4">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                    <h2 className="text-base font-bold text-gray-900 dark:text-white">
-                        {isAr ? 'قائمة معاملات التشطيب وعروض الأسعار' : 'Finishing Requests & Quote Pipelines'}
-                    </h2>
-                    <div className="w-full sm:w-64">
-                        <Input
-                            type="search"
-                            placeholder={isAr ? 'بحث بالعميل أو الخدمة...' : 'Search customer or service...'}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="text-sm"
-                        />
-                    </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{isAr ? 'العميل' : 'Customer'}</TableHead>
-                                <TableHead>{isAr ? 'باقة / نوع التشطيب' : 'Package / Service'}</TableHead>
-                                <TableHead>{isAr ? 'الشريك المسند إليه' : 'Assigned Partner'}</TableHead>
-                                <TableHead>{isAr ? 'حالة الطلب' : 'Status'}</TableHead>
-                                <TableHead>{isAr ? 'التاريخ' : 'Date'}</TableHead>
-                                <TableHead className="text-end">{isAr ? 'الإجراء' : 'Action'}</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {filteredLeads.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                                        {isAr ? 'لا توجد طلبات تشطيب حالية' : 'No finishing requests found'}
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                filteredLeads.map(lead => {
-                                    const partner = partners.find(p => p.id === lead.partnerId || p.id === lead.assignedTo);
-                                    return (
-                                        <TableRow key={lead.id}>
-                                            <TableCell>
-                                                <p className="font-semibold text-gray-900 dark:text-white text-sm">{lead.customerName}</p>
-                                                <p className="text-xs text-gray-500" dir="ltr">{lead.customerPhone}</p>
-                                            </TableCell>
-                                            <TableCell>
-                                                <p className="font-medium text-xs text-gray-800 dark:text-gray-200">{lead.serviceTitle || (isAr ? 'تشطيب متكامل' : 'Finishing Service')}</p>
-                                                {lead.propertyArea && <span className="text-[11px] text-gray-400">{lead.propertyArea} m²</span>}
-                                            </TableCell>
-                                            <TableCell>
-                                                {partner ? (
-                                                    <span className="text-xs font-medium text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-2 py-0.5 rounded">
-                                                        {isAr && partner.nameAr ? partner.nameAr : partner.name}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs text-gray-400">{isAr ? 'غير معين' : 'Unassigned'}</span>
-                                                )}
-                                            </TableCell>
-                                            <TableCell>
-                                                <StatusBadge status={lead.status} />
-                                            </TableCell>
-                                            <TableCell className="text-xs text-gray-500">
-                                                {new Date(lead.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}
-                                            </TableCell>
-                                            <TableCell className="text-end">
-                                                <Link to={`/admin/platform-finishing/requests/${lead.id}`}>
-                                                    <Button size="sm" className="bg-amber-500 hover:bg-amber-600 text-gray-900 text-xs font-semibold">
-                                                        {isAr ? 'عروض الأسعار ←' : 'Manage Quotes →'}
-                                                    </Button>
-                                                </Link>
-                                            </TableCell>
-                                        </TableRow>
-                                    );
-                                })
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
-            </div>
+            {groups.length === 0 ? (
+                <div className="text-center p-10 text-gray-500 border border-dashed rounded-lg">{L('مفيش عروض أسعار بالفلتر ده.', 'No quotes match.')}</div>
+            ) : (
+                groups.map(({ lead, quotes }) => (
+                    <Card key={lead.id}>
+                        <CardContent className="p-4 space-y-3">
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                    <Link to={`/admin/platform-finishing/requests/${lead.id}`} className="font-bold text-gray-900 dark:text-white hover:text-amber-600">
+                                        {lead.serviceTitle || L('طلب تشطيب', 'Finishing request')}
+                                    </Link>
+                                    <p className="text-xs text-gray-500">{lead.customerName} · {formatDisplayDate(lead.createdAt, language)}</p>
+                                </div>
+                                <StatusBadge status={lead.status} />
+                            </div>
+                            <div className="divide-y divide-gray-100 dark:divide-gray-800 border border-gray-100 dark:border-gray-800 rounded-lg">
+                                {quotes.map((q, i) => (
+                                    <div key={q.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                                        <div className="min-w-0">
+                                            <span className="font-semibold">{partnerNames.get(q.partnerId) || q.partnerName || L('شريك', 'Partner')}</span>
+                                            {i === 0 && quotes.length > 1 && <span className="ms-2 text-xs text-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">{L('الأرخص', 'Lowest')}</span>}
+                                            <div className="text-xs text-gray-500">
+                                                {q.executionTimelineDays ? L(`مدة التنفيذ ${q.executionTimelineDays} يوم`, `${q.executionTimelineDays} days`) : null}
+                                                {q.warrantyMonths ? ` · ${L(`ضمان ${q.warrantyMonths} شهر`, `${q.warrantyMonths}-month warranty`)}` : null}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <span className="font-bold whitespace-nowrap">{money.format(q.totalPrice)} {L('ج.م', 'EGP')}</span>
+                                            <span className={`text-xs px-2 py-0.5 rounded-full ${QUOTE_TONE[q.status] || 'bg-gray-100 text-gray-700'}`}>{labelFor(QUOTE_STATUS_LABELS, q.status, isAr)}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))
+            )}
         </div>
     );
 };

@@ -90,7 +90,7 @@ export const common = {
         "analytics": "Analytics",
         "platformProperties": "Platform Properties",
         "platformDecorations": "Decor Services",
-        "platformFinishing": "Platform Finishing"
+        "platformFinishing": "Finishing management"
     },
     "footer": {
         "quickLinks": "Quick Links",

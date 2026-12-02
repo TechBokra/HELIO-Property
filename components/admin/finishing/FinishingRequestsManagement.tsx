@@ -1,148 +1,200 @@
-
-import React, { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { getAllLeads, deleteLead as apiDeleteLead } from '../../../services/leads';
-import { useAdminTable } from '../../hooks/useAdminTable';
+import { getAllLeads } from '../../../services/leads';
+import { getAllPartnersForAdmin } from '../../../services/partners';
+import { getAllFinishingQuotes } from '../../../services/finishing';
 import { useLanguage } from '../../shared/LanguageContext';
-import { Lead } from '../../../types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../ui/Table';
 import Pagination from '../../shared/Pagination';
-import { Button } from '../../ui/Button';
-import { ResponsiveList } from '../../shared/ResponsiveList';
-import { Card, CardContent, CardFooter } from '../../ui/Card';
-import { useToast } from '../../shared/ToastContext';
+import { Card, CardContent } from '../../ui/Card';
 import { StatusBadge } from '../../ui/StatusBadge';
+import { ResponsiveList } from '../../shared/ResponsiveList';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
+import { useCityStore } from '../../../store/useCityStore';
+import {
+    isFinishingLead,
+    getFinishingBucket,
+    getLeadPartnerId,
+    buildPartnerNameMap,
+    FINISHING_BUCKET_LABELS,
+    FinishingBucket,
+} from '../../../utils/finishingAdmin';
+import { formatDisplayDate } from '../../../utils/listingPeriod';
+import type { Lead } from '../../../types';
 
-const ITEMS_PER_PAGE = 10;
+const PAGE_SIZE = 12;
+const BUCKETS: FinishingBucket[] = ['new', 'followUp', 'execution', 'completed', 'cancelled'];
 
 const FinishingRequestsManagement: React.FC = () => {
-    const { language, t } = useLanguage();
-    const t_dash = t.dashboard;
-    const t_page = t.adminDashboard.finishingManagement;
-    const { showToast } = useToast();
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
+    const L = (ar: string, en: string) => (isAr ? ar : en);
+    const [params, setParams] = useSearchParams();
+    const bucket = (params.get('bucket') as FinishingBucket | null) || 'all';
+    const partnerFilter = params.get('partner') || 'all';
+    const [search, setSearch] = useState('');
+    const [page, setPage] = useState(1);
+    const cities = useCityStore((s) => s.cities);
 
-    const { data: allLeads, isLoading, refetch } = useQuery({ 
-        queryKey: ['allLeads'], 
-        queryFn: getAllLeads 
-    });
+    const leadsQuery = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
+    const partnersQuery = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
+    const quotesQuery = useQuery({ queryKey: ['allFinishingQuotes'], queryFn: getAllFinishingQuotes });
 
-    const platformFinishingLeads = useMemo(() => {
-        return (allLeads || []).filter(l => 
-            l.serviceType === 'finishing' && 
-            (
-                l.partnerId === 'admin-user' || 
-                l.assignedTo === 'admin-user' || 
-                l.assignedTo === 'platform-finishing-manager-1' ||
-                l.managerId === 'platform-finishing-manager-1'
-            )
-        );
-    }, [allLeads]);
+    const scoped = useCityScopedRecords(leadsQuery.data);
+    const finishing = useMemo(() => scoped.filter(isFinishingLead), [scoped]);
+    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data), [partnersQuery.data]);
+    const quoteCount = useMemo(() => {
+        const m = new Map<string, number>();
+        (quotesQuery.data || []).forEach((q) => m.set(q.requestId, (m.get(q.requestId) || 0) + 1));
+        return m;
+    }, [quotesQuery.data]);
 
-    const { paginatedItems, totalPages, currentPage, setCurrentPage } = useAdminTable({
-        data: platformFinishingLeads,
-        itemsPerPage: ITEMS_PER_PAGE,
-        initialSort: { key: 'createdAt', direction: 'descending' },
-        searchFn: (item: Lead, term) => item.customerName.toLowerCase().includes(term),
-        filterFns: {},
-    });
+    const partnerOptions = useMemo(() => {
+        const ids = new Set(finishing.map(getLeadPartnerId).filter(Boolean) as string[]);
+        return [...ids].map((id) => ({ id, name: partnerNames.get(id) || id.slice(0, 8) })).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    }, [finishing, partnerNames]);
 
-    const handleDelete = async (id: string) => {
-        if (window.confirm(t.adminShared.confirmDelete)) {
-            await apiDeleteLead(id);
-            showToast('Request deleted successfully', 'success');
-            refetch();
-        }
+    const bucketCounts = useMemo(() => {
+        const c: Record<string, number> = { all: finishing.length };
+        finishing.forEach((l) => { const b = getFinishingBucket(l.status); c[b] = (c[b] || 0) + 1; });
+        return c;
+    }, [finishing]);
+
+    const filtered = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return finishing
+            .filter((l) => bucket === 'all' || getFinishingBucket(l.status) === bucket)
+            .filter((l) => partnerFilter === 'all' || (partnerFilter === 'none' ? !getLeadPartnerId(l) : getLeadPartnerId(l) === partnerFilter))
+            .filter((l) => !q || [l.customerName, l.customerPhone, l.serviceTitle].some((v) => (v || '').toLowerCase().includes(q)))
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    }, [finishing, bucket, partnerFilter, search]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const pageItems = filtered.slice((Math.min(page, totalPages) - 1) * PAGE_SIZE, Math.min(page, totalPages) * PAGE_SIZE);
+
+    const setParam = (key: string, value: string) => {
+        const next = new URLSearchParams(params);
+        if (value === 'all') next.delete(key); else next.set(key, value);
+        setParams(next, { replace: true });
+        setPage(1);
     };
 
+    const cityName = (id?: string) => {
+        const c = cities?.find((x) => x.id === id);
+        return c ? (isAr ? c.name.ar : c.name.en) : id || '—';
+    };
+    const partnerCell = (l: Lead) => {
+        const pid = getLeadPartnerId(l);
+        if (!pid) return <span className="text-red-600 text-xs font-semibold">{L('بدون شركة', 'No company')}</span>;
+        return <Link to={`/admin/partners/edit/${pid}`} className="hover:text-amber-600">{partnerNames.get(pid) || L('شريك', 'Partner')}</Link>;
+    };
+    const detailsLink = (l: Lead) => `/admin/platform-finishing/requests/${l.id}`;
+
     const renderTable = (items: Lead[]) => (
-        <div className="bg-white dark:bg-gray-900 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden animate-fadeIn">
+        <div className="bg-white dark:bg-gray-900 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>{t_dash.leadTable.customer}</TableHead>
-                        <TableHead>{t_dash.leadTable.service}</TableHead>
-                        <TableHead>{t_dash.leadTable.date}</TableHead>
-                        <TableHead>{t_dash.leadTable.status}</TableHead>
-                        <TableHead>{t_dash.leadTable.actions}</TableHead>
+                        <TableHead>{L('العميل', 'Client')}</TableHead>
+                        <TableHead>{L('الخدمة المطلوبة', 'Service')}</TableHead>
+                        <TableHead>{L('الشركة / المهندس', 'Company / engineer')}</TableHead>
+                        <TableHead>{L('المدينة', 'City')}</TableHead>
+                        <TableHead>{L('العروض', 'Quotes')}</TableHead>
+                        <TableHead>{L('التاريخ', 'Date')}</TableHead>
+                        <TableHead>{L('الحالة', 'Status')}</TableHead>
+                        <TableHead />
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {isLoading ? (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8">Loading requests...</TableCell></TableRow>
-                    ) : items.length > 0 ? (
-                        items.map(lead => (
-                            <TableRow key={lead.id}>
-                                <TableCell className="font-medium">
-                                    {lead.customerName}
-                                    <div className="text-xs text-gray-500" dir="ltr">{lead.customerPhone}</div>
-                                </TableCell>
-                                <TableCell>
-                                    <div className="max-w-xs truncate" title={lead.serviceTitle}>
-                                        {lead.serviceTitle}
-                                    </div>
-                                </TableCell>
-                                <TableCell>{new Date(lead.createdAt).toLocaleDateString(language)}</TableCell>
-                                <TableCell>
-                                    <StatusBadge status={lead.status} />
-                                </TableCell>
-                                <TableCell>
-                                    <div className="flex gap-2">
-                                        <Link to={`/admin/platform-finishing/requests/${lead.id}`}>
-                                            <Button variant="link" size="sm">View Details</Button>
-                                        </Link>
-                                        <Button variant="link" size="sm" className="text-red-500" onClick={() => handleDelete(lead.id)}>{t.adminShared.delete}</Button>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ))
-                    ) : (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8 text-gray-500">{t_page.noPlatformRequests}</TableCell></TableRow>
-                    )}
+                    {items.map((l) => (
+                        <TableRow key={l.id}>
+                            <TableCell className="font-medium">
+                                {l.customerName}
+                                <div className="text-xs text-gray-500" dir="ltr">{l.customerPhone}</div>
+                            </TableCell>
+                            <TableCell><div className="max-w-xs truncate" title={l.serviceTitle}>{l.serviceTitle || '—'}</div></TableCell>
+                            <TableCell>{partnerCell(l)}</TableCell>
+                            <TableCell>{cityName(l.cityId)}</TableCell>
+                            <TableCell>{quoteCount.get(l.id) || 0}</TableCell>
+                            <TableCell className="whitespace-nowrap">{formatDisplayDate(l.createdAt, language)}</TableCell>
+                            <TableCell><StatusBadge status={l.status} /></TableCell>
+                            <TableCell><Link to={detailsLink(l)} className="text-amber-600 text-sm font-semibold hover:underline whitespace-nowrap">{L('التفاصيل', 'Details')}</Link></TableCell>
+                        </TableRow>
+                    ))}
                 </TableBody>
             </Table>
         </div>
     );
 
-    const renderCard = (lead: Lead) => (
-        <Card key={lead.id}>
-            <CardContent className="p-4 space-y-3">
-                <div className="flex justify-between items-start">
-                    <div>
-                        <h3 className="font-bold text-gray-900 dark:text-white">{lead.customerName}</h3>
-                        <p className="text-sm text-gray-500" dir="ltr">{lead.customerPhone}</p>
+    const renderCard = (l: Lead) => (
+        <Link key={l.id} to={detailsLink(l)}>
+            <Card>
+                <CardContent className="p-4 space-y-2">
+                    <div className="flex justify-between items-start gap-2">
+                        <div className="min-w-0">
+                            <h3 className="font-bold text-gray-900 dark:text-white truncate">{l.serviceTitle || L('طلب تشطيب', 'Finishing request')}</h3>
+                            <p className="text-sm text-gray-500">{l.customerName}</p>
+                        </div>
+                        <StatusBadge status={l.status} />
                     </div>
-                    <StatusBadge status={lead.status} />
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">{lead.serviceTitle}</p>
-                <p className="text-xs text-gray-400 text-right">{new Date(lead.createdAt).toLocaleDateString(language)}</p>
-            </CardContent>
-            <CardFooter className="p-2 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 flex justify-between">
-                <Button variant="ghost" size="sm" onClick={() => handleDelete(lead.id)} className="text-red-500">{t.adminShared.delete}</Button>
-                <Link to={`/admin/platform-finishing/requests/${lead.id}`} className="w-full">
-                    <Button variant="ghost" className="w-full">View Details</Button>
-                </Link>
-            </CardFooter>
-        </Card>
+                    <div className="text-xs text-gray-500 flex flex-wrap gap-x-3 gap-y-1">
+                        <span>{partnerCell(l)}</span>
+                        <span>{cityName(l.cityId)}</span>
+                        <span>{L('العروض', 'Quotes')}: {quoteCount.get(l.id) || 0}</span>
+                        <span>{formatDisplayDate(l.createdAt, language)}</span>
+                    </div>
+                </CardContent>
+            </Card>
+        </Link>
     );
 
     return (
-        <div className="animate-fadeIn">
-            <div className="mb-4 flex justify-between items-center">
-                <h2 className="text-xl font-semibold text-gray-800 dark:text-white">{t_dash.leadsTitle}</h2>
-                <div className="text-sm text-gray-500">
-                    Showing only Platform requests
-                </div>
+        <div className="space-y-4 animate-fadeIn">
+            <div className="flex flex-wrap gap-2">
+                {(['all', ...BUCKETS] as const).map((b) => (
+                    <button
+                        key={b}
+                        onClick={() => setParam('bucket', b)}
+                        className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${bucket === b ? 'bg-amber-500 text-white border-amber-500' : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:border-amber-400'}`}
+                    >
+                        {b === 'all' ? L('الكل', 'All') : (isAr ? FINISHING_BUCKET_LABELS[b].ar : FINISHING_BUCKET_LABELS[b].en)}
+                        <span className="opacity-70 ms-1">({bucketCounts[b] || 0})</span>
+                    </button>
+                ))}
             </div>
-            <ResponsiveList
-                items={paginatedItems}
-                renderTable={renderTable}
-                renderCard={renderCard}
-                emptyState={<div className="text-center p-8 text-gray-500">{t_page.noPlatformRequests}</div>}
-            />
-            <div className="mt-4">
-                <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+
+            <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                    placeholder={L('ابحث باسم العميل أو رقمه أو الخدمة', 'Search client, phone or service')}
+                    className="flex-1 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+                />
+                <select
+                    value={partnerFilter}
+                    onChange={(e) => setParam('partner', e.target.value)}
+                    className="rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm"
+                >
+                    <option value="all">{L('كل الشركات', 'All companies')}</option>
+                    <option value="none">{L('بدون شركة', 'No company')}</option>
+                    {partnerOptions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
             </div>
+
+            {leadsQuery.isLoading ? (
+                <div className="p-8 text-center text-gray-500">{L('جاري تحميل الطلبات…', 'Loading requests…')}</div>
+            ) : leadsQuery.isError ? (
+                <div className="p-6 rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm">{L('تعذّر تحميل الطلبات.', 'Could not load requests.')}</div>
+            ) : (
+                <ResponsiveList
+                    items={pageItems}
+                    renderTable={renderTable}
+                    renderCard={renderCard}
+                    emptyState={<div className="text-center p-10 text-gray-500 border border-dashed rounded-lg">{L('مفيش طلبات بالفلتر ده.', 'No requests match these filters.')}</div>}
+                />
+            )}
+            {totalPages > 1 && <Pagination currentPage={Math.min(page, totalPages)} totalPages={totalPages} onPageChange={setPage} />}
         </div>
     );
 };

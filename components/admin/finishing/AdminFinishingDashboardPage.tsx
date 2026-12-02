@@ -1,158 +1,201 @@
-
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllLeads } from '../../../services/leads';
-import { InboxIcon, WrenchScrewdriverIcon, CheckCircleIcon, SparklesIcon, ArrowRightIcon } from '../../ui/Icons';
-import StatCard from '../../shared/StatCard';
+import { getAllPartnersForAdmin } from '../../../services/partners';
+import { getAllFinishingQuotes } from '../../../services/finishing';
+import { getAllPartnerFinishingServices } from '../../../services/finishingMarketplace';
 import { useLanguage } from '../../shared/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
-import RequestList from '../../shared/RequestList';
-import { Lead } from '../../../types';
 import { StatusBadge } from '../../ui/StatusBadge';
 import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
+import {
+    isFinishingLead,
+    computeFinishingStats,
+    buildPartnerNameMap,
+    getLeadPartnerId,
+    FINISHING_BUCKET_LABELS,
+    FinishingBucket,
+    STALE_NEW_DAYS,
+    daysSince,
+    getFinishingBucket,
+} from '../../../utils/finishingAdmin';
+import { formatDisplayDate } from '../../../utils/listingPeriod';
+
+const BUCKET_ORDER: FinishingBucket[] = ['new', 'followUp', 'execution', 'completed', 'cancelled'];
+const BUCKET_TONE: Record<FinishingBucket, string> = {
+    new: 'border-t-sky-500',
+    followUp: 'border-t-amber-500',
+    execution: 'border-t-violet-500',
+    completed: 'border-t-emerald-500',
+    cancelled: 'border-t-gray-400',
+};
 
 const AdminFinishingDashboardPage: React.FC = () => {
-    const { language, t: i18n } = useLanguage();
-    const t_dash = i18n.dashboard;
-    const t_page = i18n.adminDashboard.finishingManagement;
-    
-    // Fetch all leads
-    const { data: rawAllLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
-    // Only the open city dashboard / the admin's own cities
-    const allLeads = useCityScopedRecords(rawAllLeads);
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
+    const L = (ar: string, en: string) => (isAr ? ar : en);
 
-    const dashboardData = useMemo(() => {
-        if (!allLeads) return null;
+    const leadsQuery = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
+    const partnersQuery = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
+    const quotesQuery = useQuery({ queryKey: ['allFinishingQuotes'], queryFn: getAllFinishingQuotes });
+    const servicesQuery = useQuery({ queryKey: ['adminPartnerFinishingServices'], queryFn: getAllPartnerFinishingServices });
 
-        // Filter for finishing requests assigned to Platform specifically
-        // This includes leads assigned to 'admin-user' OR specific finishing manager role
-        const finishingLeads = allLeads.filter(lead => 
-            lead.serviceType === 'finishing' && 
-            (
-                lead.assignedTo === 'admin-user' || 
-                lead.partnerId === 'admin-user' || 
-                lead.managerId === 'platform-finishing-manager-1' ||
-                lead.assignedTo === 'platform-finishing-manager-1'
-            )
-        );
-        
-        const stats = {
-            new: finishingLeads.filter(l => l.status === 'new').length,
-            inProgress: finishingLeads.filter(l => ['contacted', 'quoted', 'in-progress', 'site-visit'].includes(l.status)).length,
-            total: finishingLeads.length,
-        };
-        
-        // Get 5 most recent requests
-        const recentRequests = [...finishingLeads]
-            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-            .slice(0, 5);
+    const scopedLeads = useCityScopedRecords(leadsQuery.data);
+    const finishingLeads = useMemo(() => scopedLeads.filter(isFinishingLead), [scopedLeads]);
+    const leadIds = useMemo(() => new Set(finishingLeads.map((l) => l.id)), [finishingLeads]);
+    const stats = useMemo(() => computeFinishingStats(finishingLeads), [finishingLeads]);
+    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data), [partnersQuery.data]);
 
-        return { stats, recentRequests };
-    }, [allLeads]);
+    const quotes = useMemo(() => (quotesQuery.data || []).filter((q) => leadIds.has(q.requestId)), [quotesQuery.data, leadIds]);
+    const openQuotes = quotes.filter((q) => q.status === 'submitted').length;
+    const services = servicesQuery.data || [];
+    const pendingServices = services.filter((s) => s.service.approvalStatus === 'pending').length;
+    const approvedServices = services.filter((s) => s.service.approvalStatus === 'approved').length;
+    const finishingCompanies = (partnersQuery.data || []).filter((p) => p.type === 'finishing' && p.status === 'active').length;
 
-    if (loadingLeads || !dashboardData) {
+    const needsAttention = useMemo(() => {
+        return finishingLeads
+            .filter((l) => {
+                const b = getFinishingBucket(l.status);
+                return !getLeadPartnerId(l) || (b === 'new' && daysSince(l.updatedAt || l.createdAt) >= STALE_NEW_DAYS);
+            })
+            .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+            .slice(0, 6);
+    }, [finishingLeads]);
+
+    const recent = useMemo(
+        () => [...finishingLeads].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 6),
+        [finishingLeads]
+    );
+
+    if (leadsQuery.isLoading) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
-                <div className="h-32 bg-gray-200 rounded-lg"></div>
-                <div className="h-32 bg-gray-200 rounded-lg"></div>
-                <div className="h-32 bg-gray-200 rounded-lg"></div>
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 animate-pulse">
+                {BUCKET_ORDER.map((b) => <div key={b} className="h-24 bg-gray-200 dark:bg-gray-800 rounded-lg" />)}
             </div>
         );
     }
 
-    const { stats, recentRequests } = dashboardData;
+    if (leadsQuery.isError) {
+        return (
+            <div className="p-6 rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm">
+                {L('تعذّر تحميل طلبات التشطيب. حدّث الصفحة أو جرّب بعد قليل.', 'Could not load finishing requests. Refresh or try again shortly.')}
+            </div>
+        );
+    }
+
+    const LeadRow: React.FC<{ lead: (typeof finishingLeads)[number]; note?: string }> = ({ lead, note }) => {
+        const pid = getLeadPartnerId(lead);
+        return (
+            <Link
+                to={`/admin/platform-finishing/requests/${lead.id}`}
+                className="flex items-center justify-between gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 border border-transparent hover:border-gray-200 dark:hover:border-gray-700 transition-colors"
+            >
+                <div className="min-w-0">
+                    <p className="font-semibold text-gray-900 dark:text-white truncate">{lead.serviceTitle || L('طلب تشطيب', 'Finishing request')}</p>
+                    <p className="text-xs text-gray-500 truncate">
+                        {lead.customerName} · {pid ? partnerNames.get(pid) || L('شريك', 'Partner') : <span className="text-red-600">{L('بدون شركة', 'No company')}</span>}
+                        {' · '}
+                        {formatDisplayDate(lead.createdAt, language)}
+                    </p>
+                    {note && <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">{note}</p>}
+                </div>
+                <StatusBadge status={lead.status} />
+            </Link>
+        );
+    };
 
     return (
-        <div className="space-y-8 animate-fadeIn">
+        <div className="space-y-6 animate-fadeIn">
             <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                    {t_page.dashboardTitle}
-                </h1>
-                <p className="text-gray-500 dark:text-gray-400">
-                    {t_page.dashboardSubtitle}
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">{L('نظرة عامة على التشطيب', 'Finishing overview')}</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    {L(
+                        'كل طلبات التشطيب بتروح للشركة أو المهندس اللي العميل اختاره، ودورك هنا المتابعة والتأكد إن مفيش طلب واقف.',
+                        'Each request goes to the company or engineer the client chose; this page is for oversight so nothing stalls.'
+                    )}
                 </p>
             </div>
 
-            {/* Top Stats Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard 
-                    title={i18n.adminDashboard.serviceManagerHome.newRequests} 
-                    value={stats.new} 
-                    icon={InboxIcon} 
-                    linkTo="/admin/platform-finishing/requests" 
-                />
-                <StatCard 
-                    title={i18n.adminDashboard.serviceManagerHome.inProgress} 
-                    value={stats.inProgress} 
-                    icon={WrenchScrewdriverIcon} 
-                    linkTo="/admin/platform-finishing/requests" 
-                />
-                 <StatCard 
-                    title={i18n.adminDashboard.serviceManagerHome.totalRequests} 
-                    value={stats.total} 
-                    icon={CheckCircleIcon} 
-                    linkTo="/admin/platform-finishing/requests" 
-                />
-                
-                {/* Shortcut Card */}
-                <Link to="/admin/platform-finishing/services" className="block h-full">
-                    <Card className="bg-amber-500 text-white hover:bg-amber-600 transition-colors h-full border-none cursor-pointer">
-                        <CardContent className="p-6 flex items-center justify-between h-full">
-                            <div>
-                                <h3 className="font-bold text-lg">{t_page.servicePackages}</h3>
-                                <p className="text-amber-100 text-sm">{t_page.managePackages}</p>
-                            </div>
-                            <SparklesIcon className="w-8 h-8 text-white/80" />
-                        </CardContent>
-                    </Card>
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+                {BUCKET_ORDER.map((b) => (
+                    <Link key={b} to={`/admin/platform-finishing/requests?bucket=${b}`}>
+                        <Card className={`border-t-4 ${BUCKET_TONE[b]} hover:shadow-md transition-shadow h-full`}>
+                            <CardContent className="p-4">
+                                <p className="text-xs text-gray-500">{isAr ? FINISHING_BUCKET_LABELS[b].ar : FINISHING_BUCKET_LABELS[b].en}</p>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">{stats.byBucket[b]}</p>
+                            </CardContent>
+                        </Card>
+                    </Link>
+                ))}
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <Link to="/admin/platform-finishing/quotes">
+                    <Card className="hover:shadow-md transition-shadow h-full"><CardContent className="p-4">
+                        <p className="text-xs text-gray-500">{L('عروض أسعار مستنية رد العميل', 'Quotes awaiting the client')}</p>
+                        <p className="text-2xl font-bold mt-1">{openQuotes}<span className="text-sm text-gray-400 font-normal"> / {quotes.length}</span></p>
+                    </CardContent></Card>
+                </Link>
+                <Link to="/admin/platform-finishing/services?status=pending">
+                    <Card className={`h-full hover:shadow-md transition-shadow ${pendingServices > 0 ? 'ring-2 ring-amber-400' : ''}`}><CardContent className="p-4">
+                        <p className="text-xs text-gray-500">{L('خدمات مستنية موافقتك', 'Services awaiting approval')}</p>
+                        <p className="text-2xl font-bold mt-1">{pendingServices}</p>
+                    </CardContent></Card>
+                </Link>
+                <Link to="/admin/platform-finishing/services">
+                    <Card className="hover:shadow-md transition-shadow h-full"><CardContent className="p-4">
+                        <p className="text-xs text-gray-500">{L('خدمات معتمدة ظاهرة للعملاء', 'Approved services')}</p>
+                        <p className="text-2xl font-bold mt-1">{approvedServices}</p>
+                    </CardContent></Card>
+                </Link>
+                <Link to="/admin/partners?type=finishing">
+                    <Card className="hover:shadow-md transition-shadow h-full"><CardContent className="p-4">
+                        <p className="text-xs text-gray-500">{L('شركات ومهندسين تشطيب نشطين', 'Active finishing providers')}</p>
+                        <p className="text-2xl font-bold mt-1">{finishingCompanies}</p>
+                    </CardContent></Card>
                 </Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Recent Requests List */}
-                <div className="lg:col-span-2">
-                    <RequestList<Lead>
-                        title={t_page.recentInternalRequests}
-                        requests={recentRequests}
-                        linkTo="/admin/platform-finishing/requests"
-                        itemRenderer={(lead) => (
-                            <li key={lead.id} className="py-3">
-                                <Link to={`/admin/platform-finishing/requests/${lead.id}`} className="flex justify-between items-center group">
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-2 h-2 rounded-full ${lead.status === 'new' ? 'bg-blue-500' : 'bg-gray-300'}`}></div>
-                                        <div>
-                                            <p className="font-medium group-hover:text-amber-600">{lead.customerName}</p>
-                                            <p className="text-sm text-gray-500 truncate w-48 sm:w-auto">{lead.serviceTitle}</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        <StatusBadge status={lead.status} className="scale-90 origin-right" />
-                                        <p className="text-xs text-gray-400 mt-1">{new Date(lead.createdAt).toLocaleDateString(language)}</p>
-                                    </div>
-                                </Link>
-                            </li>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle className="text-base">{L('محتاجة متابعة منك', 'Needs your attention')}</CardTitle>
+                        <span className="text-xs text-gray-500">
+                            {L(`بدون شركة، أو جديدة من ${STALE_NEW_DAYS} أيام ومحدش رد`, `No company, or new for ${STALE_NEW_DAYS}+ days`)}
+                        </span>
+                    </CardHeader>
+                    <CardContent className="space-y-1">
+                        {needsAttention.length === 0 ? (
+                            <p className="text-sm text-gray-500 py-6 text-center">{L('مفيش طلبات واقفة. كله ماشي.', 'Nothing is stalled.')}</p>
+                        ) : (
+                            needsAttention.map((l) => (
+                                <LeadRow
+                                    key={l.id}
+                                    lead={l}
+                                    note={!getLeadPartnerId(l)
+                                        ? L('الطلب مش متوجّه لأي شركة', 'Not routed to any company')
+                                        : L(`جديد من ${daysSince(l.updatedAt || l.createdAt)} يوم`, `New for ${daysSince(l.updatedAt || l.createdAt)} days`)}
+                                />
+                            ))
                         )}
-                    />
-                </div>
+                    </CardContent>
+                </Card>
 
-                {/* Quick Actions / Info */}
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader><CardTitle>{t_page.quickTools}</CardTitle></CardHeader>
-                        <CardContent className="space-y-4">
-                            <Link to="/admin/platform-finishing/services" className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-amber-50 dark:hover:bg-amber-900/20 border border-gray-200 dark:border-gray-700 transition-all group">
-                                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-md group-hover:bg-blue-200">
-                                    <SparklesIcon className="w-5 h-5" />
-                                </div>
-                                <div>
-                                    <p className="font-semibold text-gray-900 dark:text-white">{t_page.editPackages}</p>
-                                    <p className="text-xs text-gray-500">{t_page.updatePricing}</p>
-                                </div>
-                            </Link>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle className="text-base">{L('أحدث الطلبات', 'Latest requests')}</CardTitle>
+                        <Link to="/admin/platform-finishing/requests" className="text-sm text-amber-600 hover:underline">{L('كل الطلبات', 'All requests')}</Link>
+                    </CardHeader>
+                    <CardContent className="space-y-1">
+                        {recent.length === 0 ? (
+                            <p className="text-sm text-gray-500 py-6 text-center">{L('لسه مفيش طلبات تشطيب في النطاق ده.', 'No finishing requests in this scope yet.')}</p>
+                        ) : (
+                            recent.map((l) => <LeadRow key={l.id} lead={l} />)
+                        )}
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );

@@ -40,7 +40,6 @@ const AdminFinishingRequestDetailsPage = React.lazy(() => import('./AdminFinishi
 const AdminPlatformDecorationsPage = React.lazy(() => import('./platform-ops/AdminPlatformDecorationsPage'));
 const AdminPortfolioFormPage = React.lazy(() => import('./decorations/AdminPortfolioFormPage'));
 
-const AdminPlatformPropertiesPage = React.lazy(() => import('./platform-ops/AdminPlatformPropertiesPage'));
 
 const AdminContactRequestsPage = React.lazy(() => import('./requests/AdminContactRequestsPage'));
 
@@ -399,14 +398,8 @@ const AdminRoutes: React.FC = () => {
                     } 
                 />
                 
-                <Route 
-                    path="platform-properties" 
-                    element={
-                        <ProtectedRoute permission={Permission.MANAGE_PLATFORM_PROPERTIES}>
-                            <AdminPlatformPropertiesPage />
-                        </ProtectedRoute>
-                    } 
-                />
+                {/* Old "platform properties" page: owner listings now live in their own section */}
+                <Route path="platform-properties" element={<Navigate to="/admin/owner-listings/listings" replace />} />
 
                 {/* 8. Content Management */}
                 <Route 
