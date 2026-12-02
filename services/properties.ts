@@ -1192,6 +1192,10 @@ const mapPropertyToDbPayload = (property: Partial<Property>, existingMeta: Recor
 
     const derivedPubStatus =
         property.publicationStatus || derivePublicationStatusForListing(property.listingStatus);
+    // Keep the real columns in step with _meta (owner listings are found by source_type, and
+    // publication_status otherwise keeps its 'draft' default on insert).
+    if (property.sourceType) payload.source_type = property.sourceType;
+    if (derivedPubStatus) payload.publication_status = derivedPubStatus;
 
     const baseInstallments = property.installments || existingMeta.installments || {};
     const updatedMeta = {
