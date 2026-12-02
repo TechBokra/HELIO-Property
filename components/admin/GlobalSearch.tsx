@@ -20,7 +20,7 @@ const GlobalSearch: React.FC = () => {
     const currentUser = useAuthStore((s) => s.currentUser);
     const propertySource = getEffectivePropertySource();
 
-    const { data: partners, isLoading: loadingPartners } = useQuery({ queryKey: ['allPartners'], queryFn: getAllPartnersForAdmin, enabled: isFocused });
+    const { data: partners, isLoading: loadingPartners } = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin, enabled: isFocused });
     const { data: properties, isLoading: loadingProperties } = useQuery({
         queryKey: propertyQueryKeys.operationalAll(currentUser, propertySource),
         queryFn: () => getAllProperties(),

@@ -19,7 +19,7 @@ export const AdminFinishingQuotesPage: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState('');
 
     const { data: rawAllLeads = [], isLoading: loadingLeads } = useQuery({
-        queryKey: ['allLeadsAdmin'],
+        queryKey: ['allLeads'],
         queryFn: getAllLeads
     });
     // Only the open city dashboard / the admin's own cities

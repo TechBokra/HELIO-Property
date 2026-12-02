@@ -48,6 +48,28 @@ export const getAllRequests = async (): Promise<Request[]> => {
     return (data || []).map(mapRequestFromDb);
 };
 
+/**
+ * Light list of all requests for counters and dashboards: no payload body (which is most of
+ * each row), only the fields needed to count by type/status/city/assignee. Falls back to the
+ * full list if the Data API rejects the column list.
+ */
+const REQUEST_SUMMARY_COLUMNS =
+    'id,type,status,city_id,customer_id,assigned_to,created_at,updated_at,requester_name,payloadCityId:payload->>cityId';
+
+export const getRequestSummaries = async (): Promise<Request[]> => {
+    const { data, error } = await supabase
+        .from('requests')
+        .select(REQUEST_SUMMARY_COLUMNS)
+        .order('created_at', { ascending: false });
+    if (error) {
+        console.warn('Request summaries unavailable, loading full requests:', error.message || error);
+        return getAllRequests();
+    }
+    return (data || []).map((row: any) =>
+        mapRequestFromDb({ ...row, payload: row.payloadCityId ? { cityId: row.payloadCityId } : {} })
+    );
+};
+
 export const getMyCustomerRequests = async (customerEmail: string): Promise<Request[]> => {
     const { data: { session } } = await supabase.auth.getSession();
     const currentUserId = session?.user?.id;

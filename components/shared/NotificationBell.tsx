@@ -20,7 +20,9 @@ const NotificationBell: React.FC = () => {
         queryKey: ['notifications', currentUser?.id],
         queryFn: () => currentUser ? getNotificationsByUserId(currentUser.id) : Promise.resolve([]),
         enabled: !!currentUser,
-        refetchInterval: 10000 
+        // Poll once a minute, and only while the tab is visible (React Query pauses in background).
+        refetchInterval: 60000,
+        staleTime: 30000,
     });
 
     const markReadMutation = useMutation({

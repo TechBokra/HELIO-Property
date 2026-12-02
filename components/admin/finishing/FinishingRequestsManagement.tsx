@@ -23,7 +23,7 @@ const FinishingRequestsManagement: React.FC = () => {
     const { showToast } = useToast();
 
     const { data: allLeads, isLoading, refetch } = useQuery({ 
-        queryKey: ['allLeadsAdmin'], 
+        queryKey: ['allLeads'], 
         queryFn: getAllLeads 
     });
 

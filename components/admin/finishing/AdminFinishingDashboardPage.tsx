@@ -18,7 +18,7 @@ const AdminFinishingDashboardPage: React.FC = () => {
     const t_page = i18n.adminDashboard.finishingManagement;
     
     // Fetch all leads
-    const { data: rawAllLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeadsAdmin'], queryFn: getAllLeads });
+    const { data: rawAllLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
     // Only the open city dashboard / the admin's own cities
     const allLeads = useCityScopedRecords(rawAllLeads);
 

@@ -1533,7 +1533,13 @@ export const deleteProperty = async (propertyId: string, options?: { client?: an
  * `archive_expired_listings`). Safe to call repeatedly; returns how many were archived.
  * Public pages already hide expired listings; this moves them to the archived state for staff.
  */
-export const archiveExpiredListings = async (options?: { client?: any }): Promise<number> => {
+let lastArchiveRun = 0;
+const ARCHIVE_THROTTLE_MS = 5 * 60 * 1000;
+
+export const archiveExpiredListings = async (options?: { client?: any; force?: boolean }): Promise<number> => {
+    // Opening several dashboard pages should not call the database each time.
+    if (!options?.force && !options?.client && Date.now() - lastArchiveRun < ARCHIVE_THROTTLE_MS) return 0;
+    lastArchiveRun = Date.now();
     const dbClient = resolveDbClient(options?.client, supabase);
     const { data, error } = await dbClient.rpc('archive_expired_listings');
     if (error) {
