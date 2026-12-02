@@ -135,6 +135,7 @@ const mapNeonPropertyRow = (row: any): Property => {
     const mapped = mapPropertyFromDb(row);
     if (row.partner_name_en || row.partner_name_ar) {
         mapped.partnerName = row.partner_name_en || row.partner_name_ar;
+        mapped.partnerNameAr = row.partner_name_ar || row.partner_name_en;
     }
     if (row.partner_image_url) {
         mapped.partnerImageUrl = row.partner_image_url;
@@ -1043,6 +1044,7 @@ export const getPropertyById = async (
                 : Promise.resolve(undefined),
         ]);
         rawProp.partnerName = partner?.name;
+        (rawProp as any).partnerNameAr = (partner as any)?.nameAr || partner?.name;
         rawProp.partnerImageUrl = partner?.imageUrl;
         rawProp.projectName = project?.name;
     } catch (e) {

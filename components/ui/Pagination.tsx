@@ -62,7 +62,7 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPage
                     disabled={currentPage === 1}
                     className="relative inline-flex items-center px-2 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    <span className="sr-only">Previous</span>
+                    <span className="sr-only">{language === 'ar' ? 'السابق' : 'Previous'}</span>
                     {isRTL ? <ChevronRightIcon className="h-5 w-5" /> : <ChevronLeftIcon className="h-5 w-5" />}
                 </button>
                 
@@ -94,7 +94,7 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPage
                     disabled={currentPage === totalPages}
                     className="relative inline-flex items-center px-2 py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    <span className="sr-only">Next</span>
+                    <span className="sr-only">{language === 'ar' ? 'التالي' : 'Next'}</span>
                     {isRTL ? <ChevronLeftIcon className="h-5 w-5" /> : <ChevronRightIcon className="h-5 w-5" />}
                 </button>
             </div>

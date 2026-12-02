@@ -192,7 +192,7 @@ const AdminAnalyticsPage: React.FC = () => {
                                         <img loading="lazy" decoding="async" src={property.imageUrl} alt="" className="w-10 h-10 rounded-md object-cover border border-gray-200 dark:border-gray-700" />
                                         <div className="flex-grow min-w-0">
                                             <p className="font-semibold text-sm truncate text-gray-900 dark:text-white group-hover:text-amber-500 transition-colors">{property.title[language]}</p>
-                                            <p className="text-xs text-gray-500 truncate">{property.partnerName}</p>
+                                            <p className="text-xs text-gray-500 truncate">{(language === 'ar' ? property.partnerNameAr : property.partnerName) || property.partnerName}</p>
                                         </div>
                                         <div className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs flex-shrink-0">
                                             {count} <span className="font-normal text-gray-500">{t_analytics.leads}</span>

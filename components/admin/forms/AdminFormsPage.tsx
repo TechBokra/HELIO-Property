@@ -174,11 +174,11 @@ const AdminFormsPage: React.FC = () => {
     );
 
     const categories: { id: FormCategory | 'all', label: string }[] = [
-        { id: 'all', label: 'All Forms' },
-        { id: 'public', label: 'Public Pages' },
-        { id: 'lead_gen', label: 'Lead Generation' },
-        { id: 'partner_app', label: 'Partner Apps' },
-        { id: 'admin_internal', label: 'Internal' },
+        { id: 'all', label: at('All Forms') },
+        { id: 'public', label: at('Public Pages') },
+        { id: 'lead_gen', label: at('Lead Generation') },
+        { id: 'partner_app', label: at('Partner Apps') },
+        { id: 'admin_internal', label: at('Internal') },
     ];
 
     return (

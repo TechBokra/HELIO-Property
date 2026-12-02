@@ -382,9 +382,9 @@ export const adminNavLinks: NavLinkItem[] = [
     },
     {
         id: 'governance_audit',
-        name: () => 'سجل التدقيق والعمليات',
+        name: () => 'آخر التحديثات',
         labelEn: 'Audit Log',
-        labelAr: 'سجل التدقيق والعمليات',
+        labelAr: 'آخر التحديثات',
         href: '/admin/audit-log',
         icon: DocumentCheckIcon,
         group: 'governance',
