@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { BuildingIcon, InboxIcon, UsersIcon, ChartBarIcon } from '../ui/Icons';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Title, Tooltip, Legend, Filler } from 'chart.js';
@@ -177,7 +178,7 @@ const AdminAnalyticsPage: React.FC = () => {
                                     </Link>
                                 </li>
                             ))}
-                            {analyticsData.topPartners.length === 0 && <li className="text-gray-500 text-sm text-center py-4">No data available</li>}
+                            {analyticsData.topPartners.length === 0 && <li className="text-gray-500 text-sm text-center py-4">{at('No data available')}</li>}
                         </ul>
                     </CardContent>
                 </Card>
@@ -200,7 +201,7 @@ const AdminAnalyticsPage: React.FC = () => {
                                     </Link>
                                 </li>
                             ))}
-                             {analyticsData.topProperties.length === 0 && <li className="text-gray-500 text-sm text-center py-4">No data available</li>}
+                             {analyticsData.topProperties.length === 0 && <li className="text-gray-500 text-sm text-center py-4">{at('No data available')}</li>}
                         </ul>
                     </CardContent>
                 </Card>

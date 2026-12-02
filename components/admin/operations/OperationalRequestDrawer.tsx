@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLanguage } from '../../shared/LanguageContext';
@@ -624,7 +625,7 @@ export const OperationalRequestDrawer: React.FC<OperationalRequestDrawerProps> =
                                     </h4>
 
                                     {loadingMessages ? (
-                                        <div className="p-6 text-center text-xs text-gray-400">Loading timeline...</div>
+                                        <div className="p-6 text-center text-xs text-gray-400">{at('Loading timeline...')}</div>
                                     ) : (!messages || messages.length === 0) ? (
                                         <div className="p-6 text-center text-xs text-gray-400 bg-gray-50 rounded-xl">
                                             {isAr ? 'لم تسجل ملاحظات أو اتصالات بعد.' : 'No activity logged yet.'}

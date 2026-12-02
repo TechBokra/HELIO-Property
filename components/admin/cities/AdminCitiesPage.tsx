@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage } from '../../shared/LanguageContext';
@@ -583,7 +584,7 @@ const AdminCitiesPage: React.FC = () => {
                                     <input
                                         type="text"
                                         required
-                                        placeholder="Madinaty"
+                                        placeholder={at('Madinaty')}
                                         value={nameEn}
                                         onChange={(e) => setNameEn(e.target.value)}
                                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"

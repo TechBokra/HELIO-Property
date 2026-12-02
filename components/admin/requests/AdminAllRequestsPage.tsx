@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllRequests, updateRequest } from '../../../services/requests';
@@ -138,16 +139,16 @@ const AdminAllRequestsPage: React.FC = () => {
                 </div>
                 <p className="text-xs font-bold uppercase text-gray-500">{t.adminDashboard.requestTypes[req.type]}</p>
                 <div className="border-t border-gray-200 dark:border-gray-700 pt-3 space-y-2">
-                    <p className="text-sm"><strong className="text-gray-500">Subject: </strong> <span className="line-clamp-2">{getSubject(req)}</span></p>
-                    <p className="text-sm"><strong className="text-gray-500">Date: </strong> {new Date(req.createdAt).toLocaleDateString()}</p>
-                    <div className="text-sm"><strong className="text-gray-500">Assigned To: </strong> 
+                    <p className="text-sm"><strong className="text-gray-500">{at('Subject:')} </strong> <span className="line-clamp-2">{getSubject(req)}</span></p>
+                    <p className="text-sm"><strong className="text-gray-500">{at('Date:')} </strong> {new Date(req.createdAt).toLocaleDateString()}</p>
+                    <div className="text-sm"><strong className="text-gray-500">{at('Assigned To:')} </strong> 
                         <Select
                             value={req.assignedTo || ''}
                             onChange={(e) => updateStatusMutation.mutate({ id: req.id, updates: { assignedTo: e.target.value, status: 'assigned' } })}
                             className="text-xs w-full mt-1 h-8 py-1"
                             disabled={!isSuperAdmin}
                         >
-                            <option value="">Unassigned</option>
+                            <option value="">{at('Unassigned')}</option>
                             {(managers || []).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                         </Select>
                     </div>
@@ -155,7 +156,7 @@ const AdminAllRequestsPage: React.FC = () => {
             </CardContent>
              <CardFooter className="p-2 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700">
                 <Link to={getDetailLink(req)} className="w-full">
-                    <Button variant="ghost" className="w-full text-amber-600 hover:text-amber-700">View Details</Button>
+                    <Button variant="ghost" className="w-full text-amber-600 hover:text-amber-700">{at('View Details')}</Button>
                 </Link>
             </CardFooter>
         </Card>
@@ -166,13 +167,13 @@ const AdminAllRequestsPage: React.FC = () => {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Type</TableHead>
-                        <TableHead>Requester</TableHead>
-                        <TableHead>Subject</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Assigned To</TableHead>
-                        <TableHead>Actions</TableHead>
+                        <TableHead>{at('Type')}</TableHead>
+                        <TableHead>{at('Requester')}</TableHead>
+                        <TableHead>{at('Subject')}</TableHead>
+                        <TableHead>{at('Date')}</TableHead>
+                        <TableHead>{at('Status')}</TableHead>
+                        <TableHead>{at('Assigned To')}</TableHead>
+                        <TableHead>{at('Actions')}</TableHead>
                     </TableRow>
                 </TableHeader>
                  <TableBody>
@@ -195,12 +196,12 @@ const AdminAllRequestsPage: React.FC = () => {
                                     className="text-xs w-40 h-8 py-0"
                                     disabled={!isSuperAdmin}
                                 >
-                                    <option value="">Unassigned</option>
+                                    <option value="">{at('Unassigned')}</option>
                                     {(managers || []).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                                 </Select>
                             </TableCell>
                             <TableCell>
-                                <Link to={getDetailLink(req)}><Button variant="link" size="sm" className="text-amber-600 hover:text-amber-700">Details</Button></Link>
+                                <Link to={getDetailLink(req)}><Button variant="link" size="sm" className="text-amber-600 hover:text-amber-700">{at('Details')}</Button></Link>
                             </TableCell>
                         </TableRow>
                     ))}
@@ -222,7 +223,7 @@ const AdminAllRequestsPage: React.FC = () => {
     
     const emptyState = (
         <div className="text-center py-16 bg-gray-50 dark:bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700">
-            <p className="text-gray-500">No requests found matching your criteria.</p>
+            <p className="text-gray-500">{at('No requests found matching your criteria.')}</p>
         </div>
     );
 

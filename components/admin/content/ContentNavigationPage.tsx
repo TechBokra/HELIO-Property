@@ -1,4 +1,5 @@
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import { useFieldArray, UseFormReturn } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -213,7 +214,7 @@ const ContentNavigationPage: React.FC = () => {
                                         <Input
                                             {...register(`navigation.${index}.label.en`)}
                                             dir="ltr"
-                                            placeholder="e.g. Properties"
+                                            placeholder={at('e.g. Properties')}
                                         />
                                     </div>
 

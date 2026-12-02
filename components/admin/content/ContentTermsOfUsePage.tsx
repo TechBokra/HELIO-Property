@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import { useFieldArray, UseFormReturn } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -19,8 +20,8 @@ const ContentTermsOfUsePage: React.FC = () => {
     const { fields: enFields, append: appendEn, remove: removeEn, swap: swapEn } = useFieldArray({ control, name: 'termsOfUse.en.sections' });
 
     const addSection = () => {
-        appendAr({ title: 'New Section', content: '' });
-        appendEn({ title: 'New Section', content: '' });
+        appendAr({ title: at('New Section'), content: '' });
+        appendEn({ title: at('New Section'), content: '' });
     };
 
     const removeSection = (index: number) => {
@@ -44,31 +45,31 @@ const ContentTermsOfUsePage: React.FC = () => {
                             <ShieldCheckIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
                         <div>
-                            <CardTitle>Terms of Use</CardTitle>
-                            <p className="text-sm text-gray-500 mt-1">Edit the main title and last updated text.</p>
+                            <CardTitle>{at('Terms of Use')}</CardTitle>
+                            <p className="text-sm text-gray-500 mt-1">{at('Edit the main title and last updated text.')}</p>
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-4">
-                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">Arabic Header</h4>
+                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('Arabic Header')}</h4>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Page Title</label>
+                            <label className="block text-sm font-medium mb-1">{at('Page Title')}</label>
                             <Input {...register('termsOfUse.ar.title')} dir="rtl" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Last Updated Text</label>
+                            <label className="block text-sm font-medium mb-1">{at('Last Updated Text')}</label>
                             <Input {...register('termsOfUse.ar.lastUpdated')} dir="rtl" />
                         </div>
                     </div>
                      <div className="space-y-4">
-                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">English Header</h4>
+                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('English Header')}</h4>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Page Title</label>
+                            <label className="block text-sm font-medium mb-1">{at('Page Title')}</label>
                             <Input {...register('termsOfUse.en.title')} dir="ltr" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Last Updated Text</label>
+                            <label className="block text-sm font-medium mb-1">{at('Last Updated Text')}</label>
                             <Input {...register('termsOfUse.en.lastUpdated')} dir="ltr" />
                         </div>
                     </div>
@@ -77,8 +78,8 @@ const ContentTermsOfUsePage: React.FC = () => {
 
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">Terms Sections</h3>
-                    <Button type="button" onClick={addSection}>Add New Section</Button>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{at('Terms Sections')}</h3>
+                    <Button type="button" onClick={addSection}>{at('Add New Section')}</Button>
                 </div>
 
                 {arFields.map((field, index) => (
@@ -93,24 +94,24 @@ const ContentTermsOfUsePage: React.FC = () => {
                         </div>
                         <CardContent className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
                             <div className="space-y-4">
-                                <h5 className="text-sm font-bold text-gray-400 uppercase">Arabic</h5>
+                                <h5 className="text-sm font-bold text-gray-400 uppercase">{at('Arabic')}</h5>
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Title</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Title')}</label>
                                     <Input {...register(`termsOfUse.ar.sections.${index}.title`)} dir="rtl" className="font-bold" />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Content (Markdown supported)</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Content (Markdown supported)')}</label>
                                     <Textarea {...register(`termsOfUse.ar.sections.${index}.content`)} rows={6} dir="rtl" />
                                 </div>
                             </div>
                             <div className="space-y-4">
-                                <h5 className="text-sm font-bold text-gray-400 uppercase">English</h5>
+                                <h5 className="text-sm font-bold text-gray-400 uppercase">{at('English')}</h5>
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Title</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Title')}</label>
                                     <Input {...register(`termsOfUse.en.sections.${index}.title`)} dir="ltr" className="font-bold" />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Content (Markdown supported)</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Content (Markdown supported)')}</label>
                                     <Textarea {...register(`termsOfUse.en.sections.${index}.content`)} rows={6} dir="ltr" />
                                 </div>
                             </div>
@@ -119,7 +120,7 @@ const ContentTermsOfUsePage: React.FC = () => {
                 ))}
                  {arFields.length === 0 && (
                     <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl">
-                        <p className="text-gray-500">No sections added yet.</p>
+                        <p className="text-gray-500">{at('No sections added yet.')}</p>
                     </div>
                 )}
             </div>

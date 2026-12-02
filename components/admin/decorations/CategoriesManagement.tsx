@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { DecorationCategory } from '../../../types';
 import { getDecorationCategories, deleteDecorationCategory as apiDeleteDecorationCategory } from '../../../services/decorations';
@@ -19,12 +20,12 @@ const CategoriesManagement: React.FC = () => {
     const deleteMutation = useMutation({
         mutationFn: apiDeleteDecorationCategory,
         onSuccess: () => {
-            showToast('Category deleted successfully!', 'success');
+            showToast(at('Category deleted successfully!'), 'success');
             queryClient.invalidateQueries({ queryKey: ['decorationCategories'] });
             setCategoryToDelete(null);
         },
         onError: () => {
-            showToast('Failed to delete category.', 'error');
+            showToast(at('Failed to delete category.'), 'error');
             setCategoryToDelete(null);
         }
     });
@@ -70,7 +71,7 @@ const CategoriesManagement: React.FC = () => {
             <div className="bg-white dark:bg-gray-800/50 rounded-lg shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <ul className="divide-y divide-gray-200 dark:divide-gray-700">
                     {loading ? (
-                        <li className="p-8 text-center">Loading...</li>
+                        <li className="p-8 text-center">{at('Loading...')}</li>
                     ) : (categories || []).map(cat => (
                         <li key={cat.id} className="p-4 flex justify-between items-center hover:bg-gray-50 dark:hover:bg-gray-700/50">
                             <div>
@@ -84,7 +85,7 @@ const CategoriesManagement: React.FC = () => {
                         </li>
                     ))}
                      {(categories || []).length === 0 && !loading && (
-                        <li className="p-8 text-center text-gray-500">No categories found.</li>
+                        <li className="p-8 text-center text-gray-500">{at('No categories found.')}</li>
                     )}
                 </ul>
             </div>

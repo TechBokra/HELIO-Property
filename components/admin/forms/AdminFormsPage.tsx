@@ -32,7 +32,7 @@ const AdminFormsPage: React.FC = () => {
     const deleteMutation = useMutation({
         mutationFn: deleteForm,
         onSuccess: () => {
-            showToast('Form deleted successfully', 'success');
+            showToast(at('Form deleted successfully'), 'success');
             queryClient.invalidateQueries({ queryKey: ['forms'] });
             setFormToDelete(null);
         }

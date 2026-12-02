@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import type { Banner } from '../../../types';
 import FormField, { inputClasses, selectClasses } from '../../ui/FormField';
@@ -128,7 +129,7 @@ const AdminBannerFormPage: React.FC = () => {
     const addMutation = useMutation({
         mutationFn: addBanner,
         onSuccess: () => {
-            showToast('Banner added successfully', 'success');
+            showToast(language === 'ar' ? 'اتضاف البانر' : 'Banner added', 'success');
             queryClient.invalidateQueries({ queryKey: ['banners'] });
             navigate('/admin/banners');
         }
@@ -137,7 +138,7 @@ const AdminBannerFormPage: React.FC = () => {
     const updateMutation = useMutation({
         mutationFn: ({id, data}: {id: string, data: any}) => updateBanner(id, data),
         onSuccess: () => {
-            showToast('Banner updated successfully', 'success');
+            showToast(language === 'ar' ? 'اتحفظ البانر' : 'Banner updated', 'success');
             queryClient.invalidateQueries({ queryKey: ['banners'] });
             navigate('/admin/banners');
         }
@@ -178,7 +179,7 @@ const AdminBannerFormPage: React.FC = () => {
         return LOCATION_GUIDE[lastSelected];
     }, [formData.locations]);
 
-    if (bannerId && !bannerToEdit && !loadingBanner) return <div>Banner not found</div>;
+    if (bannerId && !bannerToEdit && !loadingBanner) return <div>{at('Banner not found')}</div>;
 
     return (
         <div className="max-w-5xl mx-auto animate-fadeIn">
@@ -199,8 +200,8 @@ const AdminBannerFormPage: React.FC = () => {
                             <PhotoIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
                         <div>
-                            <CardTitle>Banner Details</CardTitle>
-                            <p className="text-sm text-gray-500">Configure visual, text, and placement settings.</p>
+                            <CardTitle>{at('Banner Details')}</CardTitle>
+                            <p className="text-sm text-gray-500">{at('Configure visual, text, and placement settings.')}</p>
                         </div>
                     </div>
                 </CardHeader>
@@ -217,11 +218,11 @@ const AdminBannerFormPage: React.FC = () => {
                                     ) : (
                                         <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
                                             <PhotoIcon className="w-10 h-10 mb-2 opacity-50" />
-                                            <span className="text-xs">Click to upload</span>
+                                            <span className="text-xs">{at('Click to upload')}</span>
                                         </div>
                                     )}
                                     <label className="absolute inset-0 cursor-pointer flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity text-white font-semibold text-sm">
-                                        {imagePreview ? 'Change Image' : 'Upload Image'}
+                                        {imagePreview ? at('Change Image') : at('Upload Image')}
                                         <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" required={!bannerId} />
                                     </label>
                                 </div>
@@ -245,10 +246,10 @@ const AdminBannerFormPage: React.FC = () => {
                             <div className="lg:col-span-2 space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <FormField label={t_page.bannerTitle} id="title">
-                                        <Input name="title" value={formData.title} onChange={handleChange} required className={inputClasses} placeholder="Ex: Summer Sale 2024" />
+                                        <Input name="title" value={formData.title} onChange={handleChange} required className={inputClasses} placeholder={at('Ex: Summer Sale 2024')} />
                                     </FormField>
                                     <FormField label={t_page.bannerLink} id="link">
-                                        <Input name="link" value={formData.link} onChange={handleChange} placeholder="e.g., /properties" />
+                                        <Input name="link" value={formData.link} onChange={handleChange} placeholder={at('e.g., /properties')} />
                                     </FormField>
                                     <FormField label={language === 'ar' ? 'المدينة المستهدفة' : 'Target City Portal'} id="cityId">
                                         <select name="cityId" value={formData.cityId} onChange={handleChange} className={selectClasses}>

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { adminNavLinks, getAdminGroupTitle } from '../../data/navigation';
 import { useLanguage } from '../shared/LanguageContext';
@@ -81,7 +82,7 @@ export const AdminBreadcrumbs: React.FC = () => {
     const BackArrow = isAr ? ArrowRightIcon : ArrowLeftIcon;
 
     return (
-        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 pb-3">
+        <nav aria-label={at('Breadcrumb')} className="mb-6 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 pb-3">
             <ol className="flex items-center flex-wrap gap-1.5 sm:gap-2">
                 <li>
                     <Link 
@@ -90,7 +91,7 @@ export const AdminBreadcrumbs: React.FC = () => {
                         title={isAr ? 'الرئيسية' : 'Dashboard'}
                     >
                         <HomeIcon className="w-4 h-4 text-gray-400 hover:text-amber-500" />
-                        <span className="sr-only">Dashboard</span>
+                        <span className="sr-only">{at('Dashboard')}</span>
                     </Link>
                 </li>
 

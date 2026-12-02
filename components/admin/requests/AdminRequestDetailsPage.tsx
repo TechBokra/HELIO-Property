@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getRequestById, updateRequest, addMessageToLead } from '../../../services/requests';
@@ -95,12 +96,12 @@ const AdminRequestDetailsPage: React.FC = () => {
             await updateRequest(request.id, updates);
         },
         onSuccess: () => {
-            showToast('Request updated successfully', 'success');
+            showToast(at('Request updated successfully'), 'success');
             setActionNote('');
             queryClient.invalidateQueries({ queryKey: ['request', requestId] });
             queryClient.invalidateQueries({ queryKey: ['allRequests'] });
         },
-        onError: () => showToast('Failed to update request', 'error')
+        onError: () => showToast(at('Failed to update request'), 'error')
     });
     
     const approvalMutation = useMutation({
@@ -150,8 +151,8 @@ const AdminRequestDetailsPage: React.FC = () => {
         }
     });
 
-    if (isLoading) return <div>Loading request...</div>;
-    if (!request) return <div>Request not found.</div>;
+    if (isLoading) return <div>{at('Loading request...')}</div>;
+    if (!request) return <div>{at('Request not found.')}</div>;
     
     const showApprovalActions = ['new', 'pending', 'reviewed'].includes(request.status) && (request.type === RequestType.PARTNER_APPLICATION || request.type === RequestType.PROPERTY_LISTING_REQUEST);
 
@@ -159,7 +160,7 @@ const AdminRequestDetailsPage: React.FC = () => {
         <div className="max-w-6xl mx-auto animate-fadeIn">
             <Link to="/admin/requests" className="inline-flex items-center gap-2 text-amber-600 hover:underline mb-4">
                 <ArrowLeftIcon className="w-5 h-5" />
-                Back to All Requests
+                {at('Back to All Requests')}
             </Link>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -168,7 +169,7 @@ const AdminRequestDetailsPage: React.FC = () => {
                     <Card>
                          <CardHeader>
                              <div className="flex flex-wrap justify-between items-center gap-3">
-                                 <CardTitle>Request Details</CardTitle>
+                                 <CardTitle>{at('Request Details')}</CardTitle>
                                  <div className="flex items-center gap-2">
                                      {(request.payload as any)?.createdPropertyId && (
                                          <Link
@@ -189,20 +190,20 @@ const AdminRequestDetailsPage: React.FC = () => {
                         <CardContent className="space-y-6">
                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                  <div>
-                                     <h4 className="text-sm font-medium text-gray-500 uppercase mb-2">Requester</h4>
+                                     <h4 className="text-sm font-medium text-gray-500 uppercase mb-2">{at('Requester')}</h4>
                                      <p className="font-bold text-lg">{request.requesterInfo.name}</p>
                                      <p className="text-gray-600">{request.requesterInfo.phone}</p>
                                      <p className="text-gray-600">{request.requesterInfo.email}</p>
                                  </div>
                                  <div>
-                                     <h4 className="text-sm font-medium text-gray-500 uppercase mb-2">Metadata</h4>
-                                     <DetailItem label="Created" value={new Date(request.createdAt).toLocaleString()} />
-                                     <DetailItem label="Request ID" value={request.id} />
+                                     <h4 className="text-sm font-medium text-gray-500 uppercase mb-2">{at('Metadata')}</h4>
+                                     <DetailItem label={at('Created')} value={new Date(request.createdAt).toLocaleString()} />
+                                     <DetailItem label={at('Request ID')} value={request.id} />
                                  </div>
                              </div>
                              
                              <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                                 <h4 className="text-sm font-medium text-gray-500 uppercase mb-4">Payload Data</h4>
+                                 <h4 className="text-sm font-medium text-gray-500 uppercase mb-4">{at('Payload Data')}</h4>
                                  <RequestPayloadViewer request={request} />
                              </div>
                              
@@ -222,7 +223,7 @@ const AdminRequestDetailsPage: React.FC = () => {
                                         isLoading={approvalMutation.isPending} 
                                         variant="danger"
                                      >
-                                         Reject Request
+                                         {at('Reject Request')}
                                      </Button>
                                  </div>
                              )}
@@ -230,7 +231,7 @@ const AdminRequestDetailsPage: React.FC = () => {
                     </Card>
 
                     <Card>
-                        <CardHeader><CardTitle>Conversation & History</CardTitle></CardHeader>
+                        <CardHeader><CardTitle>{at('Conversation & History')}</CardTitle></CardHeader>
                         <CardContent>
                              <ConversationThread 
                                 lead={request.type === RequestType.LEAD ? (request.payload as any) : { messages: (request.payload as any).messages || [] } } 
@@ -244,10 +245,10 @@ const AdminRequestDetailsPage: React.FC = () => {
                 {/* RIGHT COLUMN: MANAGEMENT PANEL */}
                 <div className="lg:col-span-1 space-y-6">
                     <Card className="border-t-4 border-t-amber-500 sticky top-24">
-                        <CardHeader><CardTitle>Management Panel</CardTitle></CardHeader>
+                        <CardHeader><CardTitle>{at('Management Panel')}</CardTitle></CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Status</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{at('Status')}</label>
                                 <Select value={actionStatus as string} onChange={(e) => setActionStatus(e.target.value as any)}>
                                     {statusOptions.map(opt => (
                                         <option key={opt.key} value={opt.key}>{opt.value as string}</option>
@@ -256,9 +257,9 @@ const AdminRequestDetailsPage: React.FC = () => {
                             </div>
                             
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Assignee</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{at('Assignee')}</label>
                                 <Select value={actionAssignee} onChange={(e) => setActionAssignee(e.target.value)}>
-                                    <option value="">Unassigned</option>
+                                    <option value="">{at('Unassigned')}</option>
                                     {managers.map(m => (
                                         <option key={m.id} value={m.id}>{language === 'ar' ? m.nameAr : m.name}</option>
                                     ))}
@@ -266,18 +267,18 @@ const AdminRequestDetailsPage: React.FC = () => {
                             </div>
                             
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Internal Note</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{at('Internal Note')}</label>
                                 <Textarea 
                                     value={actionNote} 
                                     onChange={(e) => setActionNote(e.target.value)} 
                                     rows={3} 
-                                    placeholder="Reason for change..."
+                                    placeholder={at('Reason for change...')}
                                 />
                             </div>
                             
                             <Button onClick={() => updateMutation.mutate()} isLoading={updateMutation.isPending} className="w-full flex justify-center gap-2">
                                 <CheckCircleIcon className="w-5 h-5" />
-                                Update Request
+                                {at('Update Request')}
                             </Button>
                         </CardContent>
                     </Card>

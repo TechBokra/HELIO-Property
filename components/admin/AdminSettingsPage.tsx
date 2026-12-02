@@ -315,7 +315,7 @@ const AdminSettingsPage: React.FC = () => {
                                      </div>
                                      <div>
                                          <h4 className="text-lg font-semibold text-amber-800 dark:text-amber-300">{at('Top Notification Banner')}</h4>
-                                         <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">This banner appears at the very top of every page to announce important news or beta status.</p>
+                                         <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">{at('This banner appears at the very top of every page to announce important news or beta status.')}</p>
                                      </div>
                                  </div>
 
@@ -331,7 +331,7 @@ const AdminSettingsPage: React.FC = () => {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Banner Text (EN)')}</label>
-                                        <Input {...register('topBanner.content.en')} dir="ltr" placeholder="Notice: Site is in beta..." />
+                                        <Input {...register('topBanner.content.en')} dir="ltr" placeholder={at('Notice: Site is in beta...')} />
                                     </div>
                                 </div>
                              </div>

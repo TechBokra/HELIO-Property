@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import type { SubscriptionPlan, PlanCategory, SubscriptionPlanDetails } from '../../types';
 import FormField, { inputClasses } from '../ui/FormField';
@@ -83,8 +84,8 @@ const AdminPlanEditPage: React.FC = () => {
         return planSource?.[planKey as string]?.en.name || planKey;
     }, [realPlanType, planKey, subCategory, plans]);
 
-    if (isLoading) return <div>Loading...</div>;
-    if (!plans) return <div>Plan not found</div>;
+    if (isLoading) return <div>{at('Loading...')}</div>;
+    if (!plans) return <div>{at('Plan not found')}</div>;
 
     return (
         <div className="max-w-4xl mx-auto animate-fadeIn">
@@ -102,7 +103,7 @@ const AdminPlanEditPage: React.FC = () => {
                         <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
                             <BanknotesIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
-                        <CardTitle>Plan Details</CardTitle>
+                        <CardTitle>{at('Plan Details')}</CardTitle>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -110,7 +111,7 @@ const AdminPlanEditPage: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                             {/* Arabic Fields */}
                             <div className="space-y-4 md:col-span-1">
-                                <h4 className="font-bold text-lg text-gray-900 dark:text-white border-b pb-2">Arabic Content</h4>
+                                <h4 className="font-bold text-lg text-gray-900 dark:text-white border-b pb-2">{at('Arabic Content')}</h4>
                                 <FormField label={`${t_page.price} (AR)`} id="arPrice">
                                     <input value={arData.price} onChange={e => setArData({...arData, price: e.target.value})} className={inputClasses} dir="rtl" />
                                 </FormField>
@@ -125,7 +126,7 @@ const AdminPlanEditPage: React.FC = () => {
 
                             {/* English Fields */}
                             <div className="space-y-4 md:col-span-1">
-                                <h4 className="font-bold text-lg text-gray-900 dark:text-white border-b pb-2">English Content</h4>
+                                <h4 className="font-bold text-lg text-gray-900 dark:text-white border-b pb-2">{at('English Content')}</h4>
                                 <FormField label={`${t_page.price} (EN)`} id="enPrice">
                                     <input value={enData.price} onChange={e => setEnData({...enData, price: e.target.value})} className={inputClasses} dir="ltr" />
                                 </FormField>

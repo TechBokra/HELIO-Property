@@ -77,10 +77,10 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
     const mutation = useMutation({
         mutationFn: saveForm,
         onSuccess: () => {
-            showToast('Form saved successfully!', 'success');
+            showToast(at('Form saved successfully!'), 'success');
             onClose();
         },
-        onError: () => showToast('Failed to save form.', 'error')
+        onError: () => showToast(at('Failed to save form.'), 'error')
     });
 
     const onSubmit = (data: FormDefinition) => {
@@ -181,14 +181,14 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                 <Card>
                     <CardHeader><CardTitle>{at('General Configuration')}</CardTitle></CardHeader>
                     <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <FormField label="Form Title (AR)" id="title.ar" error={errors.title?.ar?.message}>
+                        <FormField label={at('Form Title (AR)')} id="title.ar" error={errors.title?.ar?.message}>
                             <Input {...register('title.ar', { required: 'Arabic title is required' })} dir="rtl" placeholder="مثال: اتصل بنا" />
                         </FormField>
-                        <FormField label="Form Title (EN)" id="title.en" error={errors.title?.en?.message}>
+                        <FormField label={at('Form Title (EN)')} id="title.en" error={errors.title?.en?.message}>
                             <Input {...register('title.en', { required: 'English title is required' })} dir="ltr" placeholder={at('e.g. Contact Us')} />
                         </FormField>
                         
-                        <FormField label="Slug (Unique ID)" id="slug" error={errors.slug?.message}>
+                        <FormField label={at('Slug (Unique ID)')} id="slug" error={errors.slug?.message}>
                             <Input 
                                 {...register('slug', { required: 'Slug is required', pattern: { value: /^[a-z0-9-]+$/, message: 'Lowercase letters and hyphens only' } })} 
                                 placeholder="unique-form-id" 
@@ -203,7 +203,7 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                             </div>
                         </div>
                         
-                        <FormField label="Operational Domain" id="domain">
+                        <FormField label={at('Operational Domain')} id="domain">
                             <Select {...register('domain')} className={selectClasses}>
                                 <option value="commercial">{at('Commercial & General')}</option>
                                 <option value="real_estate">{at('Real Estate & Listings')}</option>
@@ -214,7 +214,7 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                             </Select>
                         </FormField>
 
-                        <FormField label="Request Type Taxonomy" id="requestType">
+                        <FormField label={at('Request Type Taxonomy')} id="requestType">
                             <Select {...register('requestType')} className={selectClasses}>
                                 <option value={RequestType.LEAD}>{at('LEAD (Commercial / Services)')}</option>
                                 <option value={RequestType.PROPERTY_LISTING_REQUEST}>PROPERTY_LISTING_REQUEST</option>
@@ -224,7 +224,7 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                             </Select>
                         </FormField>
 
-                        <FormField label="Audience Visibility" id="visibility">
+                        <FormField label={at('Audience Visibility')} id="visibility">
                             <Select {...register('visibility')} className={selectClasses}>
                                 <option value="public">{at('Public (All Visitors)')}</option>
                                 <option value="customer">{at('Authenticated Customers Only')}</option>
@@ -233,11 +233,11 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                             </Select>
                         </FormField>
 
-                        <FormField label="Form Version" id="version">
+                        <FormField label={at('Form Version')} id="version">
                             <Input type="number" {...register('version', { valueAsNumber: true })} min={1} className="font-mono text-sm" />
                         </FormField>
 
-                        <FormField label="Category" id="category">
+                        <FormField label={at('Category')} id="category">
                             <Select {...register('category')} className={selectClasses}>
                                 <option value="public">{at('Public Pages')}</option>
                                 <option value="lead_gen">{at('Lead Generation')}</option>
@@ -246,7 +246,7 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                             </Select>
                         </FormField>
 
-                        <FormField label="Destination" id="destination">
+                        <FormField label={at('Destination')} id="destination">
                             <Select {...register('destination')} className={selectClasses}>
                                 <option value="crm_messages">{at('CRM: General Messages')}</option>
                                 <option value="crm_leads">{at('CRM: Leads Pipeline')}</option>
@@ -255,10 +255,10 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                             </Select>
                         </FormField>
 
-                         <FormField label="Submit Button (AR)" id="submitButtonLabel.ar">
+                         <FormField label={at('Submit Button (AR)')} id="submitButtonLabel.ar">
                             <Input {...register('submitButtonLabel.ar')} dir="rtl" placeholder="إرسال" />
                         </FormField>
-                         <FormField label="Submit Button (EN)" id="submitButtonLabel.en">
+                         <FormField label={at('Submit Button (EN)')} id="submitButtonLabel.en">
                             <Input {...register('submitButtonLabel.en')} dir="ltr" placeholder={at('Submit')} />
                         </FormField>
                     </CardContent>
@@ -333,7 +333,7 @@ const AdminFormBuilder: React.FC<AdminFormBuilderProps> = ({ formToEdit, onClose
                                             {['select', 'radio', 'checkbox'].includes(watch(`fields.${index}.type`)) && (
                                                 <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-md border border-blue-100 dark:border-blue-800">
                                                     <label className="block text-xs font-bold text-blue-800 dark:text-blue-300 mb-1">{at('Options (Comma Separated)')}</label>
-                                                    <Input {...register(`fields.${index}.options` as any)} placeholder="Option 1, Option 2, Option 3" />
+                                                    <Input {...register(`fields.${index}.options` as any)} placeholder={at('Option 1, Option 2, Option 3')} />
                                                     <p className="text-[10px] text-blue-600 mt-1">{at('Keys for translation should be defined in localization files.')}</p>
                                                 </div>
                                             )}

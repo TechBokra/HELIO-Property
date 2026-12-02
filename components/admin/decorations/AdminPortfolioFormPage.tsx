@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Role, type PortfolioItem } from '../../../types';
@@ -263,7 +264,7 @@ const AdminPortfolioFormPage: React.FC = () => {
                                 {imagePreview ? (
                                     <img loading="lazy" decoding="async" src={imagePreview} alt="Preview" className="w-28 h-28 rounded-md object-cover border-2 border-gray-200 dark:border-gray-700 flex-shrink-0" />
                                 ) : (
-                                    <div className="w-28 h-28 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center text-gray-400 text-xs flex-shrink-0">No Image</div>
+                                    <div className="w-28 h-28 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center text-gray-400 text-xs flex-shrink-0">{at('No Image')}</div>
                                 )}
                                 <div className="flex-1 w-full space-y-2">
                                     <input
@@ -273,7 +274,7 @@ const AdminPortfolioFormPage: React.FC = () => {
                                         onChange={handleChange}
                                         className={inputClasses}
                                         dir="ltr"
-                                        placeholder="https://..."
+                                        placeholder={at('https://...')}
                                     />
                                     <input type="file" id="imageFileUpload" accept="image/*" onChange={handleFileChange} className={`${inputClasses} p-2`} />
                                 </div>
@@ -306,13 +307,13 @@ const AdminPortfolioFormPage: React.FC = () => {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <FormField label="Price (EGP)" id="price">
-                                <input type="number" name="price" value={formData.price} onChange={handleChange} className={inputClasses} placeholder="e.g. 5000" />
+                            <FormField label={at('Price (EGP)')} id="price">
+                                <input type="number" name="price" value={formData.price} onChange={handleChange} className={inputClasses} placeholder={at('e.g. 5000')} />
                             </FormField>
-                            <FormField label="Dimensions" id="dimensions">
-                                <input type="text" name="dimensions" value={formData.dimensions} onChange={handleChange} className={inputClasses} placeholder="e.g. 120cm x 80cm" />
+                            <FormField label={at('Dimensions')} id="dimensions">
+                                <input type="text" name="dimensions" value={formData.dimensions} onChange={handleChange} className={inputClasses} placeholder={at('e.g. 120cm x 80cm')} />
                             </FormField>
-                            <FormField label="Availability" id="availability">
+                            <FormField label={at('Availability')} id="availability">
                                 <select name="availability" value={formData.availability} onChange={handleChange} className={selectClasses}>
                                     <option value="In Stock">{t.decorationsPage.inStock}</option>
                                     <option value="Made to Order">{t.decorationsPage.madeToOrder}</option>

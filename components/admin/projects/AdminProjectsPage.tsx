@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllProjects, deleteProject as apiDeleteProject } from '../../../services/projects';
@@ -103,7 +104,7 @@ const AdminProjectsPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                         {isLoading ? (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8">Loading...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center p-8">{at('Loading...')}</TableCell></TableRow>
                     ) : items.map(p => (
                         <TableRow key={p.id}>
                             <TableCell>
@@ -163,7 +164,7 @@ const AdminProjectsPage: React.FC = () => {
                     isOpen={!!projectToDelete}
                     onClose={() => setProjectToDelete(null)}
                     onConfirm={() => deleteMutation.mutate(projectToDelete.id)}
-                    title="Delete Project"
+                    title={at('Delete Project')}
                     message={t_admin.projects.confirmDelete}
                 />
             )}
@@ -185,7 +186,7 @@ const AdminProjectsPage: React.FC = () => {
                 items={paginatedItems}
                 renderTable={renderTable}
                 renderCard={renderCard}
-                emptyState={<div className="text-center py-8 text-gray-500">No projects found.</div>}
+                emptyState={<div className="text-center py-8 text-gray-500">{at('No projects found.')}</div>}
             />
 
             <div className="mt-4">

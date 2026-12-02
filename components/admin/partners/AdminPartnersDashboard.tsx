@@ -1,5 +1,6 @@
 
 import React, { useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllPartnersForAdmin } from '../../../services/partners';
@@ -86,7 +87,7 @@ const AdminPartnersDashboard: React.FC = () => {
     }, [rawPartners, rawProjects, partnerRequests, language, t_admin.partnerTypes, adminCityScope, currentUser]);
 
     if (isLoading || !dashboardData) {
-        return <div>Loading dashboard...</div>;
+        return <div>{at('Loading dashboard...')}</div>;
     }
 
     return (

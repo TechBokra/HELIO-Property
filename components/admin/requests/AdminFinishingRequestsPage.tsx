@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import type { Language, Lead, LeadStatus } from '../../../types';
 import { useAuth } from '../../auth/AuthContext';
@@ -117,7 +118,7 @@ const AdminFinishingRequestsPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow><TableCell colSpan={6} className="text-center p-8">Loading requests...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={6} className="text-center p-8">{at('Loading requests...')}</TableCell></TableRow>
                     ) : items.length > 0 ? (
                         items.map(lead => (
                             <React.Fragment key={lead.id}>
@@ -189,7 +190,7 @@ const AdminFinishingRequestsPage: React.FC = () => {
                      {t_dash.leadTable.delete}
                  </Button>
                  <Link to={`/admin/finishing-requests/${lead.id}`}>
-                     <Button variant="ghost" size="sm" className="text-amber-600 hover:bg-amber-50">View Details</Button>
+                     <Button variant="ghost" size="sm" className="text-amber-600 hover:bg-amber-50">{at('View Details')}</Button>
                  </Link>
             </CardFooter>
         </Card>
@@ -200,7 +201,7 @@ const AdminFinishingRequestsPage: React.FC = () => {
             <div className="flex justify-between items-start mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t.nav.finishingRequests}</h1>
-                    <p className="text-gray-500 dark:text-gray-400">Manage all finishing service requests.</p>
+                    <p className="text-gray-500 dark:text-gray-400">{at('Manage all finishing service requests.')}</p>
                 </div>
                  <ExportDropdown
                     data={exportData}

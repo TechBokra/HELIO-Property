@@ -1,5 +1,6 @@
 
 import React, { useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllPortfolioItems, deletePortfolioItem as apiDeletePortfolioItem } from '../../../services/portfolio';
@@ -100,7 +101,7 @@ const PortfolioManagement: React.FC = () => {
     };
 
     if (loading) {
-        return <div className="p-8 text-center">Loading...</div>;
+        return <div className="p-8 text-center">{at('Loading...')}</div>;
     }
 
     return (
@@ -155,7 +156,7 @@ const PortfolioManagement: React.FC = () => {
                                         <div className="relative aspect-square bg-gray-100 dark:bg-gray-700">
                                             <img src={item.imageUrl} alt={item.alt} className="w-full h-full object-cover" loading="lazy" />
                                             {item.availability === 'In Stock' && (
-                                                <span className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded shadow">In Stock</span>
+                                                <span className="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded shadow">{at('In Stock')}</span>
                                             )}
                                             <span className="absolute bottom-2 left-2 bg-black/70 text-white font-mono text-[10px] px-2 py-0.5 rounded">
                                                 {item.refCode}
@@ -229,7 +230,7 @@ const PortfolioManagement: React.FC = () => {
                 {groupedPortfolio.length === 0 && uncategorizedItems.length === 0 && (
                     <div className="text-center p-12 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg">
                         <p className="text-gray-500">{t_decor.noItems}</p>
-                        <p className="text-sm text-gray-400 mt-2">Add categories first to start organizing portfolio items.</p>
+                        <p className="text-sm text-gray-400 mt-2">{at('Add categories first to start organizing portfolio items.')}</p>
                     </div>
                 )}
             </div>

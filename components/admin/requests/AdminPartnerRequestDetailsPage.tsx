@@ -1,5 +1,6 @@
 
 import React, { useMemo, useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import type { PartnerRequest, PlanCategory } from '../../../types';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -67,8 +68,8 @@ const AdminPartnerRequestDetailsPage: React.FC = () => {
         }
     });
 
-    if (isLoading) return <div className="p-8 text-center">Loading...</div>;
-    if (!request) return <div className="p-8 text-center text-red-500">Request not found.</div>;
+    if (isLoading) return <div className="p-8 text-center">{at('Loading...')}</div>;
+    if (!request) return <div className="p-8 text-center text-red-500">{at('Request not found.')}</div>;
     
     const companyTypeForPlan = request.companyType as PlanCategory;
     const selectedPlanDetails = plans?.[companyTypeForPlan]?.[request.subscriptionPlan as keyof typeof plans[typeof companyTypeForPlan]]?.[language];
@@ -101,12 +102,12 @@ const AdminPartnerRequestDetailsPage: React.FC = () => {
                         </CardHeader>
                         <CardContent className="pt-4 space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <DetailItem label="Company Type" value={request.companyType} className="capitalize" />
-                                <DetailItem label="Address" value={request.companyAddress} />
-                                <DetailItem label="Website" value={request.website ? <a href={request.website} target="_blank" rel="noreferrer" className="text-blue-500 hover:underline">{request.website}</a> : 'N/A'} />
+                                <DetailItem label={at('Company Type')} value={request.companyType} className="capitalize" />
+                                <DetailItem label={at('Address')} value={request.companyAddress} />
+                                <DetailItem label={at('Website')} value={request.website ? <a href={request.website} target="_blank" rel="noreferrer" className="text-blue-500 hover:underline">{request.website}</a> : 'N/A'} />
                             </div>
                             <div>
-                                <dt className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Description</dt>
+                                <dt className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">{at('Description')}</dt>
                                 <dd className="text-md text-gray-900 dark:text-white whitespace-pre-line bg-gray-50 dark:bg-gray-800 p-3 rounded-md border border-gray-100 dark:border-gray-700">
                                     {request.description}
                                 </dd>
@@ -120,9 +121,9 @@ const AdminPartnerRequestDetailsPage: React.FC = () => {
                         </CardHeader>
                         <CardContent className="pt-4 space-y-4">
                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <DetailItem label="Name" value={request.contactName} />
-                                <DetailItem label="Email" value={request.contactEmail} />
-                                <DetailItem label="Phone" value={request.contactPhone} />
+                                <DetailItem label={at('Name')} value={request.contactName} />
+                                <DetailItem label={at('Email')} value={request.contactEmail} />
+                                <DetailItem label={at('Phone')} value={request.contactPhone} />
                             </div>
 
                             {request.managementContacts && request.managementContacts.length > 0 && (
@@ -154,13 +155,13 @@ const AdminPartnerRequestDetailsPage: React.FC = () => {
                         <CardContent className="pt-4">
                              {selectedPlanDetails ? (
                                 <div className="p-5 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-900/50 rounded-lg text-center">
-                                    <p className="text-sm text-amber-800 dark:text-amber-300 uppercase tracking-wider font-bold mb-1">Requested Plan</p>
+                                    <p className="text-sm text-amber-800 dark:text-amber-300 uppercase tracking-wider font-bold mb-1">{at('Requested Plan')}</p>
                                     <p className="font-extrabold text-2xl text-amber-600 dark:text-amber-400 mb-2">{selectedPlanDetails.name}</p>
                                     <p className="text-sm text-gray-600 dark:text-gray-300">{selectedPlanDetails.description}</p>
                                     <p className="mt-3 font-bold text-gray-900 dark:text-white">{selectedPlanDetails.price}</p>
                                 </div>
                             ) : (
-                                <p className="text-gray-500">Plan details not found.</p>
+                                <p className="text-gray-500">{at('Plan details not found.')}</p>
                             )}
                         </CardContent>
                      </Card>
@@ -188,11 +189,11 @@ const AdminPartnerRequestDetailsPage: React.FC = () => {
                     {isPending && (
                         <Card className="border-t-4 border-t-blue-500">
                             <CardHeader className="pb-3">
-                                <CardTitle>Application Decision</CardTitle>
+                                <CardTitle>{at('Application Decision')}</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <p className="text-sm text-gray-500">
-                                    Approving will create a new partner account for <strong>{request.companyName}</strong>.
+                                    {at('Approving will create a new partner account for')} <strong>{request.companyName}</strong>.
                                 </p>
                                 
                                 <div>
@@ -221,12 +222,12 @@ const AdminPartnerRequestDetailsPage: React.FC = () => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Set Initial Password</label>
+                                    <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{at('Set Initial Password')}</label>
                                     <Input 
                                         type="text" 
                                         value={initialPassword} 
                                         onChange={(e) => setInitialPassword(e.target.value)}
-                                        placeholder="e.g. TempPass2024!"
+                                        placeholder={at('e.g. TempPass2024!')}
                                         className="font-mono text-sm"
                                     />
                                 </div>

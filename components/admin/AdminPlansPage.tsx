@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { at } from '../../utils/adminText';
 import { Link } from 'react-router-dom';
 import type { SubscriptionPlan, SubscriptionPlanDetails, PlanCategory } from '../../types';
 import { CheckCircleIcon } from '../ui/Icons';
@@ -15,7 +16,7 @@ const PlanCard: React.FC<{
 }> = ({ plan, planKey, planType, language }) => {
     const { t } = useLanguage();
     if (!plan) {
-        return <div className="bg-red-100 p-4 rounded-lg text-red-800">Error: Plan data is missing.</div>;
+        return <div className="bg-red-100 p-4 rounded-lg text-red-800">{at('Error: Plan data is missing.')}</div>;
     }
     
     // Encode planType if it contains slashes/special chars (though here it's usually simple strings like 'developer')
@@ -103,7 +104,7 @@ const AdminPlansPage: React.FC<{ availableCategories?: PlanCategory[] }> = ({ av
         }
 
         if (!plansToRender || Object.keys(plansToRender).length === 0) {
-            return <p className="text-gray-500">No plans found for this category.</p>;
+            return <p className="text-gray-500">{at('No plans found for this category.')}</p>;
         }
 
         return (
@@ -127,7 +128,7 @@ const AdminPlansPage: React.FC<{ availableCategories?: PlanCategory[] }> = ({ av
             <p className="text-gray-500 dark:text-gray-400 mb-8">{t_plans.subtitle}</p>
             
             <div className="mb-6 border-b border-gray-200 dark:border-gray-700">
-                <nav className="-mb-px flex space-x-6 overflow-x-auto" aria-label="Tabs">
+                <nav className="-mb-px flex space-x-6 overflow-x-auto" aria-label={at('Tabs')}>
                     {tabs.map(tab => (
                         <button
                             key={tab.key}

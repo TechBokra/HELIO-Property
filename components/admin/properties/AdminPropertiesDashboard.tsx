@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { getAllProperties } from '../../../services/properties';
@@ -107,7 +108,7 @@ const AdminPropertiesDashboard: React.FC = () => {
     }, [properties]);
     
     if (isLoading || !dashboardData) {
-        return <div>Loading...</div>;
+        return <div>{at('Loading...')}</div>;
     }
     
     return (
