@@ -8,6 +8,7 @@ import { getRequestById, updateRequest, addMessageToLead } from '../../../servic
 import { getAllPartnersForAdmin } from '../../../services/partners';
 import { approvePropertyListingRequest } from '../../../services/propertyRequests';
 import { cairoToday, toDateInput } from '../../../utils/listingPeriod';
+import { REQUEST_STATUS_LABELS } from '../../../utils/ownerListings';
 import { invalidateAllPropertyQueries } from '../../../utils/queryInvalidation';
 import { resolvePropertyReferenceCode } from '../../../utils/propertyFormShared';
 import { ArrowLeftIcon, CheckCircleIcon, XCircleIcon, BuildingIcon, UsersIcon, PhoneIcon, BedIcon, BathIcon, AreaIcon, FloorIcon, WrenchScrewdriverIcon } from '../../ui/Icons';
@@ -25,6 +26,7 @@ import { Select } from '../../ui/Select';
 const AdminPropertyRequestDetailsPage: React.FC = () => {
     const { requestId } = useParams<{ requestId: string }>();
     const { language, t } = useLanguage();
+    const L = (ar: string, en: string) => (language === 'ar' ? ar : en);
     const t_admin = t.adminDashboard.adminRequests;
     const { showToast } = useToast();
     const { currentUser } = useAuth();
@@ -98,12 +100,12 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
             await updateRequest(request.id, updates);
         },
         onSuccess: () => {
-            showToast('Request updated successfully', 'success');
+            showToast(L('تم تحديث الطلب', 'Request updated'), 'success');
             setActionNote('');
             queryClient.invalidateQueries({ queryKey: ['request', requestId] });
             queryClient.invalidateQueries({ queryKey: ['allRequests'] });
         },
-        onError: () => showToast('Failed to update request', 'error')
+        onError: () => showToast(L('تعذر تحديث الطلب', 'Failed to update request'), 'error')
     });
 
     const acceptMutation = useMutation({
@@ -154,7 +156,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
             queryClient.invalidateQueries({ queryKey: ['request', requestId] });
             queryClient.invalidateQueries({ queryKey: ['unifiedRequests'] });
         },
-        onError: () => showToast('Failed to update request status.', 'error')
+        onError: () => showToast(L('تعذر تحديث حالة الطلب', 'Failed to update request status'), 'error')
     });
 
     const handleAcceptAsDraft = async () => {
@@ -164,7 +166,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
 
     const handleReject = async () => {
         if (!rejectionReason.trim()) {
-            showToast('Please provide a rejection reason.', 'error');
+            showToast(L('اكتب سبب الرفض', 'Please provide a rejection reason'), 'error');
             return;
         }
         if (currentUser && request) {
@@ -176,13 +178,13 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
             });
         }
         await updateRequestStatusMutation.mutateAsync('rejected');
-        showToast('Request rejected.', 'success');
+        showToast(L('تم رفض الطلب', 'Request rejected'), 'success');
         navigate('/admin/owner-listings/requests');
     };
 
     const handleRequestReview = async () => {
         await updateRequestStatusMutation.mutateAsync('reviewed'); 
-        showToast('Marked for review. Please message the client.', 'success');
+        showToast(L('اتحول للمراجعة. ابعت رسالة للعميل.', 'Marked for review. Please message the client.'), 'success');
     }
 
     if (isLoading) return <div className="p-12 text-center text-gray-500">Loading request details...</div>;
@@ -244,7 +246,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                 request.status === 'rejected' ? 'bg-red-500' : 
                                 'bg-amber-500'
                             }`}></span>
-                            Status: {request.status}
+                            {L('الحالة', 'Status')}: {REQUEST_STATUS_LABELS[String(request.status)]?.[language === 'ar' ? 'ar' : 'en'] || request.status}
                         </div>
                     </div>
                 </div>
@@ -256,25 +258,25 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                         <Card>
                             <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-700">
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <UsersIcon className="w-5 h-5 text-gray-400" /> Owner Information
+                                    <UsersIcon className="w-5 h-5 text-gray-400" /> {L('بيانات المالك', 'Owner information')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="pt-4 space-y-3 text-sm">
                                 <div>
-                                    <p className="text-gray-500 text-xs uppercase">Name</p>
+                                    <p className="text-gray-500 text-xs uppercase">{L('الاسم', 'Name')}</p>
                                     <p className="font-semibold text-gray-900 dark:text-white">{request.requesterInfo.name}</p>
                                 </div>
                                 <div>
-                                    <p className="text-gray-500 text-xs uppercase">Phone</p>
+                                    <p className="text-gray-500 text-xs uppercase">{L('الهاتف', 'Phone')}</p>
                                     <div className="flex items-center gap-2">
                                         <PhoneIcon className="w-4 h-4 text-gray-400" />
                                         <p className="font-mono text-gray-900 dark:text-white" dir="ltr">{request.requesterInfo.phone}</p>
                                     </div>
                                 </div>
                                  <div>
-                                    <p className="text-gray-500 text-xs uppercase">Cooperation</p>
+                                    <p className="text-gray-500 text-xs uppercase">{L('طريقة العرض', 'Cooperation')}</p>
                                     <p className={`font-medium ${isPaid ? 'text-green-600' : 'text-blue-600'}`}>
-                                        {payload.cooperationType === 'paid_listing' ? 'Paid Listing' : 'Commission Based'}
+                                        {payload.cooperationType === 'paid_listing' ? L('عرض مدفوع', 'Paid listing') : L('عمولة', 'Commission')}
                                     </p>
                                 </div>
                             </CardContent>
@@ -283,7 +285,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                         <Card>
                             <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-700">
                                 <CardTitle className="text-base flex items-center gap-2">
-                                    <BuildingIcon className="w-5 h-5 text-gray-400" /> Specs Provided
+                                    <BuildingIcon className="w-5 h-5 text-gray-400" /> {L('بيانات العقار', 'Property details')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="pt-4 space-y-3 text-sm">
@@ -309,35 +311,35 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                     </div>
                                 )}
                                 <div className="grid grid-cols-2 gap-4">
-                                    <div><p className="text-gray-500 text-xs">Type</p><p className="font-medium">{pd.propertyType?.en || 'N/A'}</p></div>
-                                    <div><p className="text-gray-500 text-xs">Status</p><p className="font-medium">{pd.purpose?.en || 'N/A'}</p></div>
+                                    <div><p className="text-gray-500 text-xs">{L('النوع', 'Type')}</p><p className="font-medium">{pd.propertyType?.[language] || pd.propertyType?.en || '—'}</p></div>
+                                    <div><p className="text-gray-500 text-xs">{L('الغرض', 'Purpose')}</p><p className="font-medium">{pd.purpose?.[language] || pd.purpose?.en || '—'}</p></div>
                                     
                                     <div className="flex items-center gap-1">
                                         <BedIcon className="w-4 h-4 text-gray-400" />
-                                        <div><p className="text-gray-500 text-xs">Beds</p><p className="font-medium">{pd.bedrooms || pd.beds || 0}</p></div>
+                                        <div><p className="text-gray-500 text-xs">{L('غرف', 'Beds')}</p><p className="font-medium">{pd.bedrooms || pd.beds || 0}</p></div>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <BathIcon className="w-4 h-4 text-gray-400" />
-                                        <div><p className="text-gray-500 text-xs">Baths</p><p className="font-medium">{pd.bathrooms || pd.baths || 0}</p></div>
+                                        <div><p className="text-gray-500 text-xs">{L('حمامات', 'Baths')}</p><p className="font-medium">{pd.bathrooms || pd.baths || 0}</p></div>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <FloorIcon className="w-4 h-4 text-gray-400" />
-                                        <div><p className="text-gray-500 text-xs">Floor</p><p className="font-medium">{pd.floor || 0}</p></div>
+                                        <div><p className="text-gray-500 text-xs">{L('الدور', 'Floor')}</p><p className="font-medium">{pd.floor || 0}</p></div>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <AreaIcon className="w-4 h-4 text-gray-400" />
-                                        <div><p className="text-gray-500 text-xs">Area</p><p className="font-medium">{pd.area || 0} m²</p></div>
+                                        <div><p className="text-gray-500 text-xs">{L('المساحة', 'Area')}</p><p className="font-medium">{pd.area || 0} {L('م²', 'm²')}</p></div>
                                     </div>
                                     
-                                    <div className="col-span-2"><p className="text-gray-500 text-xs">Finishing</p><p className="font-medium">{pd.finishingStatus?.en || pd.finishingStatus || 'N/A'}</p></div>
-                                    <div className="col-span-2"><p className="text-gray-500 text-xs">Asking Price</p><p className="font-bold text-amber-600">{Number(pd.price || 0).toLocaleString()} EGP</p></div>
+                                    <div className="col-span-2"><p className="text-gray-500 text-xs">{L('التشطيب', 'Finishing')}</p><p className="font-medium">{pd.finishingStatus?.[language] || pd.finishingStatus?.en || (typeof pd.finishingStatus === 'string' ? pd.finishingStatus : '—')}</p></div>
+                                    <div className="col-span-2"><p className="text-gray-500 text-xs">{L('السعر المطلوب', 'Asking price')}</p><p className="font-bold text-amber-600">{Number(pd.price || 0).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-US')} {L('ج.م', 'EGP')}</p></div>
                                 </div>
                                 
                                 {pd.amenities?.en && (
                                     <div className="pt-3 border-t border-gray-100 dark:border-gray-700">
-                                        <p className="text-gray-500 text-xs mb-1">Amenities</p>
+                                        <p className="text-gray-500 text-xs mb-1">{L('المميزات', 'Amenities')}</p>
                                         <div className="flex flex-wrap gap-1">
-                                            {pd.amenities.en.map((am: string) => (
+                                            {(pd.amenities[language] || pd.amenities.en).map((am: string) => (
                                                 <span key={am} className="px-2 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-xs text-gray-600 dark:text-gray-300">
                                                     {am}
                                                 </span>
@@ -373,19 +375,19 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                     <div key={idx} className="relative aspect-video rounded-lg overflow-hidden border border-gray-200 shadow-sm group">
                                         <img loading="lazy" decoding="async" src={img} alt={`Request img ${idx}`} className="w-full h-full object-cover" />
                                         <a href={img} target="_blank" rel="noreferrer" className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                                            <span className="sr-only">View</span>
+                                            <span className="sr-only">{L('عرض', 'View')}</span>
                                         </a>
                                     </div>
                                 ))}
                             </div>
                         ) : (
                             <div className="p-6 bg-gray-100 dark:bg-gray-800 rounded-lg text-center text-gray-500 border-2 border-dashed border-gray-300">
-                                No images provided
+                                {L('مفيش صور مرفقة', 'No images provided')}
                             </div>
                         )}
                         
                          <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                             <h4 className="text-sm font-medium text-gray-500 uppercase mb-4">Payload Data</h4>
+                             <h4 className="text-sm font-medium text-gray-500 uppercase mb-4">{L('كل بيانات الطلب', 'All request data')}</h4>
                              <RequestPayloadViewer request={request} />
                          </div>
 
@@ -394,32 +396,34 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                 <div className="flex justify-between items-center">
                                     <CardTitle className="flex items-center gap-2">
                                         <WrenchScrewdriverIcon className="w-5 h-5 text-amber-600" />
-                                        Action Center
+                                        {L('مركز الإجراءات', 'Action center')}
                                     </CardTitle>
-                                    {!isProcessed && <span className="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded">Needs Action</span>}
+                                    {!isProcessed && <span className="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-1 rounded">{L('محتاج إجراء', 'Needs action')}</span>}
                                 </div>
                             </CardHeader>
                             <CardContent className="pt-6 space-y-6">
                                 {!isProcessed ? (
                                     <>
                                         <div className="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-lg text-sm text-blue-800 dark:text-blue-300">
-                                            <strong>Processing:</strong> Accepting this request will create a new <strong>DRAFT</strong> property in the system under "Platform Properties". 
-                                            You will be immediately redirected to the property editor to refine the details before publishing.
+                                            {L(
+                                                'عند الموافقة، العقار بيتنشر باسم حساب أونلي هيليو الخاص بالمدينة وبمدة العرض اللي المالك طلبها، وبيظهر في «عقارات الملاك». تقدر تعدّله بعد كده.',
+                                                'On approval the listing is published under the city\'s Only Helio account for the requested period and appears in Owner listings. You can still edit it afterwards.'
+                                            )}
                                         </div>
 
                                         {showRejectInput ? (
                                             <div className="bg-red-50 dark:bg-red-900/10 p-4 rounded-lg border border-red-200 dark:border-red-800 animate-fadeIn">
-                                                <label className="block text-sm font-bold text-red-700 dark:text-red-400 mb-2">Reason for Rejection (Required)</label>
+                                                <label className="block text-sm font-bold text-red-700 dark:text-red-400 mb-2">{L('سبب الرفض (مطلوب)', 'Reason for rejection (required)')}</label>
                                                 <Textarea 
                                                     value={rejectionReason} 
                                                     onChange={e => setRejectionReason(e.target.value)} 
-                                                    placeholder="e.g., Invalid photos, Price too high, Duplicate listing..."
+                                                    placeholder={L('مثلاً: الصور غير واضحة، السعر مبالغ فيه، إعلان مكرر...', 'e.g. unclear photos, price too high, duplicate listing...')}
                                                     rows={3}
                                                     className="bg-white dark:bg-gray-900"
                                                 />
                                                 <div className="flex justify-end gap-3 mt-3">
-                                                    <Button variant="secondary" onClick={() => setShowRejectInput(false)}>Cancel</Button>
-                                                    <Button variant="danger" onClick={handleReject} isLoading={updateRequestStatusMutation.isPending}>Confirm Rejection</Button>
+                                                    <Button variant="secondary" onClick={() => setShowRejectInput(false)}>{L('إلغاء', 'Cancel')}</Button>
+                                                    <Button variant="danger" onClick={handleReject} isLoading={updateRequestStatusMutation.isPending}>{L('تأكيد الرفض', 'Confirm rejection')}</Button>
                                                 </div>
                                             </div>
                                         ) : (
@@ -431,8 +435,8 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                                 >
                                                     <CheckCircleIcon className="w-6 h-6 mr-2" />
                                                     {payload.createdPropertyId
-                                                        ? (language === 'ar' ? 'استكمال ربط المسودة واعتماد الطلب' : 'Complete Draft Link & Approve')
-                                                        : (language === 'ar' ? 'اعتماد وإنشاء مسودة عقار' : 'Accept as Draft & Edit')}
+                                                        ? L('استكمال الربط واعتماد الطلب', 'Complete link & approve')
+                                                        : L('موافقة ونشر العقار', 'Approve & publish')}
                                                 </Button>
                                                 
                                                 <Button 
@@ -440,7 +444,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                                     variant="secondary"
                                                     className="px-6"
                                                 >
-                                                    Needs Info / Review
+                                                    {L('محتاج بيانات / مراجعة', 'Needs info / review')}
                                                 </Button>
 
                                                 {!isPaid && (
@@ -450,13 +454,13 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                                         className="px-6"
                                                     >
                                                         <XCircleIcon className="w-5 h-5 mr-2" />
-                                                        Reject
+                                                        {L('رفض', 'Reject')}
                                                     </Button>
                                                 )}
                                                 
                                                 {isPaid && (
                                                     <div className="w-full text-center text-xs text-gray-500">
-                                                        * Paid requests cannot be rejected directly. Please review or contact client.
+                                                        {L('* الطلبات المدفوعة مينفعش ترفضها مباشرة. راجعها أو تواصل مع العميل.', '* Paid requests cannot be rejected directly. Review or contact the client.')}
                                                     </div>
                                                 )}
                                             </div>
@@ -466,9 +470,9 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                     <div className="text-center py-8 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 space-y-3">
                                         <CheckCircleIcon className={`w-12 h-12 mx-auto mb-1 ${request.status === 'approved' ? 'text-green-500' : 'text-red-500'}`} />
                                         <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-                                            Request {request.status === 'approved' ? 'Accepted' : 'Rejected'}
+                                            {request.status === 'approved' ? L('تمت الموافقة على الطلب', 'Request approved') : L('تم رفض الطلب', 'Request rejected')}
                                         </h3>
-                                        <p className="text-gray-500">This request has been processed.</p>
+                                        <p className="text-gray-500">{L('الطلب ده اتعالج.', 'This request has been processed.')}</p>
                                         {payload.createdPropertyId && (
                                             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                                                 <span className="font-mono text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800 border border-amber-200">
@@ -478,7 +482,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                                                     to={`/admin/properties/edit/${payload.createdPropertyId}`}
                                                     className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-gray-900 font-bold text-xs shadow-sm transition-colors"
                                                 >
-                                                    {language === 'ar' ? 'تعديل المسودة المرتبطة' : 'Edit Linked Draft Property'}
+                                                    {L('تعديل العقار المرتبط', 'Edit linked property')}
                                                 </Link>
                                                 <Link
                                                     to={`/properties/${payload.createdPropertyId}`}
@@ -496,7 +500,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                         {/* Communication Thread */}
                         <Card>
                              <CardHeader className="border-b border-gray-100 dark:border-gray-700 pb-3 bg-gray-50 dark:bg-gray-800">
-                                <CardTitle className="text-lg">Client Communication</CardTitle>
+                                <CardTitle className="text-lg">{L('التواصل مع العميل', 'Client communication')}</CardTitle>
                             </CardHeader>
                             <CardContent className="p-0">
                                 <ConversationThread 
@@ -577,11 +581,11 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
 
                     <Card className="border-t-4 border-t-amber-500">
                         <CardHeader className="pb-3">
-                            <CardTitle>Management Panel</CardTitle>
+                            <CardTitle>{L('لوحة الإدارة', 'Management panel')}</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Status</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{L('الحالة', 'Status')}</label>
                                 <Select value={actionStatus as string} onChange={(e) => setActionStatus(e.target.value as any)}>
                                     {statusOptions.map(opt => (
                                         <option key={opt.key} value={opt.key}>{opt.value as string}</option>
@@ -590,9 +594,9 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                             </div>
                             
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Assignee</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{L('المسؤول', 'Assignee')}</label>
                                 <Select value={actionAssignee} onChange={(e) => setActionAssignee(e.target.value)}>
-                                    <option value="">Unassigned</option>
+                                    <option value="">{L('بدون مسؤول', 'Unassigned')}</option>
                                     {managers.map(m => (
                                         <option key={m.id} value={m.id}>{language === 'ar' ? m.nameAr : m.name}</option>
                                     ))}
@@ -600,18 +604,18 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                             </div>
                             
                             <div>
-                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Internal Note</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{L('ملاحظة داخلية', 'Internal note')}</label>
                                 <Textarea 
                                     value={actionNote} 
                                     onChange={(e) => setActionNote(e.target.value)} 
                                     rows={3} 
-                                    placeholder="Reason for change..."
+                                    placeholder={L('سبب التغيير...', 'Reason for change...')}
                                 />
                             </div>
                             
                             <Button onClick={() => updateMutation.mutate()} isLoading={updateMutation.isPending} className="w-full flex justify-center gap-2">
                                 <CheckCircleIcon className="w-5 h-5" />
-                                Update Request
+                                {L('تحديث الطلب', 'Update request')}
                             </Button>
                         </CardContent>
                     </Card>
