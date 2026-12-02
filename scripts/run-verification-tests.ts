@@ -1397,7 +1397,7 @@ async function runTests() {
 
     await test('P0.5: getAllPartners returns valid partner entities without throwing on network failure', async () => {
         const { getAllPartners, getPartnerById, getFallbackPartners } = await import('../services/partners');
-        const fallbackList = getFallbackPartners();
+        const fallbackList = await getFallbackPartners();
         assert.ok(fallbackList.length > 0, 'Fallback partners list must not be empty');
 
         const partners = await getAllPartners();

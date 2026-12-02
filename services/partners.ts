@@ -4,13 +4,16 @@ import { createAccountOnServer } from './credentials';
 import { Role, Permission, type Partner, type PartnerStatus, type PartnerRequest, type AdminPartner, type SubscriptionPlan, type PartnerType } from '../types';
 import { mapPartnerTypeToRole } from '../data/permissions';
 import { requirePermission, requireAnyPermission } from './authGuard';
-import { partnersData } from '../data/partners';
-import { partners as enPartnerLocales } from '../locales/en/partners';
-import { partners as arPartnerLocales } from '../locales/ar/partners';
 import { isNeonCatalogEnabled } from '../utils/catalogSource';
 
 // Helper to construct complete fallback Partner objects
-export const getFallbackPartners = (): Partner[] => {
+export const getFallbackPartners = async (): Promise<Partner[]> => {
+    // Demo partners and their texts load only when the database can't be reached.
+    const [{ partnersData }, { partners: enPartnerLocales }, { partners: arPartnerLocales }] = await Promise.all([
+        import('../data/partners'),
+        import('../locales/en/partners'),
+        import('../locales/ar/partners'),
+    ]);
     return partnersData.map(p => {
         const enInfo = (enPartnerLocales.partnerInfo as any)[p.id];
         const arInfo = (arPartnerLocales.partnerInfo as any)[p.id];
@@ -141,12 +144,12 @@ export const getAllPartners = async (options?: { client?: any }): Promise<Partne
 
             if (error) {
                 console.warn('Notice fetching partners from Supabase, using fallback:', error.message || error);
-                const fallback = useCache && cachedPartners ? cachedPartners.data : getFallbackPartners();
+                const fallback = useCache && cachedPartners ? cachedPartners.data : await getFallbackPartners();
                 return fallback;
             }
 
             if (!data || data.length === 0) {
-                const fallback = useCache && cachedPartners ? cachedPartners.data : getFallbackPartners();
+                const fallback = useCache && cachedPartners ? cachedPartners.data : await getFallbackPartners();
                 return fallback;
             }
 
@@ -157,7 +160,7 @@ export const getAllPartners = async (options?: { client?: any }): Promise<Partne
             return mapped;
         } catch (err: any) {
             console.warn('Network or fetch error fetching partners, using fallback:', err?.message || err);
-            const fallback = useCache && cachedPartners ? cachedPartners.data : getFallbackPartners();
+            const fallback = useCache && cachedPartners ? cachedPartners.data : await getFallbackPartners();
             return fallback;
         } finally {
             if (useCache) {
@@ -187,13 +190,13 @@ export const getPartnerById = async (id: string, options?: { client?: any }): Pr
 
         if (error) {
             console.warn('Notice fetching partner by ID from Supabase, checking fallback:', error.message || error);
-            return getFallbackPartners().find(p => p.id === id);
+            return (await getFallbackPartners()).find(p => p.id === id);
         }
 
         if (data) return mapPartnerFromDb(data);
-        return getFallbackPartners().find(p => p.id === id);
+        return (await getFallbackPartners()).find(p => p.id === id);
     } catch {
-        return getFallbackPartners().find(p => p.id === id);
+        return (await getFallbackPartners()).find(p => p.id === id);
     }
 };
 
@@ -256,14 +259,14 @@ export const getPartnerByEmail = async (email: string): Promise<Partner | undefi
 
         if (error) {
             console.warn('Notice fetching partner by email from Supabase, checking fallback:', error.message || error);
-            return getFallbackPartners().find(p => p.email.toLowerCase() === cleanEmail);
+            return (await getFallbackPartners()).find(p => p.email.toLowerCase() === cleanEmail);
         }
 
         if (data) return mapPartnerFromDb(data);
-        return getFallbackPartners().find(p => p.email.toLowerCase() === cleanEmail);
+        return (await getFallbackPartners()).find(p => p.email.toLowerCase() === cleanEmail);
     } catch {
         const cleanEmail = email.trim().toLowerCase();
-        return getFallbackPartners().find(p => p.email.toLowerCase() === cleanEmail);
+        return (await getFallbackPartners()).find(p => p.email.toLowerCase() === cleanEmail);
     }
 };
 

@@ -3,7 +3,6 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { Partner, Role, Permission } from '../types';
 import { getPartnerById, createProfileForExistingUser } from '../services/partners';
 import { rolePermissions, mapPartnerTypeToRole } from '../data/permissions';
-import { partnersData } from '../data/partners';
 import { supabase } from '../lib/supabase';
 import { useFavoritesStore } from './useFavoritesStore';
 import { useCityStore } from './useCityStore';
@@ -185,6 +184,8 @@ export const useAuthStore = create<AuthState>()(
 
                     // 2. Demo Fallback ONLY allowed in development environment (isolated)
                     if (Boolean(import.meta.env.DEV)) {
+                        // Loaded only on a developer's machine; never part of the live site.
+                        const { partnersData } = await import('../data/partners');
                         const matchingDemo = partnersData.find(p => p.email.toLowerCase() === cleanEmail);
                         const isKnownAdmin = cleanEmail === 'admin@onlyhelio.com';
                         const isKnownDemo = matchingDemo && (!matchingDemo.password || matchingDemo.password === pass || pass === 'password');

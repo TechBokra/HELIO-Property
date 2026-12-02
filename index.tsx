@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, HashRouter } from 'react-router-dom';
 import App from './App';
 import { ToastProvider } from './components/shared/ToastContext';
-import { LanguageProvider } from './components/shared/LanguageContext';
+import { LanguageProvider, getInitialLanguage } from './components/shared/LanguageContext';
+import { loadTranslations } from './data/translations';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import ErrorBoundary from './components/shared/ErrorBoundary';
@@ -41,7 +42,7 @@ const isProduction = window.location.hostname.includes('vercel.app') || window.l
 const Router = isProduction ? BrowserRouter : HashRouter;
 
 const root = createRoot(rootElement);
-root.render(
+const renderApp = () => root.render(
     <ErrorBoundary>
         <Router>
             <QueryClientProvider client={queryClient}>
@@ -57,3 +58,11 @@ root.render(
         </Router>
     </ErrorBoundary>
 );
+
+// Load only the visitor's language before the first render; the other loads on switch.
+// One retry covers a dropped request; Arabic is the last resort so the site always opens.
+const initialLanguage = getInitialLanguage();
+loadTranslations(initialLanguage)
+    .catch(() => loadTranslations(initialLanguage))
+    .catch(() => loadTranslations('ar'))
+    .then(renderApp, renderApp);

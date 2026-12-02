@@ -1,10 +1,30 @@
+import type { Language } from '../types';
 
-import { ar } from '../locales/ar/index';
-import { en } from '../locales/en/index';
+/**
+ * Site text, loaded one language at a time. A visitor downloads only the language they
+ * use; the other one loads when they switch (or when an admin previews it). index.tsx
+ * loads the starting language before the first render, so `t` is never empty.
+ */
+type Translations = typeof import('../locales/ar/index').ar;
 
-// This file now serves as the aggregation point for the modular translation files.
-// It keeps the existing export names (arTranslations, enTranslations) so that
-// the rest of the application doesn't need to change its imports immediately.
+const loaded: Partial<Record<Language, Translations>> = {};
+const inFlight: Partial<Record<Language, Promise<Translations>>> = {};
 
-export const arTranslations = ar;
-export const enTranslations = en;
+export const loadTranslations = (lang: Language): Promise<Translations> => {
+    if (loaded[lang]) return Promise.resolve(loaded[lang]!);
+    if (!inFlight[lang]) {
+        inFlight[lang] = (lang === 'en'
+            ? import('../locales/en/index').then((m) => m.en as unknown as Translations)
+            : import('../locales/ar/index').then((m) => m.ar)
+        ).then((t) => {
+            loaded[lang] = t;
+            return t;
+        }).finally(() => {
+            delete inFlight[lang];
+        });
+    }
+    return inFlight[lang]!;
+};
+
+/** The text for a language that has already loaded, else undefined. */
+export const getLoadedTranslations = (lang: Language): Translations | undefined => loaded[lang];

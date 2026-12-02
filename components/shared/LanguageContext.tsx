@@ -1,8 +1,8 @@
 
 import React, { createContext, useState, useEffect, useContext, ReactNode, useCallback, useMemo } from 'react';
 import type { Language } from '../../types';
-import { arTranslations, enTranslations } from '../../data/translations';
-import { setAdminTextLanguage } from '../../utils/adminText';
+import { loadTranslations, getLoadedTranslations } from '../../data/translations';
+import { setAdminTextLanguage } from '../../utils/adminTextLanguage';
 
 interface LanguageContextType {
     language: Language;
@@ -12,22 +12,21 @@ interface LanguageContextType {
 
 export const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-const translations = {
-    ar: arTranslations,
-    en: enTranslations,
+/** The starting language: the visitor's saved choice, else Arabic. */
+export const getInitialLanguage = (): Language => {
+    try {
+        const savedLang = localStorage.getItem('onlyhelio-lang');
+        return savedLang === 'en' || savedLang === 'ar' ? savedLang : 'ar';
+    } catch {
+        return 'ar';
+    }
 };
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [language, setLanguageState] = useState<Language>(() => {
-        try {
-            const savedLang = localStorage.getItem('onlyhelio-lang') as Language;
-            // Ensure the saved language is one of the valid options
-            return savedLang && (savedLang === 'ar' || savedLang === 'en') ? savedLang : 'ar';
-        } catch (error) {
-            console.error("Failed to read language from localStorage", error);
-            return 'ar'; // Default to Arabic on error
-        }
-    });
+    // index.tsx loads this language's text before rendering, so it is ready here.
+    const [language, setLanguageState] = useState<Language>(() =>
+        getLoadedTranslations(getInitialLanguage()) ? getInitialLanguage() : (getLoadedTranslations('ar') ? 'ar' : 'en')
+    );
 
     // Keep plain-function admin text in step with the chosen language (read during render).
     setAdminTextLanguage(language);
@@ -42,14 +41,21 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         }
     }, [language]);
 
+    // Switch once the other language's text has arrived (a quick, one-time download).
     const setLanguage = useCallback((lang: Language) => {
-        setLanguageState(lang);
+        if (getLoadedTranslations(lang)) {
+            setLanguageState(lang);
+            return;
+        }
+        loadTranslations(lang)
+            .then(() => setLanguageState(lang))
+            .catch((error) => console.error('Could not load language', lang, error));
     }, []);
 
     const value = useMemo(() => ({ 
         language, 
         setLanguage, 
-        t: translations[language] 
+        t: getLoadedTranslations(language)
     }), [language, setLanguage]);
 
     return (
@@ -64,13 +70,19 @@ export const PreviewLanguageProvider: React.FC<{
     onChangeLanguage?: (lang: Language) => void;
     children: ReactNode;
 }> = ({ language, onChangeLanguage, children }) => {
+    // The previewed language may not be loaded yet: show the loaded one until it arrives.
+    const [, setReady] = useState(0);
+    useEffect(() => {
+        if (!getLoadedTranslations(language)) loadTranslations(language).then(() => setReady((n) => n + 1)).catch(() => {});
+    }, [language]);
+    const t = getLoadedTranslations(language) || getLoadedTranslations(language === 'ar' ? 'en' : 'ar');
     const value = useMemo(
         () => ({
             language,
             setLanguage: onChangeLanguage || (() => {}),
-            t: translations[language],
+            t,
         }),
-        [language, onChangeLanguage]
+        [language, onChangeLanguage, t]
     );
 
     return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

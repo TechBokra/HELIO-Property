@@ -8,7 +8,6 @@ import { Permission } from './types';
 import ToastContainer from './components/shared/ToastContainer';
 import BackToTopButton from './components/shared/BackToTopButton';
 import { useLanguage } from './components/shared/LanguageContext';
-import { adminNavLinks, partnerNavLinks } from './data/navigation';
 import LoadingFallback from './components/shared/LoadingFallback';
 import { useAuthStore } from './store/useAuthStore';
 import { useCityStore } from './store/useCityStore';
@@ -96,7 +95,7 @@ const App = () => {
                         path="/dashboard/*"
                         element={
                             <ProtectedRoute permission={Permission.VIEW_PARTNER_DASHBOARD}>
-                                <DashboardLayout navLinks={partnerNavLinks} pageTitle={t.dashboard.title} />
+                                <DashboardLayout navSet="partner" pageTitle={t.dashboard.title} />
                             </ProtectedRoute>
                         }
                     >
@@ -110,7 +109,7 @@ const App = () => {
                         path="/admin/*"
                         element={
                             <ProtectedRoute permission={Permission.VIEW_ADMIN_DASHBOARD}>
-                                <DashboardLayout navLinks={adminNavLinks} pageTitle={t.adminDashboard.title} />
+                                <DashboardLayout navSet="admin" pageTitle={t.adminDashboard.title} />
                             </ProtectedRoute>
                         }
                     >

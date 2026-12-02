@@ -7,15 +7,17 @@ import DashboardSidebar from './DashboardSidebar';
 import NotificationBell from './NotificationBell';
 import { MenuIcon, GlobeAltIcon, ChevronRightIcon, ChevronLeftIcon } from '@/components/ui/Icons';
 import { Permission, Role } from '@/types';
-import { type NavLinkItem, getAdminBreadcrumbs } from '@/data/navigation';
+import { getAdminBreadcrumbs, adminNavLinks, partnerNavLinks } from '@/data/navigation';
 import AdminCityScopeBar from '@/components/admin/cities/AdminCityScopeBar';
 
 interface DashboardLayoutProps {
-  navLinks: NavLinkItem[];
+  /** Which sidebar to show; the menu lives here so it loads with the dashboard, not the site. */
+  navSet: 'admin' | 'partner';
   pageTitle: string;
 }
 
-const DashboardLayout: React.FC<DashboardLayoutProps> = ({ navLinks }) => {
+const DashboardLayout: React.FC<DashboardLayoutProps> = ({ navSet }) => {
+  const navLinks = navSet === 'admin' ? adminNavLinks : partnerNavLinks;
     const { language, t } = useLanguage();
     const { currentUser: user, logout: onLogout, hasPermission } = useAuth();
     const location = useLocation();

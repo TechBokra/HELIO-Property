@@ -1,6 +1,6 @@
 
 import { supabase, resolveDbClient } from '../lib/supabase';
-import { getAdminTextLanguage } from '../utils/adminText';
+import { getAdminTextLanguage } from '../utils/adminTextLanguage';
 import { RequestType, Role, Permission, OperationalStatus } from '../types';
 import type { Request, RequestStatus, Lead, LeadMessage, RequestHistoryEntry, UnifiedRequest, OperationalDomain, OperationalMetrics, Partner } from '../types';
 import { addNotification } from './notifications';

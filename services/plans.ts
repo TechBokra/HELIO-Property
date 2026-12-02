@@ -1,7 +1,8 @@
 
 import { supabase } from '../lib/supabase';
 import { Permission, type SubscriptionPlan, type SubscriptionPlanDetails, type PlanCategory } from '../types';
-import { arTranslations, enTranslations } from '../data/translations';
+import { ar as arTranslations } from '../locales/ar/index';
+import { en as enTranslations } from '../locales/en/index';
 import { requirePermission } from './authGuard';
 
 // Helper to get fallback plans from local translations if DB is empty
