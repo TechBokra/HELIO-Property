@@ -7,7 +7,7 @@ out="$(mktemp)"
 "$@" 2>&1 | tee "$out"
 code=${PIPESTATUS[0]}
 if [ "$code" -ne 0 ]; then
-  msg="$(tail -c 1500 "$out" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+  msg="$( (grep -A2 -E '^\s*FAIL' "$out" | head -c 1200; echo '...'; tail -c 600 "$out") | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
   echo "::error title=${title} failed::${msg}"
 fi
 exit "$code"
