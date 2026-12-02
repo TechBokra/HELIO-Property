@@ -1,5 +1,6 @@
 
 import React, { useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import type { Lead, LeadStatus } from '../../../types';
 import { useQuery } from '@tanstack/react-query';
@@ -81,17 +82,17 @@ const RequestsManagement: React.FC = () => {
                     <TableHeader>
                        <TableRow>
                             <TableHead className="cursor-pointer" onClick={() => requestSort('customerName')}>Customer{getSortIcon('customerName')}</TableHead>
-                            <TableHead>Type & Stage</TableHead>
+                            <TableHead>{at('Type & Stage')}</TableHead>
                             <TableHead className="cursor-pointer" onClick={() => requestSort('serviceTitle')}>Subject{getSortIcon('serviceTitle')}</TableHead>
-                            <TableHead>Assigned Partner</TableHead>
+                            <TableHead>{at('Assigned Partner')}</TableHead>
                             <TableHead className="cursor-pointer" onClick={() => requestSort('createdAt')}>Date{getSortIcon('createdAt')}</TableHead>
                             <TableHead className="cursor-pointer" onClick={() => requestSort('status')}>Status{getSortIcon('status')}</TableHead>
-                            <TableHead>Actions</TableHead>
+                            <TableHead>{at('Actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {loading ? (
-                            <TableRow><TableCell colSpan={7} className="text-center p-8">Loading...</TableCell></TableRow>
+                            <TableRow><TableCell colSpan={7} className="text-center p-8">{at('Loading...')}</TableCell></TableRow>
                         ) : items.length > 0 ? (
                             items.map(lead => {
                                 const assignedPartner = allPartners.find(p => p.id === lead.assignedTo || p.id === lead.partnerId);
@@ -106,13 +107,13 @@ const RequestsManagement: React.FC = () => {
                                             {partnerTitle ? (
                                                 <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">{partnerTitle}</span>
                                             ) : (
-                                                <span className="text-xs text-amber-600 dark:text-amber-400 italic">Unassigned</span>
+                                                <span className="text-xs text-amber-600 dark:text-amber-400 italic">{at('Unassigned')}</span>
                                             )}
                                         </TableCell>
                                         <TableCell className="text-xs">{new Date(lead.createdAt).toLocaleDateString(language)}</TableCell>
                                         <TableCell><StatusBadge status={lead.status} /></TableCell>
                                         <TableCell className="space-x-4 rtl:space-x-reverse">
-                                            <Link to={`/admin/platform-decorations/requests/${lead.id}`} className="font-medium text-amber-600 hover:underline">View</Link>
+                                            <Link to={`/admin/platform-decorations/requests/${lead.id}`} className="font-medium text-amber-600 hover:underline">{at('View')}</Link>
                                             <button onClick={() => handleDelete(lead.id)} className="font-medium text-red-600 hover:underline">{i18n.adminShared.delete}</button>
                                         </TableCell>
                                     </TableRow>
@@ -148,7 +149,7 @@ const RequestsManagement: React.FC = () => {
                     {i18n.adminShared.delete}
                 </Button>
                 <Link to={`/admin/platform-decorations/requests/${lead.id}`}>
-                    <Button variant="ghost" size="sm" className="text-amber-600 hover:bg-amber-50">View</Button>
+                    <Button variant="ghost" size="sm" className="text-amber-600 hover:bg-amber-50">{at('View')}</Button>
                 </Link>
             </CardFooter>
         </Card>
@@ -158,11 +159,11 @@ const RequestsManagement: React.FC = () => {
         <div className="animate-fadeIn">
              <div className="mb-4 flex gap-4 flex-wrap">
                 <div>
-                    <label className="text-sm text-gray-600 dark:text-gray-400 block mb-1">{i18n.adminDashboard.filter.leadDateRange} (Start)</label>
+                    <label className="text-sm text-gray-600 dark:text-gray-400 block mb-1">{i18n.adminDashboard.filter.leadDateRange} ({language === 'ar' ? 'من' : 'from'})</label>
                     <input type="date" onChange={e => setFilter('startDate', e.target.value)} className={inputClasses}/>
                 </div>
                  <div>
-                    <label className="text-sm text-gray-600 dark:text-gray-400 block mb-1">{i18n.adminDashboard.filter.leadDateRange} (End)</label>
+                    <label className="text-sm text-gray-600 dark:text-gray-400 block mb-1">{i18n.adminDashboard.filter.leadDateRange} ({language === 'ar' ? 'إلى' : 'to'})</label>
                     <input type="date" onChange={e => setFilter('endDate', e.target.value)} className={inputClasses}/>
                 </div>
             </div>

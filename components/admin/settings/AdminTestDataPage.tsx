@@ -218,7 +218,7 @@ const AdminTestDataPage: React.FC = () => {
                 <h2 className="text-lg font-bold text-red-800 dark:text-red-300">حذف بيانات الاختبار نهائيًا</h2>
                 <p className="text-sm text-red-900/80 dark:text-red-200">
                     سيُحذف {selectedTotal} عنصرًا من المجموعات المحددة بشكل نهائي، ولا يمكن التراجع. حسابك الحالي والمدن وإعدادات المحتوى لا تتأثر.
-                    للتأكيد اكتب <span className="font-mono font-bold" dir="ltr">{PURGE_CONFIRMATION_TEXT}</span>
+                    للتأكيد اكتب <span className="font-bold">«{PURGE_CONFIRMATION_TEXT}»</span>
                 </p>
                 <input
                     type="text"

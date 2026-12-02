@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import type { Language, Lead, PortfolioItem, DecorationCategory } from '../../../types';
 import { useQuery } from '@tanstack/react-query';
@@ -138,7 +139,7 @@ const DecorationsDashboardHomePage: React.FC = () => {
                                         <td className="py-3 text-gray-500 dark:text-gray-400">{new Date(lead.updatedAt).toLocaleDateString(language, { day: 'numeric', month: 'short' })}</td>
                                         <td className="py-3">
                                             <Link to={`/admin/platform-decorations/requests/${lead.id}`} className="font-medium text-amber-600 hover:underline">
-                                                Manage
+                                                {at('Manage')}
                                             </Link>
                                         </td>
                                     </tr>
@@ -170,7 +171,7 @@ const DecorationsDashboardHomePage: React.FC = () => {
                                         <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/50 px-2 py-0.5 rounded-full">{count as number}</span>
                                     </div>
                                 ))}
-                                {Object.keys(openLeadsByCategory).length === 0 && <p className="text-center text-xs text-gray-400">No open leads.</p>}
+                                {Object.keys(openLeadsByCategory).length === 0 && <p className="text-center text-xs text-gray-400">{at('No open leads.')}</p>}
                              </div>
                          </div>
                      </div>

@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { useForm } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
 import { getAllLeads } from '../../services/leads';
@@ -244,7 +245,7 @@ const AdminReportsPage: React.FC = () => {
                     
                     {/* Data Source Selection */}
                     <Card>
-                        <CardHeader className="pb-3"><CardTitle className="text-lg flex items-center gap-2"><TableCellsIcon className="w-5 h-5 text-amber-500"/> Source</CardTitle></CardHeader>
+                        <CardHeader className="pb-3"><CardTitle className="text-lg flex items-center gap-2"><TableCellsIcon className="w-5 h-5 text-amber-500"/> {at('Source')}</CardTitle></CardHeader>
                         <CardContent>
                             <select {...register('dataSource')} className={selectClasses}>
                                 <option value="leads">{t_reports.dataSources.leads}</option>
@@ -256,7 +257,7 @@ const AdminReportsPage: React.FC = () => {
 
                     {/* Filters */}
                     <Card>
-                         <CardHeader className="pb-3"><CardTitle className="text-lg flex items-center gap-2"><FunnelIcon className="w-5 h-5 text-amber-500"/> Filters</CardTitle></CardHeader>
+                         <CardHeader className="pb-3"><CardTitle className="text-lg flex items-center gap-2"><FunnelIcon className="w-5 h-5 text-amber-500"/> {at('Filters')}</CardTitle></CardHeader>
                          <CardContent className="space-y-4">
                              {/* Date Shortcuts */}
                              <div className="grid grid-cols-3 gap-2">
@@ -286,27 +287,27 @@ const AdminReportsPage: React.FC = () => {
 
                              {/* Status Filter */}
                              <div>
-                                 <label className="block text-xs font-medium text-gray-500 mb-1">Status</label>
+                                 <label className="block text-xs font-medium text-gray-500 mb-1">{at('Status')}</label>
                                  <select {...register('statusFilter')} className={selectClasses}>
-                                     <option value="all">All Statuses</option>
+                                     <option value="all">{at('All Statuses')}</option>
                                      {dataSource === 'properties' ? (
                                          <>
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
-                                            <option value="sold">Sold</option>
+                                            <option value="active">{at('Active')}</option>
+                                            <option value="inactive">{at('Inactive')}</option>
+                                            <option value="sold">{at('Sold')}</option>
                                          </>
                                      ) : dataSource === 'leads' ? (
                                          <>
-                                            <option value="new">New</option>
-                                            <option value="contacted">Contacted</option>
-                                            <option value="completed">Completed</option>
-                                            <option value="cancelled">Cancelled</option>
+                                            <option value="new">{at('New')}</option>
+                                            <option value="contacted">{at('Contacted')}</option>
+                                            <option value="completed">{at('Completed')}</option>
+                                            <option value="cancelled">{at('Cancelled')}</option>
                                          </>
                                      ) : (
                                          <>
-                                            <option value="active">Active</option>
-                                            <option value="pending">Pending</option>
-                                            <option value="disabled">Disabled</option>
+                                            <option value="active">{at('Active')}</option>
+                                            <option value="pending">{at('Pending')}</option>
+                                            <option value="disabled">{at('Disabled')}</option>
                                          </>
                                      )}
                                  </select>
@@ -317,8 +318,8 @@ const AdminReportsPage: React.FC = () => {
                     {/* Columns Selection */}
                     <Card>
                         <CardHeader className="pb-3 flex flex-row items-center justify-between">
-                            <CardTitle className="text-lg flex items-center gap-2"><TableCellsIcon className="w-5 h-5 text-amber-500"/> Columns</CardTitle>
-                            <button type="button" onClick={handleSelectAllColumns} className="text-xs text-amber-600 hover:underline">Toggle All</button>
+                            <CardTitle className="text-lg flex items-center gap-2"><TableCellsIcon className="w-5 h-5 text-amber-500"/> {at('Columns')}</CardTitle>
+                            <button type="button" onClick={handleSelectAllColumns} className="text-xs text-amber-600 hover:underline">{at('Toggle All')}</button>
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
@@ -348,7 +349,7 @@ const AdminReportsPage: React.FC = () => {
                     <div className="p-6 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div className="flex gap-6">
                              <div className="text-center sm:text-left">
-                                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">Total Records</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium">{at('Total Records')}</p>
                                 <p className="text-3xl font-bold text-gray-900 dark:text-white">{filteredData.length}</p>
                             </div>
                              {chartData && (
@@ -357,7 +358,7 @@ const AdminReportsPage: React.FC = () => {
                                     <div className="w-10 h-10">
                                          <Doughnut data={chartData.doughnut} options={{ maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } } }} />
                                     </div>
-                                    <span className="text-xs text-gray-500 max-w-[100px]">Distribution by Status</span>
+                                    <span className="text-xs text-gray-500 max-w-[100px]">{at('Distribution by Status')}</span>
                                 </div>
                             )}
                         </div>
@@ -380,8 +381,8 @@ const AdminReportsPage: React.FC = () => {
                         ) : filteredData.length === 0 ? (
                             <div className="flex flex-col items-center justify-center h-full text-gray-500">
                                 <ChartBarIcon className="w-16 h-16 mb-4 text-gray-300" />
-                                <p className="text-lg">No data matches your filters.</p>
-                                <Button variant="link" onClick={() => {setValue('statusFilter', 'all'); setValue('dateRangeShortcut', 'all'); handleDateShortcut('all')}}>Clear Filters</Button>
+                                <p className="text-lg">{at('No data matches your filters.')}</p>
+                                <Button variant="link" onClick={() => {setValue('statusFilter', 'all'); setValue('dateRangeShortcut', 'all'); handleDateShortcut('all')}}>{at('Clear Filters')}</Button>
                             </div>
                         ) : (
                              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -398,7 +399,7 @@ const AdminReportsPage: React.FC = () => {
                                                             {colDef?.label ?? colKey}
                                                         </TableHead>
                                                     );
-                                                }) : <TableHead>No columns selected</TableHead>}
+                                                }) : <TableHead>{at('No columns selected')}</TableHead>}
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>

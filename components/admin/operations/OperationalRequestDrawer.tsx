@@ -229,7 +229,7 @@ export const OperationalRequestDrawer: React.FC<OperationalRequestDrawerProps> =
                                 )}
                                 {request.isAged && (
                                     <span className="text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.2 rounded border border-red-200">
-                                        {isAr ? 'تجاوز المهلة (SLA Risk)' : 'SLA Exceeded'}
+                                        {isAr ? 'تجاوز المهلة' : 'SLA Exceeded'}
                                     </span>
                                 )}
                             </div>
@@ -351,7 +351,7 @@ export const OperationalRequestDrawer: React.FC<OperationalRequestDrawerProps> =
                                             }}
                                             className="text-xs h-9 bg-gray-50/50 flex-1"
                                         >
-                                            <option value="">{isAr ? 'غير معين (Unassigned)' : 'Unassigned'}</option>
+                                            <option value="">{isAr ? 'غير معين' : 'Unassigned'}</option>
                                             {selectedAssignee && !(managers || []).some(m => m.id === selectedAssignee) && (
                                                 <option value={selectedAssignee}>
                                                     {request.assignedToName || selectedAssignee}

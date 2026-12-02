@@ -18,7 +18,7 @@ export interface TestDataAccount {
     lastSignInAt: string | null;
 }
 
-export const PURGE_CONFIRMATION_TEXT = 'DELETE TEST DATA';
+export const PURGE_CONFIRMATION_TEXT = 'امسح بيانات الاختبار';
 
 export const getTestMode = async (): Promise<boolean> => {
     const { data, error } = await supabase.from('app_runtime_flags').select('value').eq('key', 'test_mode').maybeSingle();

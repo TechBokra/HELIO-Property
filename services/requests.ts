@@ -1,5 +1,6 @@
 
 import { supabase, resolveDbClient } from '../lib/supabase';
+import { getAdminTextLanguage } from '../utils/adminText';
 import { RequestType, Role, Permission, OperationalStatus } from '../types';
 import type { Request, RequestStatus, Lead, LeadMessage, RequestHistoryEntry, UnifiedRequest, OperationalDomain, OperationalMetrics, Partner } from '../types';
 import { addNotification } from './notifications';
@@ -673,7 +674,7 @@ export const mapRequestToUnified = (
         detailRoute = `/admin/leads?highlight=${req.id}`;
     }
 
-    const assignedToName = req.assignedTo && partnersMap?.get(req.assignedTo) ? partnersMap.get(req.assignedTo) : (req.assignedTo ? 'Team Member' : undefined);
+    const assignedToName = req.assignedTo && partnersMap?.get(req.assignedTo) ? partnersMap.get(req.assignedTo) : (req.assignedTo ? (getAdminTextLanguage() === 'ar' ? 'عضو في الفريق' : 'Team member') : undefined);
     const linkedPropertyId = payload.propertyId || undefined;
     const linkedPropertyRef = linkedPropertyId
         ? resolvePropertyReferenceCode(linkedPropertyId, payload.propertyReference)
@@ -1067,7 +1068,7 @@ export const getUnifiedRequestById = async (id: string): Promise<UnifiedRequest 
     if (!raw) return null;
     const managersMap = new Map<string, string>();
     (partners || []).forEach(p => {
-        managersMap.set(p.id, p.name || p.email);
+        managersMap.set(p.id, (getAdminTextLanguage() === 'ar' ? (p as any).nameAr || p.name : p.name) || p.email);
     });
     return mapRequestToUnified(raw, managersMap);
 };
@@ -1299,7 +1300,7 @@ export const getUnifiedRequests = async (
     const partners = options.partners || await getAllPartnersForAdmin().catch(() => []);
     const managersMap = new Map<string, string>();
     (partners || []).forEach(p => {
-        managersMap.set(p.id, p.name || p.email);
+        managersMap.set(p.id, (getAdminTextLanguage() === 'ar' ? (p as any).nameAr || p.name : p.name) || p.email);
     });
 
     // 2. Build authoritative server-side Supabase query

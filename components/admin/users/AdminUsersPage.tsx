@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllPartnersForAdmin, deletePartner } from '../../../services/partners';
@@ -156,7 +157,7 @@ const AdminUsersPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                         {isLoading ? (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8">Loading...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center p-8">{at('Loading...')}</TableCell></TableRow>
                     ) : items.map(user => (
                         <TableRow key={user.id}>
                             <TableCell>
@@ -235,14 +236,14 @@ const AdminUsersPage: React.FC = () => {
                     isOpen={!!userToDelete}
                     onClose={() => setUserToDelete(null)}
                     onConfirm={() => deleteMutation.mutate(userToDelete)}
-                    title="Delete User"
+                    title={at('Delete User')}
                     message={t_admin.userManagement.confirmDelete}
                 />
             )}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t_admin.userManagement.title}</h1>
-                    <p className="text-gray-500 dark:text-gray-400">Manage system access for staff and partners.</p>
+                    <p className="text-gray-500 dark:text-gray-400">{at('Manage system access for staff and partners.')}</p>
                 </div>
                 
                 {/* Only show Add button for Internal Users tab to encourage using Partner Application flow for partners */}
@@ -258,7 +259,7 @@ const AdminUsersPage: React.FC = () => {
                     <Link to="/admin/partners/new">
                          <Button className="flex items-center gap-2">
                             <UserPlusIcon className="w-5 h-5" />
-                            Add Partner
+                            {at('Add Partner')}
                         </Button>
                     </Link>
                 )}
@@ -311,8 +312,8 @@ const AdminUsersPage: React.FC = () => {
                 </Select>
                  <Select value={filters.status || 'all'} onChange={e => setFilter('status', e.target.value)} className="max-w-xs">
                     <option value="all">{t_admin.filter.filterByStatus} ({t_admin.filter.all})</option>
-                    <option value="active">Active</option>
-                    <option value="disabled">Disabled</option>
+                    <option value="active">{at('Active')}</option>
+                    <option value="disabled">{at('Disabled')}</option>
                 </Select>
             </div>
              
@@ -320,7 +321,7 @@ const AdminUsersPage: React.FC = () => {
                 items={paginatedItems}
                 renderTable={renderTable}
                 renderCard={renderCard}
-                emptyState={<div className="text-center py-8 text-gray-500">No users found.</div>}
+                emptyState={<div className="text-center py-8 text-gray-500">{at('No users found.')}</div>}
             />
 
             <div className="mt-4">

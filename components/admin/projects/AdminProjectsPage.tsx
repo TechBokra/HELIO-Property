@@ -63,9 +63,9 @@ const AdminProjectsPage: React.FC = () => {
         return (projects || []).map(project => {
             const partner = (partners || []).find(p => p.id === project.partnerId);
             const unitsCount = (properties || []).filter(p => p.projectId === project.id).length;
-            return { ...project, partnerName: partner?.name || 'N/A', unitsCount };
+            return { ...project, partnerName: (language === 'ar' ? (partner as any)?.nameAr : partner?.name) || partner?.name || '—', unitsCount };
         });
-    }, [projects, partners, properties, isLoading]);
+    }, [projects, partners, properties, isLoading, language]);
 
     const deleteMutation = useMutation({
         mutationFn: async (projectId: string) => {

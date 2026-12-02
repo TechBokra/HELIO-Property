@@ -25,13 +25,13 @@ const ROUTE_PRESETS = [
 ];
 
 const ICON_OPTIONS = [
-    { value: 'HomeIcon', labelAr: 'أيقونة الرئيسية (Home)', labelEn: 'HomeIcon' },
-    { value: 'BuildingIcon', labelAr: 'أيقونة العقارات (Building)', labelEn: 'BuildingIcon' },
-    { value: 'CubeIcon', labelAr: 'أيقونة المشاريع (Cube)', labelEn: 'CubeIcon' },
-    { value: 'WrenchScrewdriverIcon', labelAr: 'أيقونة التشطيبات (Tools)', labelEn: 'WrenchScrewdriverIcon' },
-    { value: 'SparklesIcon', labelAr: 'أيقونة الديكور (Sparkles)', labelEn: 'SparklesIcon' },
-    { value: 'PhoneIcon', labelAr: 'أيقونة التواصل (Phone)', labelEn: 'PhoneIcon' },
-    { value: 'LinkIcon', labelAr: 'أيقونة رابط عام (Link)', labelEn: 'LinkIcon' },
+    { value: 'HomeIcon', labelAr: 'أيقونة الرئيسية', labelEn: 'HomeIcon' },
+    { value: 'BuildingIcon', labelAr: 'أيقونة العقارات', labelEn: 'BuildingIcon' },
+    { value: 'CubeIcon', labelAr: 'أيقونة المشاريع', labelEn: 'CubeIcon' },
+    { value: 'WrenchScrewdriverIcon', labelAr: 'أيقونة التشطيبات', labelEn: 'WrenchScrewdriverIcon' },
+    { value: 'SparklesIcon', labelAr: 'أيقونة الديكور', labelEn: 'SparklesIcon' },
+    { value: 'PhoneIcon', labelAr: 'أيقونة التواصل', labelEn: 'PhoneIcon' },
+    { value: 'LinkIcon', labelAr: 'أيقونة رابط عام', labelEn: 'LinkIcon' },
 ];
 
 const ContentNavigationPage: React.FC = () => {

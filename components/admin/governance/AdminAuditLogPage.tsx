@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { STATUS_LABELS } from '../../ui/StatusBadge';
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage } from '../../shared/LanguageContext';
 import { getAllRequests } from '../../../services/requests';
@@ -72,6 +73,20 @@ const AdminAuditLogPage: React.FC = () => {
     // 2. Synthesize unified operational audit trails
     const auditLogs: AuditEntry[] = useMemo(() => {
         const logs: AuditEntry[] = [];
+        const nameOf = (id?: string) => {
+            if (!id) return isAr ? 'النظام' : 'System';
+            const p: any = (partners || []).find((x) => x.id === id);
+            return p ? (isAr ? p.nameAr || p.name : p.name || p.nameAr) : (isAr ? 'عضو في الفريق' : 'Team member');
+        };
+        const st = (v?: string) => (v ? STATUS_LABELS[String(v).toLowerCase()]?.[isAr ? 'ar' : 'en'] || v : '—');
+        const CRED: Record<string, string> = {
+            'Administrative password reset initiated': 'بدء تغيير كلمة مرور من الإدارة',
+            'Password reset executed successfully by administrator': 'الإدارة غيّرت كلمة المرور بنجاح',
+            'Password reset email triggered successfully': 'اتبعت إيميل استعادة كلمة المرور',
+            'Privilege escalation rejected: Non-Super Admin cannot reset Super Admin password': 'اترفض: مدير غير عام حاول يغيّر كلمة مرور المدير العام',
+            'Privilege escalation rejected: Non-Super Admin cannot trigger reset email for Super Admin': 'اترفض: مدير غير عام حاول يبعت استعادة للمدير العام',
+            'User credential management operation': 'عملية على بيانات الدخول',
+        };
 
         // Requests audit entries
         (requests || []).forEach(req => {
@@ -80,12 +95,12 @@ const AdminAuditLogPage: React.FC = () => {
                     id: `req-log-${req.id}`,
                     domain: 'requests',
                     action: req.status === 'pending' ? (isAr ? 'إنشاء طلب جديد' : 'New Request Created') : (isAr ? 'تحديث حالة الطلب' : 'Request Updated'),
-                    actor: req.assignedTo || (isAr ? 'النظام' : 'System'),
+                    actor: nameOf(req.assignedTo),
                     entityName: req.requesterInfo?.name || req.type,
                     entityLink: `/admin/contact-requests?highlight=${req.id}`,
                     newValue: req.status,
                     timestamp: req.updatedAt || req.createdAt,
-                    details: `${req.type} • Status: ${req.status}`,
+                    details: `${isAr ? 'الحالة' : 'Status'}: ${st(req.status)}`,
                 });
             }
         });
@@ -100,12 +115,12 @@ const AdminAuditLogPage: React.FC = () => {
                     action: prop.verificationStatus === 'verified' 
                         ? (isAr ? 'اعتماد وتوثيق عقار' : 'Property Verified') 
                         : (isAr ? 'تعديل بيانات عقار' : 'Property Updated'),
-                    actor: prop.partnerName || (isAr ? 'المطور / الشريك' : 'Partner'),
+                    actor: nameOf(prop.partnerId),
                     entityName: title,
                     entityLink: `/admin/properties/edit/${prop.id}`,
                     newValue: prop.listingStatus,
                     timestamp: prop.verifiedAt || prop.updatedAt || new Date().toISOString(),
-                    details: `Ref: ${prop.referenceNumber || '—'} • ${prop.verificationStatus}`,
+                    details: `${isAr ? 'الكود' : 'Ref'}: ${prop.referenceNumber || '—'} • ${st(prop.verificationStatus)}`,
                 });
             }
         });
@@ -116,15 +131,13 @@ const AdminAuditLogPage: React.FC = () => {
             logs.push({
                 id: `partner-log-${p.id}`,
                 domain: 'partners',
-                action: p.status === 'active' 
-                    ? (isAr ? 'تفعيل حساب شريك' : 'Partner Activated') 
-                    : (isAr ? 'تحديث سجل الشريك' : 'Partner Status Updated'),
-                actor: p.role || 'Admin',
+                action: isAr ? 'آخر تحديث لحساب الشريك' : 'Partner record last updated',
+                actor: isAr ? 'الإدارة' : 'Admin',
                 entityName: partnerName,
                 entityLink: `/admin/partners?highlight=${p.id}`,
                 newValue: p.status,
                 timestamp: (p as any).updatedAt || p.createdAt || new Date().toISOString(),
-                details: `Plan: ${p.subscriptionPlan || 'basic'} • Status: ${p.status}`,
+                details: `${isAr ? 'الباقة' : 'Plan'}: ${p.subscriptionPlan || 'basic'} • ${st(p.status)}`,
             });
         });
 
@@ -133,13 +146,13 @@ const AdminAuditLogPage: React.FC = () => {
             logs.push({
                 id: `cred-log-${cred.id}`,
                 domain: 'credentials',
-                action: cred.action,
-                actor: cred.actorId || 'System',
-                entityName: cred.targetUserId || 'User',
+                action: isAr ? 'بيانات الدخول' : 'Credentials',
+                actor: nameOf(cred.actorId),
+                entityName: nameOf(cred.targetUserId),
                 entityLink: `/admin/users`,
-                newValue: cred.success ? 'Success' : 'Failed',
+                newValue: cred.success ? (isAr ? 'نجحت' : 'Success') : (isAr ? 'فشلت' : 'Failed'),
                 timestamp: cred.timestamp,
-                details: cred.details || 'User credential management operation',
+                details: (isAr && CRED[cred.details || 'User credential management operation']) || cred.details || 'User credential management operation',
             });
         });
 
@@ -173,12 +186,12 @@ const AdminAuditLogPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">
-                        {isAr ? 'سجل التدقيق والعمليات' : 'Audit Log & Operations'}
+                        {isAr ? 'آخر التحديثات على السجلات' : 'Latest record updates'}
                     </h1>
                     <p className="text-xs text-gray-500 mt-1">
                         {isAr 
-                            ? 'متابعة العمليات الإدارية، تحديثات الحالات، وتعديلات البيانات عبر المنظومة' 
-                            : 'Chronological activity stream of administrative changes across domains'}
+                            ? 'آخر تعديل على كل طلب وعقار وشريك، وكل عمليات تغيير كلمات المرور. ده مش سجل كامل لكل خطوة.' 
+                            : 'The latest change on each request, property and partner, plus every password operation. Not a step-by-step log.'}
                     </p>
                 </div>
 
@@ -289,7 +302,7 @@ const AdminAuditLogPage: React.FC = () => {
                                                 entry.domain === 'partners' ? 'bg-blue-100 text-blue-800' :
                                                 'bg-emerald-100 text-emerald-800'
                                             }`}>
-                                                {entry.domain}
+                                                {isAr ? ({ properties: 'عقارات', partners: 'شركاء', requests: 'طلبات', credentials: 'دخول', system: 'نظام' } as Record<string, string>)[entry.domain] || entry.domain : entry.domain}
                                             </span>
                                         </TableCell>
                                         <TableCell>

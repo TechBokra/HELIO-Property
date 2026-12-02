@@ -398,7 +398,7 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                                         </div>
                                     )}
                                 </TableCell>
-                                {!safeHideFilters.includes('partner') && <TableCell className="text-xs">{prop.partnerName || '-'}</TableCell>}
+                                {!safeHideFilters.includes('partner') && <TableCell className="text-xs">{(language === 'ar' ? prop.partnerNameAr : prop.partnerName) || prop.partnerName || '-'}</TableCell>}
                                 <TableCell>
                                     <button
                                         type="button"
@@ -501,7 +501,7 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                             {prop.referenceNumber || prop.id.slice(0, 6)}
                         </span>
                     </div>
-                    <p className="text-sm text-gray-500 mt-1">{prop.partnerName}</p>
+                    <p className="text-sm text-gray-500 mt-1">{(language === 'ar' ? prop.partnerNameAr : prop.partnerName) || prop.partnerName}</p>
                     <p className="font-bold text-amber-600 text-sm mt-1">{prop.price[language]}</p>
                     <div className="text-xs text-gray-400 mt-2 space-y-1">
                         <p className="flex items-center gap-1"><LocationMarkerIcon className="w-3 h-3"/> {prop.address[language]}</p>

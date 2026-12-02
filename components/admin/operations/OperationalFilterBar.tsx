@@ -111,7 +111,7 @@ export const OperationalFilterBar: React.FC<OperationalFilterBarProps> = ({
                         className="text-xs h-9 py-1 bg-gray-50/50"
                     >
                         <option value="all">{isAr ? 'جميع الأنواع' : 'All Request Types'}</option>
-                        <option value={RequestType.LEAD}>{isAr ? 'طلب عميل (LEAD)' : 'Lead'}</option>
+                        <option value={RequestType.LEAD}>{isAr ? 'طلب عميل' : 'Lead'}</option>
                         <option value={RequestType.PROPERTY_LISTING_REQUEST}>{isAr ? 'طلب إضافة عقار' : 'Property Listing'}</option>
                         <option value={RequestType.PROPERTY_INQUIRY}>{isAr ? 'استفسار عقار' : 'Property Inquiry'}</option>
                         <option value={RequestType.PARTNER_APPLICATION}>{isAr ? 'طلب انضمام شريك' : 'Partner Application'}</option>
@@ -127,13 +127,13 @@ export const OperationalFilterBar: React.FC<OperationalFilterBarProps> = ({
                         className="text-xs h-9 py-1 bg-gray-50/50"
                     >
                         <option value="all">{isAr ? 'جميع الحالات التشغيلية' : 'All Operational States'}</option>
-                        <option value={OperationalStatus.NEW}>{isAr ? 'جديد (NEW)' : 'NEW'}</option>
-                        <option value={OperationalStatus.ASSIGNED}>{isAr ? 'معين (ASSIGNED)' : 'ASSIGNED'}</option>
-                        <option value={OperationalStatus.IN_PROGRESS}>{isAr ? 'قيد المعالجة (IN PROGRESS)' : 'IN PROGRESS'}</option>
-                        <option value={OperationalStatus.WAITING}>{isAr ? 'بانتظار إجراء (WAITING)' : 'WAITING'}</option>
-                        <option value={OperationalStatus.RESOLVED}>{isAr ? 'مكتمل (RESOLVED)' : 'RESOLVED'}</option>
-                        <option value={OperationalStatus.CLOSED}>{isAr ? 'مغلق (CLOSED)' : 'CLOSED'}</option>
-                        <option value={OperationalStatus.REJECTED}>{isAr ? 'مرفوض / ملغى (REJECTED)' : 'REJECTED'}</option>
+                        <option value={OperationalStatus.NEW}>{isAr ? 'جديد' : 'NEW'}</option>
+                        <option value={OperationalStatus.ASSIGNED}>{isAr ? 'معين' : 'ASSIGNED'}</option>
+                        <option value={OperationalStatus.IN_PROGRESS}>{isAr ? 'قيد المعالجة' : 'IN PROGRESS'}</option>
+                        <option value={OperationalStatus.WAITING}>{isAr ? 'بانتظار إجراء' : 'WAITING'}</option>
+                        <option value={OperationalStatus.RESOLVED}>{isAr ? 'مكتمل' : 'RESOLVED'}</option>
+                        <option value={OperationalStatus.CLOSED}>{isAr ? 'مغلق' : 'CLOSED'}</option>
+                        <option value={OperationalStatus.REJECTED}>{isAr ? 'مرفوض / ملغى' : 'REJECTED'}</option>
                     </Select>
                 </div>
 
@@ -145,9 +145,9 @@ export const OperationalFilterBar: React.FC<OperationalFilterBarProps> = ({
                         className="text-xs h-9 py-1 bg-gray-50/50"
                     >
                         <option value="all">{isAr ? 'الأولوية: الكل' : 'Priority: All'}</option>
-                        <option value="high">{isAr ? 'أولوية عاجلة (High)' : 'High Priority'}</option>
-                        <option value="medium">{isAr ? 'أولوية متوسطة (Medium)' : 'Medium Priority'}</option>
-                        <option value="low">{isAr ? 'أولوية عادية (Low)' : 'Low Priority'}</option>
+                        <option value="high">{isAr ? 'أولوية عاجلة' : 'High Priority'}</option>
+                        <option value="medium">{isAr ? 'أولوية متوسطة' : 'Medium Priority'}</option>
+                        <option value="low">{isAr ? 'أولوية عادية' : 'Low Priority'}</option>
                     </Select>
                 </div>
 
@@ -160,10 +160,10 @@ export const OperationalFilterBar: React.FC<OperationalFilterBarProps> = ({
                         aria-label={isAr ? 'تصفية حسب التاريخ' : 'Filter by date range'}
                     >
                         <option value="all">{isAr ? 'الفترة: الكل' : 'Date: All Time'}</option>
-                        <option value="today">{isAr ? 'اليوم (Today)' : 'Today'}</option>
-                        <option value="last7days">{isAr ? 'آخر 7 أيام (Last 7 Days)' : 'Last 7 Days'}</option>
-                        <option value="last30days">{isAr ? 'آخر 30 يوم (Last 30 Days)' : 'Last 30 Days'}</option>
-                        <option value="older">{isAr ? 'أقدم من 30 يوم (> 30 Days)' : 'Older (> 30 Days)'}</option>
+                        <option value="today">{isAr ? 'اليوم' : 'Today'}</option>
+                        <option value="last7days">{isAr ? 'آخر 7 أيام' : 'Last 7 Days'}</option>
+                        <option value="last30days">{isAr ? 'آخر 30 يوم' : 'Last 30 Days'}</option>
+                        <option value="older">{isAr ? 'أقدم من 30 يوم' : 'Older'}</option>
                     </Select>
                 </div>
 
@@ -175,7 +175,7 @@ export const OperationalFilterBar: React.FC<OperationalFilterBarProps> = ({
                         className="text-xs h-9 py-1 flex-1 bg-gray-50/50"
                     >
                         <option value="all">{isAr ? 'المسؤول: الكل' : 'Owner: All'}</option>
-                        <option value="unassigned">{isAr ? 'غير معين (Unassigned)' : 'Unassigned Only'}</option>
+                        <option value="unassigned">{isAr ? 'غير معين' : 'Unassigned Only'}</option>
                         {(managers || []).map(m => (
                             <option key={m.id} value={m.id}>
                                 {(isAr && m.nameAr ? m.nameAr : m.name) || m.email}

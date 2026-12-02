@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllForms, deleteForm } from '../../../services/forms';
@@ -106,7 +107,7 @@ const AdminFormsPage: React.FC = () => {
                 <TableHeader>
                     <TableRow>
                         <TableHead>{isAr ? 'عنوان النموذج' : 'Form Title'}</TableHead>
-                        <TableHead>Slug (ID)</TableHead>
+                        <TableHead>{at('Slug (ID)')}</TableHead>
                         <TableHead>{isAr ? 'الصفحة والمسار المستخدم' : 'Used In (Page & Route)'}</TableHead>
                         <TableHead>{isAr ? 'التصنيف' : 'Category'}</TableHead>
                         <TableHead>{isAr ? 'الحقول' : 'Fields'}</TableHead>
@@ -187,19 +188,19 @@ const AdminFormsPage: React.FC = () => {
                     isOpen={!!formToDelete}
                     onClose={() => setFormToDelete(null)}
                     onConfirm={() => deleteMutation.mutate(formToDelete)}
-                    title="Delete Form"
+                    title={at('Delete Form')}
                     message={t_shared.confirmDelete}
                     confirmText="Delete"
                 />
             )}
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Form Management</h1>
-                    <p className="text-gray-500 dark:text-gray-400">Create and manage dynamic forms for different sections.</p>
+                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{at('Form Management')}</h1>
+                    <p className="text-gray-500 dark:text-gray-400">{at('Create and manage dynamic forms for different sections.')}</p>
                 </div>
                 <Button onClick={handleCreate} className="flex items-center gap-2">
                     <PlusIcon className="w-5 h-5" />
-                    Create Form
+                    {at('Create Form')}
                 </Button>
             </div>
             
@@ -221,12 +222,12 @@ const AdminFormsPage: React.FC = () => {
                 </nav>
             </div>
 
-            {isLoading ? <div className="text-center p-8">Loading forms...</div> : (
+            {isLoading ? <div className="text-center p-8">{at('Loading forms...')}</div> : (
                 <ResponsiveList 
                     items={filteredForms}
                     renderTable={renderTable}
                     renderCard={renderCard}
-                    emptyState={<div className="text-center p-8 text-gray-500">No forms found in this category.</div>}
+                    emptyState={<div className="text-center p-8 text-gray-500">{at('No forms found in this category.')}</div>}
                 />
             )}
         </div>
