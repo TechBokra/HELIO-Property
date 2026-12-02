@@ -21,8 +21,10 @@ import {
 } from '../../services/requests';
 import { useCityStore } from '../../store/useCityStore';
 import CityDashboardsPanel from './cities/CityDashboardsPanel';
+import { REQUEST_STATUS_LABELS } from '../../utils/ownerListings';
 import {
     filterRecordsByCityScope,
+    partnerMatchesCityScope,
     getAccessibleCitiesForUser,
     getRecordCityId,
     isGlobalCityAdmin,
@@ -69,7 +71,7 @@ interface DomainSummary {
 }
 
 const AdminHomePage: React.FC = () => {
-    const { language } = useLanguage();
+    const { language, t } = useLanguage();
     const { currentUser, hasPermission } = useAuth();
     const isAr = language === 'ar';
 
@@ -112,7 +114,7 @@ const AdminHomePage: React.FC = () => {
     });
 
     const { 
-        data: partners, 
+        data: rawPartners, 
         isLoading: loadingPartners, 
         isError: errorPartners, 
         error: errorPartnersDetail,
@@ -136,7 +138,7 @@ const AdminHomePage: React.FC = () => {
     });
 
     const { 
-        data: leads, 
+        data: rawLeads, 
         isLoading: loadingLeads, 
         isError: errorLeads, 
         error: errorLeadsDetail,
@@ -158,6 +160,17 @@ const AdminHomePage: React.FC = () => {
         queryFn: getAllRequests,
         enabled: canViewRequests,
     });
+
+    // Leads and partners follow the open city dashboard too.
+    const leads = useMemo(() => {
+        if (!rawLeads) return rawLeads;
+        return filterRecordsByCityScope(rawLeads, adminCityScope, currentUser);
+    }, [rawLeads, adminCityScope, currentUser]);
+
+    const partners = useMemo(() => {
+        if (!rawPartners) return rawPartners;
+        return rawPartners.filter((p) => partnerMatchesCityScope(p, adminCityScope, currentUser));
+    }, [rawPartners, adminCityScope, currentUser]);
 
     const properties = useMemo(() => {
         if (!rawProperties) return [];
@@ -562,14 +575,14 @@ const AdminHomePage: React.FC = () => {
         (requests || []).slice(0, 4).forEach(r => {
             events.push({
                 id: `req-${r.id}`,
-                title: `${isAr ? 'طلب جديد' : 'Request'}: ${r.type} (${r.status})`,
+                title: `${isAr ? 'طلب جديد' : 'New request'}: ${(t.adminDashboard as any)?.requestTypes?.[r.type] || r.type} (${REQUEST_STATUS_LABELS[String(r.status)]?.[isAr ? 'ar' : 'en'] || r.status})`,
                 time: r.createdAt || new Date().toISOString(),
                 domain: isAr ? 'طلبات' : 'Requests'
             });
         });
 
         return events.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()).slice(0, 6);
-    }, [properties, requests, isAr, language]);
+    }, [properties, requests, isAr, language, t]);
 
     const partnerName = (isAr && currentUser && 'nameAr' in currentUser ? (currentUser as any).nameAr : currentUser?.name) || currentUser?.email;
 
