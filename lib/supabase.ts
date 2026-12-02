@@ -1,4 +1,5 @@
-import { createClient } from '@neon/neon-js/supabase';
+import { NeonPostgrestClient, fetchWithToken } from '@neon/postgrest-js';
+import type { NeonAuth } from './neonAuthClient';
 
 /**
  * Database + auth client (Neon: Managed Better Auth + Data API).
@@ -49,20 +50,150 @@ export const resolveNeonUrls = (): { authUrl: string; dataApiUrl: string } => {
 
 const { authUrl, dataApiUrl } = resolveNeonUrls();
 
-export const supabase = createClient({
-    auth: { url: authUrl, allowAnonymous: true },
-    dataApi: { url: dataApiUrl },
-});
+/*
+ * Data reads need a short-lived token: a visitor's anonymous token, or the signed-in user's.
+ * The full auth client (Better Auth, ~160 KB) is only needed to sign in/up/out or to manage a
+ * live session, so it loads on demand. Anonymous visitors get their token with one small
+ * request and never download it. Once loaded, the full client is the only token source.
+ */
+let authPromise: Promise<NeonAuth> | null = null;
+let authReady: NeonAuth | null = null;
+
+export const loadAuth = (): Promise<NeonAuth> => {
+    if (!authPromise) {
+        authPromise = import('./neonAuthClient').then(({ createNeonAuth }) => {
+            authReady = createNeonAuth(authUrl);
+            return authReady;
+        });
+        authPromise.catch(() => {
+            authPromise = null;
+        });
+    }
+    return authPromise;
+};
+
+/** Whether this browser had a signed-in session when the page loaded (checked once). */
+let sessionProbe: Promise<'none' | 'user' | 'unknown'> | null = null;
+const probeSession = () => {
+    if (!sessionProbe) {
+        sessionProbe = fetch(`${authUrl}/get-session`, { credentials: 'include', headers: { accept: 'application/json' } })
+            .then(async (res) => {
+                if (!res.ok) return 'unknown' as const;
+                const body = await res.json().catch(() => null);
+                return body?.user ? ('user' as const) : ('none' as const);
+            })
+            .catch(() => 'unknown' as const);
+    }
+    return sessionProbe;
+};
+
+const jwtExpiryMs = (jwt: string): number => {
+    try {
+        const payload = JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return typeof payload.exp === 'number' ? payload.exp * 1000 : 0;
+    } catch {
+        return 0;
+    }
+};
+
+let anonToken: { token: string; expiresAt: number } | null = null;
+let anonInFlight: Promise<string | null> | null = null;
+const getAnonymousToken = (): Promise<string | null> => {
+    if (anonToken && Date.now() < anonToken.expiresAt - 30_000) return Promise.resolve(anonToken.token);
+    if (!anonInFlight) {
+        anonInFlight = fetch(`${authUrl}/token/anonymous`, { credentials: 'include', headers: { accept: 'application/json' } })
+            .then(async (res) => {
+                if (!res.ok) return null;
+                const body = await res.json().catch(() => null);
+                const token: string | undefined = body?.token;
+                if (!token) return null;
+                anonToken = { token, expiresAt: jwtExpiryMs(token) || Date.now() + 60_000 };
+                return token;
+            })
+            .catch(() => null)
+            .finally(() => {
+                anonInFlight = null;
+            });
+    }
+    return anonInFlight;
+};
+
+const getAccessToken = async (): Promise<string | null> => {
+    if (authReady) return authReady.getJWTToken();
+    const state = await probeSession();
+    // A signed-in user (or an unclear answer): use the full client, exactly as before.
+    if (state !== 'none') return (await loadAuth()).getJWTToken();
+    return getAnonymousToken();
+};
+
+type AuthApi = NeonAuth['adapter'];
 
 /**
- * Public marketplace reads. The session lives in a cookie shared by every client on the
- * page, so a separate "session-less" client is no longer meaningful; anonymous visitors
- * get a short-lived anonymous token automatically (allowAnonymous).
+ * `supabase.auth` with the same methods as before, backed by the on-demand client.
+ * getSession() answers "no session" for a visitor without loading anything; every other
+ * call (sign in/up/out, listeners, user updates) loads the full client first.
  */
-export const supabasePublic = createClient({
-    auth: { url: authUrl, allowAnonymous: true },
-    dataApi: { url: dataApiUrl },
-});
+const createLazyAuth = (): AuthApi => {
+    const target: Record<string | symbol, unknown> = {};
+    return new Proxy(target, {
+        get(obj, prop) {
+            // Tests replace methods by assignment; keep whatever was set directly.
+            if (prop in obj) return obj[prop];
+            if (prop === 'then') return undefined;
+            if (prop === 'getSession') {
+                return async (...args: unknown[]) => {
+                    if (!authReady && (await probeSession()) === 'none') {
+                        return { data: { session: null }, error: null };
+                    }
+                    const auth = await loadAuth();
+                    return (auth.adapter as any).getSession(...args);
+                };
+            }
+            if (prop === 'onAuthStateChange') {
+                return (...args: unknown[]) => {
+                    let inner: { unsubscribe: () => void } | null = null;
+                    let cancelled = false;
+                    loadAuth().then((auth) => {
+                        if (cancelled) return;
+                        inner = (auth.adapter as any).onAuthStateChange(...args)?.data?.subscription ?? null;
+                    }).catch(() => {});
+                    return {
+                        data: {
+                            subscription: {
+                                unsubscribe: () => {
+                                    cancelled = true;
+                                    inner?.unsubscribe();
+                                },
+                            },
+                        },
+                    };
+                };
+            }
+            return async (...args: unknown[]) => {
+                const auth = await loadAuth();
+                const fn = (auth.adapter as any)[prop];
+                if (typeof fn !== 'function') return fn;
+                return fn.apply(auth.adapter, args);
+            };
+        },
+    }) as unknown as AuthApi;
+};
+
+class NeonDataClient extends NeonPostgrestClient {
+    auth: AuthApi;
+    constructor() {
+        super({ dataApiUrl, options: { global: { fetch: fetchWithToken(getAccessToken) } } });
+        this.auth = createLazyAuth();
+    }
+}
+
+export const supabase = new NeonDataClient();
+
+/**
+ * Public marketplace reads. Same token source and session cookie as `supabase`; kept as its
+ * own instance so callers (and tests) can tell public reads apart.
+ */
+export const supabasePublic = new NeonDataClient();
 
 /**
  * Returns `candidate` only when it is a real database client. Service functions are often
