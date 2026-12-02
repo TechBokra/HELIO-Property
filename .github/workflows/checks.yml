@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
-      - name: Type check (app and server functions)
-        run: npx tsc --noEmit -p . && npx tsc -b tsconfig.node.json
+      - name: Type check (server functions first: the app reads their built types)
+        run: npx tsc -b tsconfig.node.json && npx tsc --noEmit -p .
       - name: Tests
         run: npm test
         env:
