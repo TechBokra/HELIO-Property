@@ -1,23 +1,22 @@
 
 import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import type { Lead, LeadStatus, Request, FinishingQuote } from '../../types';
-import { RequestType, Role } from '../../types';
+import type { LeadStatus } from '../../types';
+import { Role } from '../../types';
 import { useQuery } from '@tanstack/react-query';
 import { getAllLeads, updateLead } from '../../services/leads';
-import { ArrowLeftIcon, CalendarIcon, CheckCircleIcon, ClipboardDocumentListIcon, UserPlusIcon, BuildingIcon, BanknotesIcon, PlusIcon } from '../ui/Icons';
+import { ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckCircleIcon, ClipboardDocumentListIcon, UserPlusIcon, BuildingIcon, BanknotesIcon, PlusIcon } from '../ui/Icons';
 import ConversationThread from '../shared/ConversationThread';
 import { useLanguage } from '../shared/LanguageContext';
 import { useToast } from '../shared/ToastContext';
-import RequestPayloadViewer from './requests/RequestPayloadViewer';
+import { getAllPartnersForAdmin } from '../../services/partners';
+import { labelFor, LEAD_STATUS_LABELS } from '../../utils/finishingAdmin';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { useAuth } from '../auth/AuthContext';
 import { StatusBadge } from '../ui/StatusBadge';
 import DetailItem from '../shared/DetailItem';
 import { 
-    getFinishingPartners, 
-    PLATFORM_FINISHING_MANAGER_ID, 
     getQuotesByRequestId, 
     getFinishingRequestHistory, 
     recordFinishingRequestHistory,
@@ -31,10 +30,16 @@ import { resolvePropertyReferenceCode, resolveServiceReferenceCode } from '../..
 
 const AdminFinishingRequestDetailsPage: React.FC = () => {
     const { requestId } = useParams<{ requestId: string }>();
-    const { language, t: i18n } = useLanguage();
+    const { language } = useLanguage();
     const { showToast } = useToast();
     const { currentUser } = useAuth();
-    const t = i18n.adminDashboard.finishingManagement;
+    const isAr = language === 'ar';
+    const L = (ar: string, en: string) => (isAr ? ar : en);
+    const money = (n: number) => `${Number(n || 0).toLocaleString(isAr ? 'ar-EG' : 'en-EG')} ${L('ج.م', 'EGP')}`;
+    const CONTACT_TIME: Record<string, [string, string]> = {
+        morning: ['الصبح', 'Morning'], afternoon: ['بعد الضهر', 'Afternoon'], evening: ['بالليل', 'Evening'], anytime: ['أي وقت', 'Any time'],
+    };
+    const contactTimeLabel = (v?: string) => (v && CONTACT_TIME[v] ? L(CONTACT_TIME[v][0], CONTACT_TIME[v][1]) : v || '');
     
     const { data: allLeads, refetch: refetchLeads, isLoading } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
 
@@ -44,10 +49,13 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
     const [assignedPartnerId, setAssignedPartnerId] = useState<string>(lead?.partnerId || lead?.assignedTo || '');
     const [isAddQuoteOpen, setIsAddQuoteOpen] = useState(false);
 
-    const { data: finishingPartners = [] } = useQuery({
-        queryKey: ['finishingPartnersAdmin'],
-        queryFn: getFinishingPartners
-    });
+    // Only active finishing companies/engineers can take a finishing request.
+    const { data: allPartners = [] } = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
+    const finishingPartners = useMemo(
+        () => allPartners.filter((p) => p.type === 'finishing' && (p.status === 'active' || p.id === (lead?.assignedTo || lead?.partnerId))),
+        [allPartners, lead]
+    );
+    const partnerName = (id?: string) => (id ? allPartners.find((p) => p.id === id)?.name : undefined);
 
     const { data: quotes = [], refetch: refetchQuotes } = useQuery({
         queryKey: ['finishingQuotes', requestId],
@@ -83,20 +91,20 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
             await recordFinishingRequestHistory({
                 requestId: lead.id,
                 actionType: 'status_change',
-                changedBy: currentUser?.name || 'Platform Finishing Manager',
+                changedBy: currentUser?.name || L('إدارة المنصة', 'Platform admin'),
                 oldValue: oldStatus,
                 newValue: newStatus,
-                note: language === 'ar' ? `تحديث حالة الطلب إلى: ${newStatus}` : `Status updated to ${newStatus}`
+                note: L(`تحديث حالة الطلب إلى: ${labelFor(LEAD_STATUS_LABELS, newStatus, true)}`, `Status updated to ${labelFor(LEAD_STATUS_LABELS, newStatus, false)}`)
             });
             refetchHistory();
-            showToast('Status updated successfully', 'success');
+            showToast(L('تم تحديث حالة الطلب', 'Status updated'), 'success');
         }
     };
 
     const handleAssignPartner = async (newPartnerId: string) => {
         if (lead) {
-            const assignedPartner = finishingPartners.find(p => p.id === newPartnerId);
-            const partnerName = assignedPartner?.nameAr || assignedPartner?.name || 'Platform Finishing Manager';
+            if (!newPartnerId) return;
+            const assignedName = partnerName(newPartnerId) || L('شريك', 'Partner');
 
             await updateLead(lead.id, { 
                 partnerId: newPartnerId,
@@ -108,40 +116,34 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
             await recordFinishingRequestHistory({
                 requestId: lead.id,
                 actionType: 'partner_assigned',
-                changedBy: currentUser?.name || 'Platform Finishing Manager',
-                newValue: { partnerId: newPartnerId, partnerName },
-                note: language === 'ar' ? `تم إسناد الطلب للشريك المقاول: ${partnerName}` : `Request assigned to partner contractor: ${partnerName}`
+                changedBy: currentUser?.name || L('إدارة المنصة', 'Platform admin'),
+                newValue: { partnerId: newPartnerId, partnerName: assignedName },
+                note: L(`تم تحويل الطلب إلى: ${assignedName}`, `Request routed to: ${assignedName}`)
             });
             refetchHistory();
             showToast(language === 'ar' ? 'تم إسناد الطلب للشريك بنجاح' : 'Assigned partner updated successfully', 'success');
         }
     };
 
-    if (isLoading) return <div className="p-8 text-center">Loading details...</div>;
-    if (!lead) return <div className="p-8 text-center text-red-500">Request not found.</div>;
+    if (isLoading) return <div className="p-8 text-center text-gray-500">{L('جاري تحميل الطلب…', 'Loading request…')}</div>;
+    if (!lead) return (
+        <div className="p-8 text-center space-y-3">
+            <p className="text-red-600">{L('الطلب ده مش موجود أو خارج صلاحياتك.', 'Request not found or outside your access.')}</p>
+            <Link to="/admin/platform-finishing/requests" className="text-amber-600 hover:underline">{L('رجوع لطلبات التشطيب', 'Back to finishing requests')}</Link>
+        </div>
+    );
 
     // Extract package info if available (it's usually passed in payload for booked services)
     const tierDetails = (lead as any).tierDetails;
 
-    // Mock a Request object to reuse the PayloadViewer if needed, but we'll build custom UI too
-    const requestMock: Request = {
-        id: lead.id,
-        type: RequestType.LEAD,
-        status: lead.status as any,
-        createdAt: lead.createdAt,
-        updatedAt: lead.updatedAt,
-        requesterInfo: { name: lead.customerName, phone: lead.customerPhone },
-        payload: lead
-    };
-    
     const canManage = currentUser?.role === Role.SUPER_ADMIN || currentUser?.role === Role.PLATFORM_FINISHING_MANAGER;
 
     return (
         <div className="max-w-6xl mx-auto animate-fadeIn">
              <div className="flex justify-between items-center mb-6">
                  <Link to="/admin/platform-finishing/requests" className="inline-flex items-center gap-2 text-amber-600 hover:underline">
-                    <ArrowLeftIcon className="w-5 h-5" />
-                    Back to Finishing Requests
+                    {isAr ? <ArrowRightIcon className="w-5 h-5" /> : <ArrowLeftIcon className="w-5 h-5" />}
+                    {L('رجوع لطلبات التشطيب', 'Back to finishing requests')}
                 </Link>
                 <StatusBadge status={status} className="px-3 py-1 text-sm" />
              </div>
@@ -155,9 +157,8 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                 )}
             </div>
             <p className="text-gray-500 mb-6 flex flex-wrap items-center gap-3 text-sm">
-                <span className="font-mono">Request ID: {lead.id}</span>
-                {lead.serviceId && <span className="font-mono text-xs bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded">Service ID: {lead.serviceId}</span>}
-                {lead.tierId && <span className="font-mono text-xs bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded">Tier: {lead.tierId}</span>}
+                <span>{L('رقم الطلب', 'Request')}: <span className="font-mono" dir="ltr">{lead.id.slice(0, 8).toUpperCase()}</span></span>
+                <span>{L('اتقدّم', 'Submitted')}: {new Date(lead.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-GB')}</span>
             </p>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -183,7 +184,7 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                                             </p>
                                         </div>
                                         <p className="text-xs text-gray-500 font-mono mt-1">
-                                            Property ID: {lead.propertyId}
+                                            {L('رقم العقار', 'Property')}: {lead.propertyId.slice(0, 8).toUpperCase()}
                                         </p>
                                     </div>
                                     <Link 
@@ -201,21 +202,21 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                     {tierDetails && (
                         <Card className="border-l-4 border-l-amber-500 bg-amber-50/30 dark:bg-amber-900/10">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-lg text-amber-600">Selected Package Details</CardTitle>
+                                <CardTitle className="text-lg text-amber-600">{L('تفاصيل الباقة المختارة', 'Selected package')}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                     <div className="p-3 bg-white dark:bg-gray-800 rounded border border-amber-100 dark:border-amber-800/30">
-                                        <span className="text-xs text-gray-500 uppercase font-bold block mb-1">Unit Type</span>
+                                        <span className="text-xs text-gray-500 uppercase font-bold block mb-1">{L('نوع الوحدة', 'Unit type')}</span>
                                         <p className="font-semibold text-gray-900 dark:text-white">{tierDetails.unitType[language]}</p>
                                     </div>
                                     <div className="p-3 bg-white dark:bg-gray-800 rounded border border-amber-100 dark:border-amber-800/30">
-                                        <span className="text-xs text-gray-500 uppercase font-bold block mb-1">Scope/Area</span>
+                                        <span className="text-xs text-gray-500 uppercase font-bold block mb-1">{L('المساحة', 'Area')}</span>
                                         <p className="font-semibold text-gray-900 dark:text-white">{tierDetails.areaRange[language]}</p>
                                     </div>
                                     <div className="p-3 bg-white dark:bg-gray-800 rounded border border-amber-100 dark:border-amber-800/30">
-                                        <span className="text-xs text-gray-500 uppercase font-bold block mb-1">Estimated Price</span>
-                                        <p className="font-bold text-lg text-amber-600">{tierDetails.price.toLocaleString()} EGP</p>
+                                        <span className="text-xs text-gray-500 uppercase font-bold block mb-1">{L('السعر التقديري', 'Estimated price')}</span>
+                                        <p className="font-bold text-lg text-amber-600">{money(tierDetails.price)}</p>
                                     </div>
                                 </div>
                             </CardContent>
@@ -228,21 +229,21 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                             <div>
                                 <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                                     <BanknotesIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                                    {language === 'ar' ? 'مناقصة ومقايسات المقاولين المعتمدين' : 'Contractor Quotes & Tendering'}
+                                    {L('عروض الأسعار', 'Quotes')}
                                 </h3>
                                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                                    {language === 'ar'
-                                        ? 'مقارنة العروض المقدمة من شركات ومقاولي التشطيب والترسية المباشرة'
-                                        : 'Evaluate bids, compare timelines and warranties, and award the contract'}
+                                    {L('مقارنة العروض اللي الشركات بعتتها: السعر والمدة والضمان.', 'Compare price, timeline and warranty across quotes.')}
                                 </p>
                             </div>
                             {canManage && (
                                 <Button 
+                                    disabled={!assignedPartnerId}
+                                    title={!assignedPartnerId ? L('حوّل الطلب لشركة الأول', 'Route the request to a company first') : undefined}
                                     onClick={() => setIsAddQuoteOpen(true)}
                                     className="bg-amber-600 hover:bg-amber-700 text-white text-xs flex items-center gap-1.5 shadow-sm"
                                 >
                                     <PlusIcon className="w-4 h-4" />
-                                    {language === 'ar' ? 'إضافة عرض مقايسة جديد' : 'Submit Contractor Bid'}
+                                    {L('تسجيل عرض سعر من الشركة', 'Record a company quote')}
                                 </Button>
                             )}
                         </div>
@@ -275,10 +276,16 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
 
                     <Card>
                         <CardHeader className="border-b border-gray-100 dark:border-gray-700 pb-3">
-                            <CardTitle className="text-lg">Detailed Requirements</CardTitle>
+                            <CardTitle className="text-lg">{L('تفاصيل الطلب', 'Request details')}</CardTitle>
                         </CardHeader>
-                        <CardContent className="pt-4">
-                            <RequestPayloadViewer request={requestMock} />
+                        <CardContent className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <DetailItem label={L('الخدمة المطلوبة', 'Service')} value={lead.serviceTitle || '—'} />
+                            <DetailItem label={L('الشركة / المهندس', 'Company / engineer')} value={partnerName(lead.assignedTo || lead.partnerId) || L('لسه ماتحولش لشركة', 'Not routed yet')} />
+                            {(lead as any).propertyArea && <DetailItem label={L('المساحة', 'Area')} value={`${(lead as any).propertyArea} ${L('م²', 'm²')}`} />}
+                            {(lead as any).estimatedCost && <DetailItem label={L('الميزانية المتوقعة', 'Expected budget')} value={money((lead as any).estimatedCost)} />}
+                            {lead.categoryName && <DetailItem label={L('الفئة', 'Category')} value={lead.categoryName} />}
+                            {lead.contactTime && <DetailItem label={L('وقت التواصل المفضل', 'Preferred contact time')} value={contactTimeLabel(lead.contactTime)} />}
+                            {lead.customerNotes && <div className="sm:col-span-2"><DetailItem label={L('ملاحظات العميل', 'Client notes')} value={lead.customerNotes} /></div>}
                         </CardContent>
                     </Card>
 
@@ -287,7 +294,7 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
 
                     <Card>
                          <CardHeader className="border-b border-gray-100 dark:border-gray-700 pb-3 bg-gray-50 dark:bg-gray-800">
-                            <CardTitle className="text-lg">Communication History</CardTitle>
+                            <CardTitle className="text-lg">{L('المحادثة والملاحظات', 'Conversation & notes')}</CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
                             <ConversationThread lead={lead} onMessageSent={refetchLeads} requestId={lead.id} />
@@ -299,13 +306,14 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                      <Card>
                         <CardHeader className="border-b border-gray-100 dark:border-gray-700 pb-3">
                              <CardTitle className="text-lg flex items-center gap-2">
-                                <UserPlusIcon className="w-5 h-5 text-amber-500"/> Customer Info
+                                <UserPlusIcon className="w-5 h-5 text-amber-500"/> {L('بيانات العميل', 'Client')}
                              </CardTitle>
                         </CardHeader>
                         <CardContent className="pt-4 space-y-3 text-sm">
-                            <DetailItem label="Name" value={lead.customerName} />
-                            <DetailItem label="Phone" value={lead.customerPhone} className="font-mono" />
-                            {lead.contactTime && <DetailItem label="Preferred Time" value={lead.contactTime} />}
+                            <DetailItem label={L('الاسم', 'Name')} value={lead.customerName} />
+                            <DetailItem label={L('الموبايل', 'Phone')} value={<a href={`tel:${lead.customerPhone}`} dir="ltr" className="font-mono hover:text-amber-600">{lead.customerPhone}</a>} />
+                            {lead.customerEmail && <DetailItem label={L('الإيميل', 'Email')} value={lead.customerEmail} />}
+                            {lead.contactTime && <DetailItem label={L('وقت التواصل المفضل', 'Preferred time')} value={contactTimeLabel(lead.contactTime)} />}
                         </CardContent>
                     </Card>
 
@@ -314,31 +322,25 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                             <CardHeader className="pb-2 border-b border-gray-100 dark:border-gray-700">
                                 <CardTitle className="text-base font-bold flex items-center gap-2">
                                     <UserPlusIcon className="w-5 h-5 text-amber-500"/>
-                                    {language === 'ar' ? 'إسناد الطلب لشركة تشطيب' : 'Assign Contractor'}
+                                    {L('الشركة المسؤولة عن الطلب', 'Assigned company')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="pt-4 space-y-3">
                                 <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400">
-                                    {language === 'ar' ? 'المقاول / الشريك المسؤول' : 'Assigned Contractor'}
+                                    {L('الشركة / المهندس', 'Company / engineer')}
                                 </label>
                                 <select
                                     value={assignedPartnerId}
                                     onChange={e => handleAssignPartner(e.target.value)}
                                     className="w-full p-2.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm focus:ring-2 focus:ring-amber-500 outline-none"
                                 >
-                                    <option value={PLATFORM_FINISHING_MANAGER_ID}>
-                                        {language === 'ar' ? 'مدير تشطيبات المنصة (إشراف ومطابقة)' : 'Platform Finishing Manager (Triage & Review)'}
-                                    </option>
+                                    <option value="" disabled>{L('اختار شركة أو مهندس', 'Choose a company or engineer')}</option>
                                     {finishingPartners.map(p => (
-                                        <option key={p.id} value={p.id}>
-                                            {p.nameAr || p.name}
-                                        </option>
+                                        <option key={p.id} value={p.id}>{p.name}</option>
                                     ))}
                                 </select>
                                 <p className="text-[11px] text-gray-500 leading-normal">
-                                    {language === 'ar'
-                                        ? 'يتم توجيه المحادثات وبيانات المقايسة والتنفيذ لحساب المقاول المعتمد.'
-                                        : 'Communication, quote specifications, and execution are routed to this contractor.'}
+                                    {L('غيّر الشركة بس لو العميل طلب كده أو الشركة اعتذرت. الطلب والمحادثة بيروحوا لحساب الشركة الجديدة.', 'Change only if the client asks or the company declines. The request and conversation move to the new company.')}
                                 </p>
                             </CardContent>
                         </Card>
@@ -347,44 +349,44 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                     {canManage && (
                         <Card className="border-t-4 border-t-blue-500 sticky top-6">
                             <CardHeader className="pb-3">
-                                <CardTitle>Workflow Actions</CardTitle>
+                                <CardTitle>{L('حالة الطلب', 'Request status')}</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-3">
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Update Status</label>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">{L('غيّر الحالة', 'Change status')}</label>
                                 <select 
                                     value={status} 
                                     onChange={e => handleUpdateStatus(e.target.value as LeadStatus)} 
                                     className="w-full p-2.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
                                 >
-                                    {Object.entries(i18n.dashboard.leadStatus).map(([key, value]) => (
-                                        <option key={key} value={key}>{value as string}</option>
+                                    {Object.keys(LEAD_STATUS_LABELS).map((key) => (
+                                        <option key={key} value={key}>{labelFor(LEAD_STATUS_LABELS, key, isAr)}</option>
                                     ))}
                                 </select>
                                 
                                 <div className="pt-4 space-y-2 border-t border-gray-100 dark:border-gray-700">
                                     {status === 'new' && (
                                         <Button onClick={() => handleUpdateStatus('contacted')} className="w-full" variant="secondary">
-                                            Mark Contacted
+                                            {L('تم التواصل مع العميل', 'Mark contacted')}
                                         </Button>
                                     )}
                                     {status === 'contacted' && (
                                          <Button onClick={() => handleUpdateStatus('site-visit')} className="w-full bg-teal-600 hover:bg-teal-700 text-white">
-                                            <CalendarIcon className="w-4 h-4 mr-2"/> Schedule Site Visit
+                                            <CalendarIcon className="w-4 h-4 me-2"/> {L('اتحددت معاينة', 'Site visit scheduled')}
                                         </Button>
                                     )}
                                     {(status === 'site-visit' || status === 'contacted') && (
                                          <Button onClick={() => handleUpdateStatus('quoted')} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
-                                            <ClipboardDocumentListIcon className="w-4 h-4 mr-2"/> Send Quote
+                                            <ClipboardDocumentListIcon className="w-4 h-4 me-2"/> {L('اتبعت عرض سعر', 'Quote sent')}
                                         </Button>
                                     )}
                                     {status === 'quoted' && (
                                          <Button onClick={() => handleUpdateStatus('in-progress')} className="w-full bg-purple-600 hover:bg-purple-700 text-white">
-                                            Start Project
+                                            {L('بدأ التنفيذ', 'Execution started')}
                                         </Button>
                                     )}
                                      {status === 'in-progress' && (
                                          <Button onClick={() => handleUpdateStatus('completed')} className="w-full bg-green-600 hover:bg-green-700 text-white">
-                                            <CheckCircleIcon className="w-4 h-4 mr-2"/> Mark Complete
+                                            <CheckCircleIcon className="w-4 h-4 me-2"/> {L('اكتمل التنفيذ', 'Mark complete')}
                                         </Button>
                                     )}
                                 </div>
@@ -399,16 +401,8 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                     isOpen={isAddQuoteOpen}
                     onClose={() => setIsAddQuoteOpen(false)}
                     requestId={lead.id}
-                    partnerId={assignedPartnerId && assignedPartnerId !== PLATFORM_FINISHING_MANAGER_ID 
-                        ? assignedPartnerId 
-                        : (finishingPartners[0]?.id || PLATFORM_FINISHING_MANAGER_ID)}
-                    partnerName={
-                        finishingPartners.find(p => p.id === assignedPartnerId)?.nameAr ||
-                        finishingPartners.find(p => p.id === assignedPartnerId)?.name ||
-                        finishingPartners[0]?.nameAr ||
-                        finishingPartners[0]?.name ||
-                        'Platform Certified Partner'
-                    }
+                    partnerId={assignedPartnerId}
+                    partnerName={partnerName(assignedPartnerId) || ''}
                     propertyArea={(lead as any).propertyArea || (lead as any).area || 120}
                     onSuccess={() => {
                         refetchQuotes();

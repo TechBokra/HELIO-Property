@@ -214,9 +214,9 @@ export const adminNavLinks: NavLinkItem[] = [
     // --- 5. FINISHING & DECORATION ---
     {
         id: 'finishing_services',
-        name: t => t.adminDashboard?.nav?.platformFinishing || 'خدمات وباقات التشطيب',
-        labelEn: 'Finishing Services',
-        labelAr: 'خدمات وباقات التشطيب',
+        name: t => t.adminDashboard?.nav?.platformFinishing || 'إدارة التشطيبات',
+        labelEn: 'Finishing management',
+        labelAr: 'إدارة التشطيبات',
         href: '/admin/platform-finishing',
         icon: WrenchScrewdriverIcon,
         group: 'finishing_decoration',
@@ -516,6 +516,21 @@ export const getAdminGroupTitle = (group: AdminNavGroup | string, isArOrLang: bo
 /**
  * Derives breadcrumbs trail from route pathname and canonical navigation metadata
  */
+/** Words for sub-pages that are tabs inside a sidebar section (shown in the top bar). */
+const ADMIN_SEGMENT_LABELS: Record<string, { ar: string; en: string }> = {
+    plans: { ar: 'باقات الاشتراك', en: 'Plans' },
+    services: { ar: 'الخدمات والفئات', en: 'Services' },
+    quotes: { ar: 'عروض الأسعار', en: 'Quotes' },
+    requests: { ar: 'الطلبات', en: 'Requests' },
+    listings: { ar: 'العقارات المعروضة', en: 'Listings' },
+    portfolio: { ar: 'معرض الأعمال', en: 'Portfolio' },
+    categories: { ar: 'الفئات', en: 'Categories' },
+    settings: { ar: 'الإعدادات', en: 'Settings' },
+    analytics: { ar: 'التحليلات', en: 'Analytics' },
+    new: { ar: 'إضافة جديد', en: 'Add new' },
+    edit: { ar: 'تعديل', en: 'Edit' },
+};
+
 export const getAdminBreadcrumbs = (pathname: string, language: Language, t: any): BreadcrumbItem[] => {
     const isAr = language === 'ar';
     const crumbs: BreadcrumbItem[] = [
@@ -530,19 +545,24 @@ export const getAdminBreadcrumbs = (pathname: string, language: Language, t: any
         return crumbs;
     }
 
-    const activeItem = getActiveAdminNav(pathname);
+    let activeItem = getActiveAdminNav(pathname);
+    let tailLabel: string | null = null;
     if (!activeItem) {
-        // Fallback for custom unmapped subpaths
-        const segments = pathname.replace('/admin/', '').split('/').filter(Boolean);
-        segments.forEach((seg, index) => {
-            const isLast = index === segments.length - 1;
-            crumbs.push({
-                label: seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' '),
-                href: isLast ? undefined : `/admin/${segments.slice(0, index + 1).join('/')}`,
-                isCurrent: isLast,
-            });
-        });
-        return crumbs;
+        // Sub-tabs of an "exact" section (e.g. /admin/platform-finishing/plans): use the section,
+        // then name the tab in words instead of echoing the URL.
+        const parent = adminNavLinks
+            .filter((link) => link.href !== '/admin' && pathname.startsWith(link.href + '/'))
+            .sort((a, b) => b.href.length - a.href.length)[0];
+        const segments = pathname.replace(/^\/admin\/?/, '').split('/').filter(Boolean);
+        const last = segments[segments.length - 1] || '';
+        const known = ADMIN_SEGMENT_LABELS[last];
+        const isId = /^[0-9a-f-]{8,}$/i.test(last);
+        tailLabel = known ? (isAr ? known.ar : known.en) : isId ? (isAr ? 'التفاصيل' : 'Details') : (isAr ? 'صفحة فرعية' : 'Sub-page');
+        if (!parent) {
+            crumbs.push({ label: tailLabel, isCurrent: true });
+            return crumbs;
+        }
+        activeItem = parent;
     }
 
     // Add Group
@@ -562,6 +582,11 @@ export const getAdminBreadcrumbs = (pathname: string, language: Language, t: any
         href: isExactPage ? undefined : activeItem.href,
         isCurrent: isExactPage,
     });
+
+    if (tailLabel) {
+        crumbs.push({ label: tailLabel, isCurrent: true });
+        return crumbs;
+    }
 
     // Check for child action modifiers (e.g. /new, /edit/:id, /requests/:id)
     if (!isExactPage) {

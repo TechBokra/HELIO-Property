@@ -663,7 +663,13 @@ export const getQuotesByRequestId = async (requestId: string): Promise<Finishing
 
         if (!data) return [];
 
-    return data.map((q: any) => ({
+    return data.map(mapQuoteRow);
+    } catch {
+        return [];
+    }
+};
+
+const mapQuoteRow = (q: any): FinishingQuote => ({
         id: q.id,
         requestId: q.request_id,
         partnerId: q.partner_id,
@@ -679,10 +685,19 @@ export const getQuotesByRequestId = async (requestId: string): Promise<Finishing
         notes: q.notes,
         createdAt: q.created_at,
         updatedAt: q.updated_at
-    }));
-    } catch {
-        return [];
+});
+
+/** All quotes across finishing requests, newest first (admin oversight). */
+export const getAllFinishingQuotes = async (): Promise<FinishingQuote[]> => {
+    const { data, error } = await supabase
+        .from('finishing_quotes')
+        .select('*')
+        .order('created_at', { ascending: false });
+    if (error) {
+        console.warn('Could not load finishing quotes:', error.message);
+        throw error;
     }
+    return (data || []).map(mapQuoteRow);
 };
 
 export const submitFinishingQuote = async (

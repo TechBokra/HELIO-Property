@@ -6,6 +6,7 @@ import AdminFinishingDashboardPage from '../finishing/AdminFinishingDashboardPag
 import AdminFinishingProvidersPage from '../finishing/AdminFinishingProvidersPage';
 import FinishingRequestsManagement from '../finishing/FinishingRequestsManagement';
 import AdminPlansPage from '../AdminPlansPage';
+import AdminFinishingQuotesPage from '../finishing/AdminFinishingQuotesPage';
 
 const AdminPlatformFinishingPage: React.FC = () => {
     return (
@@ -13,6 +14,7 @@ const AdminPlatformFinishingPage: React.FC = () => {
             <Route element={<AdminFinishingLayout />}>
                 <Route index element={<AdminFinishingDashboardPage />} />
                 <Route path="requests" element={<FinishingRequestsManagement />} />
+                <Route path="quotes" element={<AdminFinishingQuotesPage />} />
                 <Route path="services" element={<AdminFinishingProvidersPage />} />
                 <Route path="plans" element={<AdminPlansPage availableCategories={['finishing']} />} />
             </Route>

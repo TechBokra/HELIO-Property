@@ -119,7 +119,7 @@ export const FinishingQuoteComparison: React.FC<FinishingQuoteComparisonProps> =
                 <div>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                         <BanknotesIcon className="w-5 h-5 text-amber-500" />
-                        {language === 'ar' ? 'مقارنة عروض ومقايسات المقاولين (Quote Comparison)' : 'Contractor Quotes & Bids'}
+                        {language === 'ar' ? 'مقارنة عروض الأسعار' : 'Contractor Quotes & Bids'}
                     </h3>
                     <p className="text-xs text-gray-500">
                         {language === 'ar'
@@ -181,7 +181,7 @@ export const FinishingQuoteComparison: React.FC<FinishingQuoteComparisonProps> =
                                         )}
                                     </div>
                                     <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">
-                                        {quote.totalPrice.toLocaleString(language)} <span className="text-xs font-normal text-gray-500">{quote.currency}</span>
+                                        {quote.totalPrice.toLocaleString(language)} <span className="text-xs font-normal text-gray-500">{language === 'ar' && (quote.currency || 'EGP') === 'EGP' ? 'ج.م' : quote.currency}</span>
                                     </p>
                                     <p className="text-[11px] text-gray-500 mt-0.5">
                                         {language === 'ar' 
@@ -234,7 +234,7 @@ export const FinishingQuoteComparison: React.FC<FinishingQuoteComparisonProps> =
                                                         {item.description[language] || item.description.en}
                                                     </span>
                                                     <span className="font-mono font-semibold text-gray-900 dark:text-white whitespace-nowrap">
-                                                        {item.amount.toLocaleString(language)} {quote.currency}
+                                                        {item.amount.toLocaleString(language)} {language === 'ar' && (quote.currency || 'EGP') === 'EGP' ? 'ج.م' : quote.currency}
                                                     </span>
                                                 </div>
                                             ))}

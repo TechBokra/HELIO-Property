@@ -41,7 +41,7 @@ export const admin = {
             "myRequests": "My Requests",
             "finishingRequests": "Finishing Requests",
             "decorationsRequests": "Decorations Requests",
-            "platformFinishing": "Platform Finishing",
+            "platformFinishing": "Finishing management",
             "platformDecorations": "Platform Decorations",
             "platformProperties": "Platform Properties",
             "contactRequests": "Contact Messages",

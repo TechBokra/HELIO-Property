@@ -5934,6 +5934,29 @@ async function runTests() {
         assert.strictEqual(finishingSvc.includes('projectsCompleted: 24'), false);
     });
 
+    await test('FN.1: Finishing oversight counts real partner-routed requests, not mock platform ids', async () => {
+        const { computeFinishingStats, getFinishingBucket, isFinishingLead, getLeadPartnerId } = await import('../utils/finishingAdmin');
+        const now = new Date('2026-12-02T12:00:00Z').getTime();
+        const leads: any[] = [
+            { id: 'a', serviceType: 'finishing', status: 'new', assignedTo: 'p1', createdAt: '2026-12-01T00:00:00Z' },
+            { id: 'b', serviceType: 'finishing', status: 'new', createdAt: '2026-11-20T00:00:00Z' },
+            { id: 'c', serviceType: 'finishing', status: 'quoted', partnerId: 'p2', createdAt: '2026-11-20T00:00:00Z' },
+            { id: 'd', serviceType: 'finishing', status: 'in-progress', assignedTo: 'p1', createdAt: '2026-11-01T00:00:00Z' },
+            { id: 'e', serviceType: 'property', status: 'new', createdAt: '2026-11-01T00:00:00Z' },
+        ];
+        const finishing = leads.filter(isFinishingLead);
+        assert.strictEqual(finishing.length, 4);
+        const stats = computeFinishingStats(finishing as any, now);
+        assert.strictEqual(stats.total, 4);
+        assert.strictEqual(stats.byBucket.new, 2);
+        assert.strictEqual(stats.byBucket.followUp, 1);
+        assert.strictEqual(stats.byBucket.execution, 1);
+        assert.strictEqual(stats.unassigned, 1);
+        assert.strictEqual(stats.staleNew, 1);
+        assert.strictEqual(getFinishingBucket('site-visit'), 'followUp');
+        assert.strictEqual(getLeadPartnerId({ partnerId: 'p2' } as any), 'p2');
+    });
+
     useAuthStore.setState({ currentUser: null, permissions: [] });
 
     console.log('\n======================================================');

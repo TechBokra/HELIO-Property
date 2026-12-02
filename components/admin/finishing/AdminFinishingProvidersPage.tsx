@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../shared/LanguageContext';
 import { useToast } from '../../shared/ToastContext';
 import { Button } from '../../ui/Button';
@@ -168,7 +169,11 @@ const AdminFinishingProvidersPage: React.FC = () => {
     const { showToast } = useToast();
     const queryClient = useQueryClient();
     const [view, setView] = useState<'services' | 'categories'>('services');
-    const [statusFilter, setStatusFilter] = useState<FinishingServiceApprovalStatus | 'all'>('pending');
+    const [searchParams] = useSearchParams();
+    // null = automatic: open on "pending" only when something is waiting, otherwise show everything.
+    const [statusChoice, setStatusFilter] = useState<FinishingServiceApprovalStatus | 'all' | null>(
+        (searchParams.get('status') as FinishingServiceApprovalStatus | 'all' | null) || null
+    );
     const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
     const categoriesQuery = useQuery({
@@ -218,6 +223,7 @@ const AdminFinishingProvidersPage: React.FC = () => {
         rows.forEach((r) => (c[r.service.approvalStatus] = (c[r.service.approvalStatus] || 0) + 1));
         return c;
     }, [rows]);
+    const statusFilter: FinishingServiceApprovalStatus | 'all' = statusChoice ?? ((counts.pending || 0) > 0 ? 'pending' : 'all');
     const filtered = rows.filter(
         (r) => (statusFilter === 'all' || r.service.approvalStatus === statusFilter) && (categoryFilter === 'all' || r.service.categoryId === categoryFilter)
     );

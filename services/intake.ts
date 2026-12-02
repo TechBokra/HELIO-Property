@@ -427,7 +427,7 @@ export const submitIntake = async (params: IntakeSubmissionParams): Promise<Inta
                 sender: 'system',
                 sender_id: 'intake_engine',
                 type: 'note',
-                content: `[INTAKE] Received via form "${formSlug || 'direct'}" (v${formDef?.version || 1}) from ${requesterName}. Assigned to ${assignedTo || 'Unassigned'}.`,
+                content: `وصل طلب جديد من ${requesterName}${formDef?.title?.ar ? ` عن طريق نموذج «${formDef.title.ar}»` : ''}. ${assignedTo ? 'اتحوّل تلقائيًا للجهة المختصة.' : 'لسه ماتحولش لحد.'}`,
                 created_at: new Date().toISOString(),
             });
     } catch (e) {

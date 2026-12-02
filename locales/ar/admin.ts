@@ -41,7 +41,7 @@ export const admin = {
             "myRequests": "طلباتي",
             "finishingRequests": "طلبات التشطيب",
             "decorationsRequests": "طلبات الديكور",
-            "platformFinishing": "تشطيبات المنصة",
+            "platformFinishing": "إدارة التشطيبات",
             "platformDecorations": "ديكورات المنصة",
             "platformProperties": "عقارات المنصة",
             "contactRequests": "رسائل التواصل",

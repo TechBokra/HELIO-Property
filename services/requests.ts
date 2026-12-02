@@ -342,7 +342,7 @@ export const addRequest = async (type: RequestType, data: Omit<Request, 'id' | '
             request_id: requestId,
             sender: 'system',
             type: 'note',
-            content: `[INTAKE] New ${type} received from ${data.requesterInfo.name}. Assigned to: ${dbPayload.assigned_to || 'Unassigned'}.`,
+            content: `وصل طلب جديد من ${data.requesterInfo.name}. ${dbPayload.assigned_to ? 'اتحوّل تلقائيًا للجهة المختصة.' : 'لسه ماتحولش لحد.'}`,
             created_at: new Date().toISOString()
         });
     } catch (e) {
