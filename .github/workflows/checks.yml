@@ -23,14 +23,14 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Type check (server functions first, the app reads their built types)
-        run: npx tsc -b tsconfig.node.json && npx tsc --noEmit -p .
+        run: ./scripts/ci-step.sh "Type check" sh -c "npx tsc -b tsconfig.node.json && npx tsc --noEmit -p ."
       - name: Tests
-        run: npm test
+        run: ./scripts/ci-step.sh "Tests" npm test
         env:
           TZ: UTC
       - name: Build
-        run: npx vite build
+        run: ./scripts/ci-step.sh "Build" npx vite build
       - name: First-load budget
-        run: npm run check:size
+        run: ./scripts/ci-step.sh "First-load budget" npm run check:size
       - name: Unused files and dependencies
-        run: npm run check:unused
+        run: ./scripts/ci-step.sh "Unused files and dependencies" npm run check:unused
