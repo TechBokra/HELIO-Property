@@ -362,3 +362,63 @@ export const useAuthStore = create<AuthState>()(
         }
     )
 );
+
+/**
+ * The roles page saves permissions and work scopes in the database; the code matrix above is
+ * only the default. Once a staff or partner account is signed in, apply the saved settings,
+ * and keep them applied when sign-in code later resets permissions to the defaults.
+ * (The database enforces access on its own; this keeps the dashboard in step with it.)
+ */
+let savedRolePermissions: Map<Role, Permission[]> | null = null;
+let loadingRoleConfig = false;
+
+const desiredPermissions = (user: Partner): Permission[] | null => {
+    const role = user.role as Role;
+    if (!savedRolePermissions || role === Role.CUSTOMER || role === Role.SUPER_ADMIN) return null;
+    const base = savedRolePermissions.get(role) || [];
+    const custom = Array.isArray(user.customPermissions) ? user.customPermissions : [];
+    return Array.from(new Set([...base, ...custom]));
+};
+
+const sameSet = (a: Permission[], b: Permission[]) =>
+    a.length === b.length && a.every((p) => b.includes(p));
+
+const reconcileRolePermissions = () => {
+    const { currentUser, permissions } = useAuthStore.getState();
+    if (!currentUser) return;
+    const desired = desiredPermissions(currentUser);
+    if (desired && !sameSet(desired, Array.isArray(permissions) ? permissions : [])) {
+        useAuthStore.setState({ permissions: desired });
+    }
+};
+
+const loadSavedRoleConfig = async () => {
+    const user = useAuthStore.getState().currentUser;
+    const role = user?.role as Role | undefined;
+    if (!user || !role || role === Role.CUSTOMER || role === Role.SUPER_ADMIN) return;
+    if (savedRolePermissions || loadingRoleConfig) return;
+    loadingRoleConfig = true;
+    try {
+        const { getRoleConfig } = await import('../services/permissions');
+        const config = await getRoleConfig();
+        if (!config.saved) return;
+        savedRolePermissions = config.permissions;
+        reconcileRolePermissions();
+        const current = useAuthStore.getState().currentUser;
+        if (current) useCityStore.getState().syncAdminScopeForUser(current);
+    } catch (e) {
+        console.warn('Could not load saved role settings; using defaults.', e);
+    } finally {
+        loadingRoleConfig = false;
+    }
+};
+
+useAuthStore.subscribe((state, prev) => {
+    if (!state.currentUser) return;
+    if (!savedRolePermissions) {
+        void loadSavedRoleConfig();
+    } else if (state.permissions !== prev.permissions || state.currentUser !== prev.currentUser) {
+        reconcileRolePermissions();
+    }
+});
+void loadSavedRoleConfig();

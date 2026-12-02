@@ -1,5 +1,20 @@
 import { Role, Permission, PartnerType } from '../types';
 
+/** Where a role works: one or more chosen cities, or every city. */
+export type RoleScope = 'city' | 'all';
+
+/** Roles whose scope is fixed and can't be changed from the roles page. */
+export const LOCKED_ROLE_SCOPES: Partial<Record<Role, RoleScope>> = {
+  [Role.SUPER_ADMIN]: 'all',
+  [Role.CITY_MANAGER]: 'city',
+};
+
+/** Roles where a work scope means nothing (customers browse every city). */
+export const ROLES_WITHOUT_SCOPE: Role[] = [Role.CUSTOMER];
+
+/** Default scope of every role. Today every account is limited to its own cities. */
+export const DEFAULT_ROLE_SCOPE: RoleScope = 'city';
+
 export const rolePermissions: Map<Role, Permission[]> = new Map([
   [
     Role.SUPER_ADMIN,
@@ -205,6 +220,42 @@ export const rolePermissions: Map<Role, Permission[]> = new Map([
       Permission.MANAGE_DECORATIONS_LEADS,
     ],
   ],
+  // City Manager: runs one city end to end (listings, projects, partners, requests, finishing
+  // and décor requests, reports). Platform-wide settings, roles, content and finance stay with
+  // the super admin.
+  [
+    Role.CITY_MANAGER,
+    [
+      Permission.VIEW_ADMIN_DASHBOARD,
+      Permission.VIEW_PROPERTIES,
+      Permission.MANAGE_ALL_PROPERTIES,
+      Permission.MANAGE_PLATFORM_PROPERTIES,
+      Permission.MANAGE_MARKET_PROPERTIES,
+      Permission.PUBLISH_PROPERTIES,
+      Permission.ARCHIVE_PROPERTIES,
+      Permission.VIEW_PROJECTS,
+      Permission.MANAGE_ALL_PROJECTS,
+      Permission.VIEW_PARTNERS,
+      Permission.VIEW_CUSTOMERS,
+      Permission.VIEW_LEADS,
+      Permission.MANAGE_LEADS,
+      Permission.ASSIGN_LEADS,
+      Permission.VIEW_REQUESTS,
+      Permission.MANAGE_REQUESTS,
+      Permission.ASSIGN_REQUESTS,
+      Permission.MANAGE_PLATFORM_PROPERTY_LEADS,
+      Permission.MANAGE_PROPERTY_REQUESTS,
+      Permission.MANAGE_PROPERTY_INQUIRIES,
+      Permission.MANAGE_CONTACT_REQUESTS,
+      Permission.VIEW_FINISHING,
+      Permission.MANAGE_PLATFORM_FINISHING_LEADS,
+      Permission.VIEW_DECORATIONS,
+      Permission.MANAGE_DECORATIONS_LEADS,
+      Permission.VIEW_ANALYTICS,
+      Permission.VIEW_REPORTS,
+      Permission.VIEW_USERS,
+    ],
+  ],
 ]);
 
 /**
@@ -240,6 +291,7 @@ export const mapPartnerTypeToRole = (type?: PartnerType | string, role?: string)
             case 'service_manager': return Role.SERVICE_MANAGER;
             case 'customer_relations_manager': return Role.CUSTOMER_RELATIONS_MANAGER;
             case 'listings_manager': return Role.LISTINGS_MANAGER;
+            case 'city_manager': return Role.CITY_MANAGER;
             case 'customer':
             case 'user':
             case 'client':
@@ -264,6 +316,7 @@ export const mapPartnerTypeToRole = (type?: PartnerType | string, role?: string)
         case 'service_manager': return Role.SERVICE_MANAGER;
         case 'customer_relations_manager': return Role.CUSTOMER_RELATIONS_MANAGER;
         case 'listings_manager': return Role.LISTINGS_MANAGER;
+        case 'city_manager': return Role.CITY_MANAGER;
         case 'customer':
         case 'individual':
         default:

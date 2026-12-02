@@ -88,7 +88,8 @@ export const admin = {
             "content_manager": "مدير المحتوى",
             "service_manager": "مدير الخدمات",
             "customer_relations_manager": "مدير علاقات العملاء",
-            "listings_manager": "مدير القوائم"
+            "listings_manager": "مدير القوائم",
+            "city_manager": "مدير المدينة"
         },
         "partnerStatuses": {
             "active": "نشط",
@@ -225,7 +226,8 @@ export const admin = {
             "CONTENT_MANAGER": "إدارة المحتوى.",
             "SERVICE_MANAGER": "مدير الخدمات.",
             "CUSTOMER_RELATIONS_MANAGER": "علاقات العملاء.",
-            "LISTINGS_MANAGER": "مدير القوائم."
+            "LISTINGS_MANAGER": "مدير القوائم.",
+            "CITY_MANAGER": "مدير مدينة: يدير مدينة واحدة بالكامل."
         },
         "adminRequests": {
             "partnerRequestsTitle": "طلبات الشراكة",

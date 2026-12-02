@@ -17,6 +17,9 @@ import { useAuth } from '../../auth/AuthContext';
 import { Permission, Role } from '../../../types';
 import { PasswordManagementModal } from './PasswordManagementModal';
 import { useCityStore } from '../../../store/useCityStore';
+import { getRoleConfig } from '../../../services/permissions';
+import { mapPartnerTypeToRole } from '../../../data/permissions';
+import { resolveRoleScope, roleHasScope } from '../../../utils/roleScopes';
 
 interface UserFormData {
     nameAr: string;
@@ -53,7 +56,24 @@ const AdminUserFormPage: React.FC = () => {
     const isActorSuperAdmin = currentUser?.role === Role.SUPER_ADMIN;
     const cannotModifyTarget = isEdit && isTargetSuperAdmin && !isActorSuperAdmin;
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<UserFormData>();
+    const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<UserFormData>();
+
+    // The role decides where the account works: every city, chosen cities, or (city manager)
+    // exactly one city. Scopes come from the roles page.
+    const { data: roleConfig } = useQuery({ queryKey: ['rolePermissions'], queryFn: () => getRoleConfig() });
+    const selectedType = watch('type');
+    const selectedRole = mapPartnerTypeToRole(selectedType, selectedType);
+    const roleScope = selectedRole === Role.SUPER_ADMIN ? 'all' : resolveRoleScope(selectedRole, roleConfig?.scopes);
+    const isSingleCityRole = selectedRole === Role.CITY_MANAGER;
+    const showCityPicker = roleHasScope(selectedRole) && roleScope === 'city';
+
+    /** Cities saved on the account, following the role's scope. */
+    const citiesForRole = (): string[] => {
+        if (roleScope === 'all' || !roleHasScope(selectedRole)) return ['*'];
+        const chosen = selectedCities.filter((c) => c !== '*');
+        if (isSingleCityRole) return [chosen[0] || 'heliopolis'];
+        return chosen.length > 0 ? chosen : ['heliopolis'];
+    };
 
     useEffect(() => {
         if (userToEdit) {
@@ -76,8 +96,8 @@ const AdminUserFormPage: React.FC = () => {
     }, [userToEdit, reset]);
 
     const toggleAllowedCity = (cityId: string) => {
-        if (cityId === '*') {
-            setSelectedCities(prev => prev.includes('*') ? ['heliopolis'] : ['*']);
+        if (isSingleCityRole) {
+            setSelectedCities([cityId]);
             return;
         }
         setSelectedCities(prev => {
@@ -97,7 +117,7 @@ const AdminUserFormPage: React.FC = () => {
             email: data.email,
             password: data.password,
             type: data.type,
-            allowedCities: selectedCities
+            allowedCities: citiesForRole()
         }),
         onSuccess: () => {
             showToast(at('User added successfully!'), 'success');
@@ -115,7 +135,7 @@ const AdminUserFormPage: React.FC = () => {
                 nameAr: data.updates.nameAr,
                 type: data.updates.type,
                 status: data.updates.status,
-                allowedCities: selectedCities
+                allowedCities: citiesForRole()
             });
             // A new password goes to the auth service; the profile row has no password.
             if (data.updates.password) {
@@ -237,41 +257,37 @@ const AdminUserFormPage: React.FC = () => {
                             </div>
                         </div>
 
-                        {/* Multi-City Authorized Portals Section */}
+                        {/* Work scope: follows the role (roles page) */}
+                        {!showCityPicker ? (
+                            <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700">
+                                <p className="text-sm font-bold text-gray-900 dark:text-white">
+                                    {isAr ? 'نطاق العمل: كل المدن' : 'Work scope: all cities'}
+                                </p>
+                                <p className="text-xs text-gray-500 mt-0.5">
+                                    {isAr
+                                        ? 'الدور ده متضبط إنه يشتغل على كل المدن من صفحة الأدوار والصلاحيات.'
+                                        : 'This role is set to work across every city on the roles page.'}
+                                </p>
+                            </div>
+                        ) : (
                         <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3">
                             <div>
                                 <label className="block text-sm font-bold text-gray-900 dark:text-white">
-                                    {isAr ? 'المدن والبوابات الفرعية المصرح بإدارتها' : 'Authorized City Subdomain Portals'}
+                                    {isSingleCityRole
+                                        ? (isAr ? 'المدينة اللي هيديرها' : 'City to manage')
+                                        : (isAr ? 'المدن اللي يشتغل عليها' : 'Cities this account works in')}
                                 </label>
                                 <p className="text-xs text-gray-500 mt-0.5">
-                                    {isAr
-                                        ? 'حدد المدن التي يحق لهذا المدير أو الموظف الوصول لبياناتها وإدارتها عبر النطاقات الفرعية'
-                                        : 'Select which city portals this manager account is authorized to access and administer'}
+                                    {isSingleCityRole
+                                        ? (isAr ? 'مدير المدينة مربوط بمدينة واحدة، ويشوف ويدير بياناتها بس.' : 'A city manager is tied to one city and only sees and manages its data.')
+                                        : (isAr ? 'الحساب هيشوف ويدير بيانات المدن المحددة بس. لو عايزه على كل المدن غيّر نطاق الدور من صفحة الأدوار.' : 'The account sees and manages only these cities. To cover every city, change the role\'s scope on the roles page.')}
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <label className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                                    selectedCities.includes('*')
-                                        ? 'bg-amber-50 border-amber-400 text-amber-950 dark:bg-amber-900/30 dark:border-amber-500 dark:text-white'
-                                        : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700'
-                                }`}>
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedCities.includes('*')}
-                                        onChange={() => toggleAllowedCity('*')}
-                                        className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
-                                    />
-                                    <div>
-                                        <span className="text-xs font-extrabold block">
-                                            {isAr ? 'كل المدن (صلاحية شاملة *)' : 'All Cities (Global Access *)'}
-                                        </span>
-                                        <span className="text-[11px] text-gray-500 font-mono">*.only-property.com</span>
-                                    </div>
-                                </label>
-
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role={isSingleCityRole ? 'radiogroup' : undefined}>
                                 {cities.map(city => {
-                                    const isChecked = selectedCities.includes('*') || selectedCities.includes(city.id);
+                                    const chosen = selectedCities.filter((c) => c !== '*');
+                                    const isChecked = isSingleCityRole ? (chosen[0] || 'heliopolis') === city.id : chosen.includes(city.id);
                                     return (
                                         <label
                                             key={city.id}
@@ -282,11 +298,11 @@ const AdminUserFormPage: React.FC = () => {
                                             }`}
                                         >
                                             <input
-                                                type="checkbox"
+                                                type={isSingleCityRole ? 'radio' : 'checkbox'}
+                                                name={isSingleCityRole ? 'managed-city' : undefined}
                                                 checked={isChecked}
-                                                disabled={selectedCities.includes('*')}
                                                 onChange={() => toggleAllowedCity(city.id)}
-                                                className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 disabled:opacity-50"
+                                                className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
                                             />
                                             <div>
                                                 <span className="text-xs font-bold block">{city.name[language]}</span>
@@ -297,6 +313,7 @@ const AdminUserFormPage: React.FC = () => {
                                 })}
                             </div>
                         </div>
+                        )}
 
                         {isEdit && canManageCredentials && userToEdit && (
                             <div className="p-4 bg-amber-50 dark:bg-amber-950/20 rounded-xl border border-amber-200 dark:border-amber-800/50 flex flex-wrap items-center justify-between gap-4">

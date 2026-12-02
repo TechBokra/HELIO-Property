@@ -1,8 +1,11 @@
 import { Role, type AdminPartner, type CityPortalConfig, type Partner } from '../types';
+import { isAllCitiesRole } from './roleScopes';
 
 export const resolveLegacyAllowedCities = (user?: Partial<Partner> | Partial<AdminPartner> | null): string[] => {
     if (!user) return ['heliopolis'];
     if (user.role === Role.SUPER_ADMIN) return ['*'];
+    // Roles set to "every city" on the roles page work everywhere, whatever the account stores.
+    if (isAllCitiesRole(user.role)) return ['*'];
 
     const explicit: string[] = Array.isArray(user.allowedCities)
         ? user.allowedCities.map((c: any) => String(c).trim()).filter(Boolean)
