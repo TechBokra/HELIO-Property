@@ -1,3 +1,4 @@
+import { findCityAccount } from '../utils/cityAccounts';
 import { supabase, resolveDbClient } from '../lib/supabase';
 import { getAllRequests, getRequestById, updateRequest, deleteRequest, addRequest } from './requests';
 import {
@@ -132,6 +133,9 @@ export const approvePropertyListingRequest = async (
         // approval publishes it for its requested period (scheduled if the start is later).
         // Older requests without an owner title still become drafts for staff to complete.
         const isCompleteListing = !mapped.title.ar.startsWith('[مسودة]');
+        // Owner listings are published under Only Helio's account for the listing's city.
+        const cityAccount = findCityAccount(options?.partners || [], mapped.cityId);
+        if (cityAccount) mapped.partnerId = cityAccount.id;
         const draftInput = isCompleteListing
             ? { ...mapped, listingStatus: 'active' as const, publicationStatus: 'published' as const }
             : mapped;

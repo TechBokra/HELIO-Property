@@ -62,7 +62,7 @@ const Footer: FC = () => {
                         </Link>
                         <p className="text-gray-500 text-sm leading-relaxed max-w-sm">{contentLang.description || 'Loading description...'}</p>
                         
-                        {content.social && (
+                        {content.social && Object.values(content.social).some((v: any) => typeof v === 'string' && v.trim() && v.trim() !== '#') && (
                             <div className={`flex space-x-4 ${language === 'ar' ? 'space-x-reverse' : ''}`}>
                                 <SocialLink href={content.social.facebook}><FacebookIcon className="h-5 w-5" /></SocialLink>
                                 <SocialLink href={content.social.twitter}><TwitterIcon className="h-5 w-5" /></SocialLink>

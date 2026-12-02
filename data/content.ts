@@ -297,15 +297,15 @@ export let siteContentData: SiteContent = {
           hours: 'Sat - Thu: 9 AM - 5 PM'
       },
       email: 'info@onlyhelio.com',
-      phone: '01000000000',
+      phone: '01111606577',
       isWhatsAppOnly: false,
       copyright: { ar: 'جميع الحقوق محفوظة 2024', en: 'All rights reserved 2024' },
       feedbackText: { ar: 'أرسل ملاحظاتك', en: 'Send Feedback' },
       social: {
-          facebook: 'https://facebook.com',
-          twitter: 'https://twitter.com',
-          instagram: 'https://instagram.com',
-          linkedin: 'https://linkedin.com'
+          facebook: '',
+          twitter: '',
+          instagram: '',
+          linkedin: ''
       }
   },
   finishingServices: [
