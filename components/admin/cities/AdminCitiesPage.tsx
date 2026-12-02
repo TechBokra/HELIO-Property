@@ -270,17 +270,17 @@ const AdminCitiesPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-6">
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-widest text-amber-600 mb-1">
-                        {ROOT_HUB_DOMAIN} · MULTI-CITY CONTROL PLANE
+                        {ROOT_HUB_DOMAIN} · {isAr ? 'إدارة المدن' : 'Multi-city control'}
                     </p>
                     <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
                         {isAr
-                            ? 'إدارة المدن والمواقع الفرعية (Subdomains)'
+                            ? 'إدارة المدن والمواقع الفرعية'
                             : 'Multi-City & Subdomain Portals Governance'}
                     </h1>
                     <p className="text-sm text-gray-600 mt-1">
                         {isAr
-                            ? 'تحكم مركزي في البوابة الأم (Only Property) والمواقع الفرعية المتخصصة لكل مدينة مع الحفظ الدائم في Supabase وعزل البيانات عبر city_id.'
-                            : 'Centralized control plane for the Only Property root hub and persistent city subdomain portals stored in Supabase.'}
+                            ? 'تحكم في الموقع الرئيسي وموقع كل مدينة. بيانات كل مدينة منفصلة عن التانية.'
+                            : 'Control the main site and each city site. Each city\'s data is kept separate.'}
                     </p>
                 </div>
 
@@ -293,7 +293,7 @@ const AdminCitiesPage: React.FC = () => {
                         }}
                         className="px-4 py-2.5 rounded-lg border border-gray-300 bg-white text-gray-800 hover:border-amber-500 text-xs sm:text-sm font-semibold transition-colors"
                     >
-                        {isAr ? 'معاينة البوابة الأم (Only Property)' : 'Preview Root Hub'}
+                        {isAr ? 'معاينة البوابة الأم' : 'Preview Root Hub'}
                     </button>
                     {canManageCities && (
                         <button
@@ -532,8 +532,8 @@ const AdminCitiesPage: React.FC = () => {
                         </h3>
                         <p className="text-xs text-gray-500 mb-4">
                             {isAr
-                                ? 'يتم حفظ المدينة مباشرة في جدول cities في Supabase مع عزل كامل لبياناتها.'
-                                : 'Saved persistently to the Supabase cities registry with isolated city_id data.'}
+                                ? 'المدينة بتتحفظ في قاعدة البيانات وبياناتها منفصلة عن باقي المدن.'
+                                : 'Saved to the database with its data kept separate from other cities.'}
                         </p>
 
                         {formError && (
@@ -545,7 +545,7 @@ const AdminCitiesPage: React.FC = () => {
                         <form onSubmit={handleCreateCity} className="space-y-4">
                             <div>
                                 <label className="block text-xs font-semibold text-gray-700 mb-1">
-                                    {isAr ? 'معرف النطاق الفرعي (Subdomain Slug)' : 'Subdomain Slug (e.g. madinaty, obour)'}
+                                    {isAr ? 'معرف النطاق الفرعي' : 'Subdomain Slug (e.g. madinaty, obour)'}
                                 </label>
                                 <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
                                     <input

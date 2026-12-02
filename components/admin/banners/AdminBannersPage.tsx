@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import type { Banner } from '../../../types';
 import { PhotoIcon } from '../../ui/Icons';
@@ -95,7 +96,7 @@ const AdminBannersPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                     {loading ? (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8">Loading banners...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center p-8">{at('Loading banners...')}</TableCell></TableRow>
                     ) : items.length > 0 ? (
                         items.map(banner => (
                             <TableRow key={banner.id}>
@@ -131,7 +132,7 @@ const AdminBannersPage: React.FC = () => {
                             </TableRow>
                         ))
                     ) : (
-                        <TableRow><TableCell colSpan={5} className="text-center p-12 text-gray-500">No banners found.</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center p-12 text-gray-500">{at('No banners found.')}</TableCell></TableRow>
                     )}
                 </TableBody>
             </Table>
@@ -175,7 +176,7 @@ const AdminBannersPage: React.FC = () => {
                     isOpen={!!bannerToDelete}
                     onClose={() => setBannerToDelete(null)}
                     onConfirm={handleDelete}
-                    title="Delete Banner"
+                    title={at('Delete Banner')}
                     message={t_banners.confirmDelete}
                     confirmText="Delete"
                 />
@@ -184,7 +185,7 @@ const AdminBannersPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{t_banners.title}</h1>
-                    <p className="text-gray-500 dark:text-gray-400">Create and manage advertising banners across the site.</p>
+                    <p className="text-gray-500 dark:text-gray-400">{at('Create and manage advertising banners across the site.')}</p>
                 </div>
                 <Link to="/admin/banners/new">
                     <Button className="flex items-center gap-2">
@@ -198,7 +199,7 @@ const AdminBannersPage: React.FC = () => {
                 items={paginatedBanners}
                 renderTable={renderTable}
                 renderCard={renderCard}
-                emptyState={<div className="text-center p-12 text-gray-500">No banners found.</div>}
+                emptyState={<div className="text-center p-12 text-gray-500">{at('No banners found.')}</div>}
             />
 
             <div className="mt-4">

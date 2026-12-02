@@ -297,7 +297,7 @@ const AdminHomePage: React.FC = () => {
                     id: 'leads-unassigned',
                     domain: 'leads',
                     domainLabel: isAr ? 'المبيعات' : 'Commercial',
-                    title: isAr ? 'عملاء محتملين غير معينين (Leads)' : 'Unassigned or New Leads',
+                    title: isAr ? 'عملاء محتملين غير معينين' : 'Unassigned or New Leads',
                     count: targetCount,
                     explanation: isAr 
                         ? `${targetCount} عميل محتمل بانتظار التوزيع والمتابعة`

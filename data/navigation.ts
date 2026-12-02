@@ -425,16 +425,6 @@ export const adminNavLinks: NavLinkItem[] = [
         permission: Permission.VIEW_SETTINGS,
     },
     {
-        id: 'system_integrations',
-        name: t => t.adminDashboard?.nav?.externalSettings || 'الربط الخارجي والمفاتيح',
-        labelEn: 'Integrations',
-        labelAr: 'الربط الخارجي والمفاتيح',
-        href: '/admin/external-settings',
-        icon: LinkIcon,
-        group: 'system',
-        permission: Permission.MANAGE_SETTINGS,
-    },
-    {
         id: 'system_test_data',
         name: () => 'بيانات الاختبار',
         labelEn: 'Test data',

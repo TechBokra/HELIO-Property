@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import { useFieldArray, UseFormReturn } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -41,32 +42,32 @@ const ContentHeroPage: React.FC = () => {
                             <SparklesIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
                         <div>
-                            <CardTitle>Main Text Content</CardTitle>
-                            <p className="text-sm text-gray-500 mt-1">Edit the headline and subtitle displayed over the slider.</p>
+                            <CardTitle>{at('Main Text Content')}</CardTitle>
+                            <p className="text-sm text-gray-500 mt-1">{at('Edit the headline and subtitle displayed over the slider.')}</p>
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-4">
-                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">Arabic Content</h4>
+                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('Arabic Content')}</h4>
                         <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">Headline</label>
+                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">{at('Headline')}</label>
                             <Input {...register('hero.ar.title')} className="font-bold text-lg" dir="rtl" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">Subtitle</label>
+                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">{at('Subtitle')}</label>
                             <Textarea {...register('hero.ar.subtitle')} rows={4} dir="rtl" />
                         </div>
                     </div>
                     
                     <div className="space-y-4">
-                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">English Content</h4>
+                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('English Content')}</h4>
                          <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">Headline</label>
+                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">{at('Headline')}</label>
                             <Input {...register('hero.en.title')} className="font-bold text-lg" dir="ltr" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">Subtitle</label>
+                            <label className="block text-sm font-medium mb-1 text-gray-600 dark:text-gray-400">{at('Subtitle')}</label>
                             <Textarea {...register('hero.en.subtitle')} rows={4} dir="ltr" />
                         </div>
                     </div>
@@ -74,7 +75,7 @@ const ContentHeroPage: React.FC = () => {
                     <div className="lg:col-span-2 pt-4 border-t border-gray-100 dark:border-gray-700 grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 space-y-3">
                             <div className="flex items-center justify-between">
-                                <h5 className="font-semibold text-sm text-gray-800 dark:text-gray-200">Primary CTA Button</h5>
+                                <h5 className="font-semibold text-sm text-gray-800 dark:text-gray-200">{at('Primary CTA Button')}</h5>
                                 <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -82,28 +83,28 @@ const ContentHeroPage: React.FC = () => {
                                         onChange={(e) => setValue('hero.primaryButton.visible', e.target.checked, { shouldDirty: true })}
                                         className="rounded border-gray-300 text-amber-500 focus:ring-amber-500"
                                     />
-                                    <span>Visible</span>
+                                    <span>{at('Visible')}</span>
                                 </label>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Text (AR)</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Text (AR)')}</label>
                                     <Input {...register('hero.primaryButton.text.ar')} dir="rtl" />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Text (EN)</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Text (EN)')}</label>
                                     <Input {...register('hero.primaryButton.text.en')} dir="ltr" />
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-xs font-medium mb-1 text-gray-500">Target Route / URL</label>
+                                <label className="block text-xs font-medium mb-1 text-gray-500">{at('Target Route / URL')}</label>
                                 <Input {...register('hero.primaryButton.link')} dir="ltr" className="font-mono text-sm" placeholder="/properties" />
                             </div>
                         </div>
 
                         <div className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 space-y-3">
                             <div className="flex items-center justify-between">
-                                <h5 className="font-semibold text-sm text-gray-800 dark:text-gray-200">Secondary CTA Button</h5>
+                                <h5 className="font-semibold text-sm text-gray-800 dark:text-gray-200">{at('Secondary CTA Button')}</h5>
                                 <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -111,21 +112,21 @@ const ContentHeroPage: React.FC = () => {
                                         onChange={(e) => setValue('hero.secondaryButton.visible', e.target.checked, { shouldDirty: true })}
                                         className="rounded border-gray-300 text-amber-500 focus:ring-amber-500"
                                     />
-                                    <span>Visible</span>
+                                    <span>{at('Visible')}</span>
                                 </label>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Text (AR)</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Text (AR)')}</label>
                                     <Input {...register('hero.secondaryButton.text.ar')} dir="rtl" />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium mb-1 text-gray-500">Text (EN)</label>
+                                    <label className="block text-xs font-medium mb-1 text-gray-500">{at('Text (EN)')}</label>
                                     <Input {...register('hero.secondaryButton.text.en')} dir="ltr" />
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-xs font-medium mb-1 text-gray-500">Target Route / URL</label>
+                                <label className="block text-xs font-medium mb-1 text-gray-500">{at('Target Route / URL')}</label>
                                 <Input {...register('hero.secondaryButton.link')} dir="ltr" className="font-mono text-sm" placeholder="/contact" />
                             </div>
                         </div>
@@ -142,7 +143,7 @@ const ContentHeroPage: React.FC = () => {
                                 <PhotoIcon className="w-6 h-6 text-blue-600 dark:text-blue-500" />
                             </div>
                             <div>
-                                <CardTitle>Background Slider Images</CardTitle>
+                                <CardTitle>{at('Background Slider Images')}</CardTitle>
                                 <p className="text-sm text-gray-500 mt-1">Manage the rotating background images. Upload high-quality images for best results.</p>
                             </div>
                         </div>
@@ -150,7 +151,7 @@ const ContentHeroPage: React.FC = () => {
                             type="button" 
                             onClick={() => append({ src: '', alt: { ar: '', en: '' } })}
                         >
-                            Add New Slide
+                            {at('Add New Slide')}
                         </Button>
                     </div>
                 </CardHeader>
@@ -173,7 +174,7 @@ const ContentHeroPage: React.FC = () => {
                                             className="w-full h-full object-cover"
                                         />
                                         <label className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity text-white font-semibold text-sm">
-                                            Change Image
+                                            {at('Change Image')}
                                             <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileChange(e, index)} />
                                         </label>
                                     </div>
@@ -182,12 +183,12 @@ const ContentHeroPage: React.FC = () => {
                                 
                                 <div className="flex-grow grid grid-cols-1 gap-4">
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Alt Text (Arabic) - For Accessibility</label>
+                                        <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{at('Alt Text (Arabic) - For Accessibility')}</label>
                                         <Input {...register(`hero.images.${index}.alt.ar`)} placeholder="وصف الصورة" dir="rtl" />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Alt Text (English) - For Accessibility</label>
-                                        <Input {...register(`hero.images.${index}.alt.en`)} placeholder="Image description" dir="ltr" />
+                                        <label className="block text-xs font-bold text-gray-500 uppercase mb-1">{at('Alt Text (English) - For Accessibility')}</label>
+                                        <Input {...register(`hero.images.${index}.alt.en`)} placeholder={at('Image description')} dir="ltr" />
                                     </div>
                                 </div>
                             </div>
@@ -196,8 +197,8 @@ const ContentHeroPage: React.FC = () => {
                     {fields.length === 0 && (
                         <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl">
                             <PhotoIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                            <p className="text-gray-500">No images added yet.</p>
-                            <Button type="button" variant="link" onClick={() => append({ src: '', alt: { ar: '', en: '' } })}>Add your first image</Button>
+                            <p className="text-gray-500">{at('No images added yet.')}</p>
+                            <Button type="button" variant="link" onClick={() => append({ src: '', alt: { ar: '', en: '' } })}>{at('Add your first image')}</Button>
                         </div>
                     )}
                 </CardContent>

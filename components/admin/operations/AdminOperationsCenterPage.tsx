@@ -39,6 +39,16 @@ import { formatRequestReference } from '../../../utils/requestReference';
 const AdminOperationsCenterPage: React.FC = () => {
     const { language } = useLanguage();
     const isAr = language === 'ar';
+    const OP_STATUS_LABEL: Record<string, [string, string]> = {
+        NEW: ['جديد', 'New'], ASSIGNED: ['متحوّل', 'Assigned'], IN_PROGRESS: ['قيد المعالجة', 'In progress'],
+        WAITING: ['مستني رد', 'Waiting'], RESOLVED: ['اتحل', 'Resolved'], CLOSED: ['مقفول', 'Closed'], REJECTED: ['مرفوض', 'Rejected'],
+    };
+    const formatAge = (h: number) => {
+        if (h < 1) return isAr ? 'دلوقتي' : 'just now';
+        if (h < 24) return isAr ? `من ${h} ساعة` : `${h}h ago`;
+        const d = Math.floor(h / 24);
+        return isAr ? (d === 1 ? 'من يوم' : d === 2 ? 'من يومين' : `من ${d} أيام`) : `${d}d ago`;
+    };
     const { currentUser, hasPermission } = useAuth();
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -197,9 +207,6 @@ const AdminOperationsCenterPage: React.FC = () => {
                         <h1 className="text-xl sm:text-2xl font-black text-gray-900">
                             {isAr ? 'مركز العمليات والطلبات الموحد' : 'Unified Operations Center'}
                         </h1>
-                        <span className="text-xs font-mono font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200">
-                            /admin/operations
-                        </span>
                     </div>
                     <p className="text-xs text-gray-500 mt-1">
                         {isAr 
@@ -352,7 +359,7 @@ const AdminOperationsCenterPage: React.FC = () => {
                                                         {formatRequestReference(req.id)}
                                                     </span>
                                                     <span className={`text-[10px] font-mono ${req.isAged ? 'text-red-600 font-bold' : 'text-gray-400'}`}>
-                                                        {req.ageHours}h ago
+                                                        {formatAge(req.ageHours)}
                                                     </span>
                                                 </TableCell>
 
@@ -423,7 +430,7 @@ const AdminOperationsCenterPage: React.FC = () => {
                                                 {/* Operational State + Domain Status */}
                                                 <TableCell>
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${opBadgeColors[req.operationalStatus]}`}>
-                                                        {req.operationalStatus}
+                                                        {OP_STATUS_LABEL[req.operationalStatus] ? (isAr ? OP_STATUS_LABEL[req.operationalStatus][0] : OP_STATUS_LABEL[req.operationalStatus][1]) : req.operationalStatus}
                                                     </span>
                                                     <span className="block text-[10px] text-gray-400 mt-0.5 font-medium">
                                                         ({req.domainStatus})
@@ -481,11 +488,11 @@ const AdminOperationsCenterPage: React.FC = () => {
                                                     {formatRequestReference(req.id)}
                                                 </span>
                                                 <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded ${opBadgeColors[req.operationalStatus]}`}>
-                                                    {req.operationalStatus}
+                                                    {OP_STATUS_LABEL[req.operationalStatus] ? (isAr ? OP_STATUS_LABEL[req.operationalStatus][0] : OP_STATUS_LABEL[req.operationalStatus][1]) : req.operationalStatus}
                                                 </span>
                                             </div>
                                             <span className="text-[10px] font-mono text-gray-400">
-                                                {req.ageHours}h ago
+                                                {formatAge(req.ageHours)}
                                             </span>
                                         </div>
 

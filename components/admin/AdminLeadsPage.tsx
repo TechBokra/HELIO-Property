@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllLeads, updateLead } from '../../services/leads';
@@ -71,11 +72,11 @@ const AdminLeadsPage: React.FC = () => {
     }, [allLeads, searchTerm, statusFilter, serviceFilter]);
 
     const statusOptions: { value: LeadStatus; label: string }[] = [
-        { value: 'new', label: language === 'ar' ? 'جديد (New)' : 'New' },
-        { value: 'contacted', label: language === 'ar' ? 'تم التواصل (Contacted)' : 'Contacted' },
-        { value: 'site-visit', label: language === 'ar' ? 'معاينة (Viewing)' : 'Viewing' },
-        { value: 'completed', label: language === 'ar' ? 'تم التعاقد (Won)' : 'Deal Closed (Won)' },
-        { value: 'cancelled', label: language === 'ar' ? 'ملغي / خسارة (Lost)' : 'Lost / Cancelled' },
+        { value: 'new', label: language === 'ar' ? 'جديد' : 'New' },
+        { value: 'contacted', label: language === 'ar' ? 'تم التواصل' : 'Contacted' },
+        { value: 'site-visit', label: language === 'ar' ? 'معاينة' : 'Viewing' },
+        { value: 'completed', label: language === 'ar' ? 'تم التعاقد' : 'Deal Closed (Won)' },
+        { value: 'cancelled', label: language === 'ar' ? 'ملغي / خسارة' : 'Lost / Cancelled' },
     ];
 
     const getWhatsAppUrl = (phone: string, name: string) => {
@@ -97,7 +98,7 @@ const AdminLeadsPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                        {language === 'ar' ? 'إدارة العملاء والفرص (Leads & Inquiries)' : 'Leads & Inquiries Operations'}
+                        {language === 'ar' ? 'إدارة العملاء والفرص' : 'Leads & Inquiries Operations'}
                     </h1>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                         {language === 'ar'
@@ -192,14 +193,14 @@ const AdminLeadsPage: React.FC = () => {
                                                             target="_blank"
                                                             rel="noopener noreferrer"
                                                             className="p-1 rounded bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                                                            title="WhatsApp"
+                                                            title={at('WhatsApp')}
                                                         >
                                                             <WhatsAppIcon className="w-3 h-3" />
                                                         </a>
                                                         <a
                                                             href={`tel:${lead.customerPhone}`}
                                                             className="p-1 rounded bg-amber-100 text-amber-700 hover:bg-amber-200"
-                                                            title="Call"
+                                                            title={at('Call')}
                                                         >
                                                             <PhoneIcon className="w-3 h-3" />
                                                         </a>
@@ -267,9 +268,9 @@ const AdminLeadsPage: React.FC = () => {
             {/* Mobile Card View */}
             <div className="md:hidden space-y-3">
                 {isLoading ? (
-                    <div className="p-8 text-center text-gray-500">Loading leads...</div>
+                    <div className="p-8 text-center text-gray-500">{at('Loading leads...')}</div>
                 ) : filteredLeads.length === 0 ? (
-                    <div className="p-8 text-center text-gray-500">No leads found</div>
+                    <div className="p-8 text-center text-gray-500">{at('No leads found')}</div>
                 ) : (
                     filteredLeads.map(lead => (
                         <Card key={lead.id} className="p-4 space-y-3">

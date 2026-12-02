@@ -2,6 +2,7 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode, useCallback, useMemo } from 'react';
 import type { Language } from '../../types';
 import { arTranslations, enTranslations } from '../../data/translations';
+import { setAdminTextLanguage } from '../../utils/adminText';
 
 interface LanguageContextType {
     language: Language;
@@ -27,6 +28,9 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
             return 'ar'; // Default to Arabic on error
         }
     });
+
+    // Keep plain-function admin text in step with the chosen language (read during render).
+    setAdminTextLanguage(language);
 
     useEffect(() => {
         document.documentElement.lang = language;

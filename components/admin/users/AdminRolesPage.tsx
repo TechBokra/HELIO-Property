@@ -289,7 +289,7 @@ const ROLE_METADATA: Record<string, RoleMetadataItem> = {
         type: 'internal'
     },
     [Role.CUSTOMER_RELATIONS_MANAGER]: {
-        ar: 'مدير علاقات العملاء (CRM)',
+        ar: 'مدير علاقات العملاء',
         en: 'Customer Relations Manager',
         badgeAr: 'إدارة علاقات العملاء',
         badgeEn: 'CRM Manager',
@@ -587,7 +587,7 @@ const AdminRolesPage: React.FC = () => {
                     <span className="text-3xl">👑</span>
                     <div>
                         <h4 className="text-sm font-bold text-gray-900 dark:text-white">
-                            {isAr ? 'المدير العام والمسؤول الكامل (Super Admin)' : 'Super Admin Role'}
+                            {isAr ? 'المدير العام والمسؤول الكامل' : 'Super Admin Role'}
                         </h4>
                         <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                             {isAr 

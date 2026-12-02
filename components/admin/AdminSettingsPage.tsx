@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
+import { at } from '../../utils/adminText';
 import { useForm } from 'react-hook-form';
 import type { SiteContent } from '../../types';
 import { inputClasses, selectClasses } from '../ui/FormField';
@@ -118,7 +119,7 @@ const AdminSettingsPage: React.FC = () => {
     };
 
     if (dataLoading && !savedBaselineRef.current) {
-        return <div>Loading settings...</div>;
+        return <div>{at('Loading settings...')}</div>;
     }
     
     const TabButton: React.FC<{tabKey: 'general' | 'banner' | 'contact' | 'social' | 'finance', label: string}> = ({tabKey, label}) => (
@@ -173,19 +174,19 @@ const AdminSettingsPage: React.FC = () => {
                              <div className="space-y-6 animate-fadeIn">
                                 <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg">
                                      <h4 className="text-lg font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-2 mb-4">
-                                         <GlobeAltIcon className="w-5 h-5" /> Site Identity
+                                         <GlobeAltIcon className="w-5 h-5" /> {at('Site Identity')}
                                      </h4>
                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                          <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Site Name (AR)</label>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Site Name (AR)')}</label>
                                             <Input {...register('siteName.ar')} className={inputClasses} dir="rtl" placeholder="أونلي هيليو" />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Site Name (EN)</label>
+                                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Site Name (EN)')}</label>
                                             <Input {...register('siteName.en')} className={inputClasses} dir="ltr" placeholder="ONLY HELIO" />
                                         </div>
                                         <div className="md:col-span-2">
-                                            <label htmlFor="logoUrl" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Site Logo</label>
+                                            <label htmlFor="logoUrl" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{at('Site Logo')}</label>
                                             <div className="flex items-center gap-4">
                                                 {watchLogoUrl ? <img loading="lazy" decoding="async" src={watchLogoUrl} alt="Logo Preview" className="h-12 bg-gray-200 dark:bg-gray-700 p-1 rounded-md object-contain" /> : <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-md flex items-center justify-center"><PhotoIcon className="w-6 h-6 text-gray-400" /></div>}
                                                 <Input type="file" id="logoUrl" onChange={handleLogoChange} accept="image/*" className="p-2 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100" />
@@ -195,34 +196,34 @@ const AdminSettingsPage: React.FC = () => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Site Description (in Footer) (AR)</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Site Description (in Footer) (AR)')}</label>
                                     <Textarea {...register('footer.ar.description')} className={inputClasses} rows={3}/>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Site Description (in Footer) (EN)</label>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Site Description (in Footer) (EN)')}</label>
                                     <Textarea {...register('footer.en.description')} className={inputClasses} rows={3}/>
                                 </div>
                                 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-200 dark:border-gray-700">
                                      <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Copyright Text (AR)</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Copyright Text (AR)')}</label>
                                         <Input {...register('footer.copyright.ar')} className={inputClasses} dir="rtl"/>
                                     </div>
                                      <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Copyright Text (EN)</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Copyright Text (EN)')}</label>
                                         <Input {...register('footer.copyright.en')} className={inputClasses} dir="ltr"/>
                                     </div>
                                      <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Feedback Link Text (AR)</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Feedback Link Text (AR)')}</label>
                                         <Input {...register('footer.feedbackText.ar')} className={inputClasses} dir="rtl"/>
                                     </div>
                                      <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Feedback Link Text (EN)</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Feedback Link Text (EN)')}</label>
                                         <Input {...register('footer.feedbackText.en')} className={inputClasses} dir="ltr"/>
                                     </div>
                                 </div>
                                 <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                                    <label htmlFor="locationPickerMapUrl" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location Picker Map Image URL</label>
+                                    <label htmlFor="locationPickerMapUrl" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Location Picker Map Image URL')}</label>
                                     <Input id="locationPickerMapUrl" {...register('locationPickerMapUrl')} />
                                 </div>
                              </div>
@@ -234,46 +235,46 @@ const AdminSettingsPage: React.FC = () => {
                                     <CardHeader className="pb-4 border-b border-gray-100 dark:border-gray-800">
                                         <CardTitle className="flex items-center gap-2 text-lg">
                                             <BanknotesIcon className="w-6 h-6 text-amber-600" />
-                                            InstaPay Configuration
+                                            {at('InstaPay Configuration')}
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4 pt-6">
                                          <div className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-md border border-gray-200 dark:border-gray-700">
                                             <Checkbox id="instapay-enabled" {...register('paymentConfiguration.instapay.enabled')} />
-                                            <label htmlFor="instapay-enabled" className="font-medium cursor-pointer">Enable InstaPay Method</label>
+                                            <label htmlFor="instapay-enabled" className="font-medium cursor-pointer">{at('Enable InstaPay Method')}</label>
                                         </div>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div>
-                                                <label className="block text-sm font-medium mb-1">Wallet Number (Vodafone Cash/InstaPay)</label>
+                                                <label className="block text-sm font-medium mb-1">{at('Wallet Number (Vodafone Cash/InstaPay)')}</label>
                                                 <Input {...register('paymentConfiguration.instapay.number')} placeholder="010xxxxxxxx" dir="ltr" />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium mb-1">Wallet Name / Owner</label>
-                                                <Input {...register('paymentConfiguration.instapay.walletName')} placeholder="e.g. John Doe" />
+                                                <label className="block text-sm font-medium mb-1">{at('Wallet Name / Owner')}</label>
+                                                <Input {...register('paymentConfiguration.instapay.walletName')} placeholder={at('e.g. John Doe')} />
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label className="block text-sm font-medium mb-1">Direct Payment Link (Optional)</label>
+                                            <label className="block text-sm font-medium mb-1">{at('Direct Payment Link (Optional)')}</label>
                                             <Input {...register('paymentConfiguration.instapay.paymentLink')} placeholder="https://instapay.eg/..." dir="ltr" />
-                                            <p className="text-xs text-gray-500 mt-1">A direct link to open the app or a payment gateway.</p>
+                                            <p className="text-xs text-gray-500 mt-1">{at('A direct link to open the app or a payment gateway.')}</p>
                                         </div>
 
                                          <div>
-                                            <label className="block text-sm font-medium mb-1">QR Code Image</label>
+                                            <label className="block text-sm font-medium mb-1">{at('QR Code Image')}</label>
                                             <div className="flex items-center gap-4">
-                                                 {watchQrCode ? <img loading="lazy" decoding="async" src={watchQrCode} alt="QR Code" className="h-24 w-24 object-contain border rounded-md bg-white p-1" /> : <div className="h-24 w-24 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-xs">No QR</div>}
+                                                 {watchQrCode ? <img loading="lazy" decoding="async" src={watchQrCode} alt="QR Code" className="h-24 w-24 object-contain border rounded-md bg-white p-1" /> : <div className="h-24 w-24 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-xs">{at('No QR')}</div>}
                                                 <Input type="file" accept="image/*" onChange={handleQrCodeChange} className="max-w-sm" />
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-100 dark:border-gray-700">
                                             <div>
-                                                 <label className="block text-sm font-medium mb-1">Instructions (AR)</label>
+                                                 <label className="block text-sm font-medium mb-1">{at('Instructions (AR)')}</label>
                                                  <Textarea {...register('paymentConfiguration.instapay.instructions.ar')} rows={3} dir="rtl" />
                                             </div>
                                             <div>
-                                                 <label className="block text-sm font-medium mb-1">Instructions (EN)</label>
+                                                 <label className="block text-sm font-medium mb-1">{at('Instructions (EN)')}</label>
                                                  <Textarea {...register('paymentConfiguration.instapay.instructions.en')} rows={3} dir="ltr" />
                                             </div>
                                         </div>
@@ -284,25 +285,22 @@ const AdminSettingsPage: React.FC = () => {
                                     <CardHeader className="pb-4 border-b border-gray-100 dark:border-gray-800">
                                         <CardTitle className="flex items-center gap-2 text-lg">
                                             <CreditCardIcon className="w-6 h-6 text-blue-600" />
-                                            Paymob Configuration
+                                            {at('Paymob Configuration')}
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4 pt-6">
                                          <div className="flex items-center gap-4 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-md border border-gray-200 dark:border-gray-700">
                                             <Checkbox id="paymob-enabled" {...register('paymentConfiguration.paymob.enabled')} />
-                                            <label htmlFor="paymob-enabled" className="font-medium cursor-pointer">Enable Paymob (Card) Method</label>
+                                            <label htmlFor="paymob-enabled" className="font-medium cursor-pointer">{at('Enable Paymob (Card) Method')}</label>
                                         </div>
+                                        <p className="text-xs text-amber-800 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-300 rounded-md p-3">
+                                            {language === 'ar'
+                                                ? 'المفاتيح السرية (API Key و Secret Key) مابتتحطش هنا لأن الإعدادات دي بتتقري من الموقع. بتتحط في متغيرات البيئة على Vercel لما نربط الدفع بالكارت.'
+                                                : 'Secret keys (API key, secret key) are never stored here because these settings are readable by the site. They go in Vercel environment variables when card payments are connected.'}
+                                        </p>
                                         <div>
-                                            <label className="block text-sm font-medium mb-1">Paymob API Key</label>
-                                            <Input type="password" {...register('paymentConfiguration.paymob.apiKey')} placeholder="Enter API Key" />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-medium mb-1">Paymob Live Secret Key</label>
-                                            <Input type="password" {...register('paymentConfiguration.paymob.secretKey')} placeholder="Enter Live Secret Key" />
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-medium mb-1">Paymob Live Public Key</label>
-                                            <Input type="text" {...register('paymentConfiguration.paymob.publicKey')} placeholder="Enter Live Public Key" />
+                                            <label className="block text-sm font-medium mb-1">{at('Paymob Live Public Key')}</label>
+                                            <Input type="text" {...register('paymentConfiguration.paymob.publicKey')} placeholder={at('Enter Live Public Key')} />
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -316,23 +314,23 @@ const AdminSettingsPage: React.FC = () => {
                                          <MegaphoneIcon className="w-6 h-6" />
                                      </div>
                                      <div>
-                                         <h4 className="text-lg font-semibold text-amber-800 dark:text-amber-300">Top Notification Banner</h4>
+                                         <h4 className="text-lg font-semibold text-amber-800 dark:text-amber-300">{at('Top Notification Banner')}</h4>
                                          <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">This banner appears at the very top of every page to announce important news or beta status.</p>
                                      </div>
                                  </div>
 
                                  <div className="flex items-center gap-4 p-4 border rounded-md bg-gray-50 dark:bg-gray-800/50">
                                     <Checkbox id="top-banner-enabled" {...register('topBanner.enabled')} />
-                                    <label htmlFor="top-banner-enabled" className="font-medium cursor-pointer text-gray-900 dark:text-white">Enable Top Banner</label>
+                                    <label htmlFor="top-banner-enabled" className="font-medium cursor-pointer text-gray-900 dark:text-white">{at('Enable Top Banner')}</label>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Banner Text (AR)</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Banner Text (AR)')}</label>
                                         <Input {...register('topBanner.content.ar')} dir="rtl" placeholder="تنويه: الموقع في مرحلة تجريبية..." />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Banner Text (EN)</label>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{at('Banner Text (EN)')}</label>
                                         <Input {...register('topBanner.content.en')} dir="ltr" placeholder="Notice: Site is in beta..." />
                                     </div>
                                 </div>
@@ -342,19 +340,19 @@ const AdminSettingsPage: React.FC = () => {
                         {activeTab === 'contact' && (
                             <div className="space-y-6 animate-fadeIn">
                                 <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
-                                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Form Routing</h3>
+                                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">{at('Form Routing')}</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-sm font-medium mb-1">Contact Form Routing</label>
+                                            <label className="block text-sm font-medium mb-1">{at('Contact Form Routing')}</label>
                                             <Select {...register('contactConfiguration.routing')} className={selectClasses}>
-                                                <option value="internal">Internal Messages (Dashboard)</option>
-                                                <option value="email">External Email Only</option>
-                                                <option value="both">Both (Internal & Email)</option>
+                                                <option value="internal">{at('Internal Messages (Dashboard)')}</option>
+                                                <option value="email">{at('External Email Only')}</option>
+                                                <option value="both">{at('Both (Internal & Email)')}</option>
                                             </Select>
                                         </div>
                                         {(watchRouting === 'email' || watchRouting === 'both') && (
                                             <div>
-                                                <label className="block text-sm font-medium mb-1">Target Email Address</label>
+                                                <label className="block text-sm font-medium mb-1">{at('Target Email Address')}</label>
                                                 <Input type="email" {...register('contactConfiguration.targetEmail')} placeholder="admin@example.com" />
                                             </div>
                                         )}
@@ -363,36 +361,36 @@ const AdminSettingsPage: React.FC = () => {
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium">Phone Number</label>
+                                        <label className="block text-sm font-medium">{at('Phone Number')}</label>
                                         <Input {...register('footer.phone')} />
                                         <div className="mt-2 flex items-center gap-2">
                                             <Checkbox id="isWhatsAppOnly" {...register('footer.isWhatsAppOnly')} />
                                             <label htmlFor="isWhatsAppOnly" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
-                                                This number is for WhatsApp only (no calls)
+                                                {at('This number is for WhatsApp only (no calls)')}
                                             </label>
                                         </div>
                                     </div>
-                                    <div><label className="block text-sm font-medium">Email Address</label><Input type="email" {...register('footer.email')} /></div>
-                                    <div><label className="block text-sm font-medium">Address (AR)</label><Input {...register('footer.ar.address')} /></div>
-                                    <div><label className="block text-sm font-medium">Address (EN)</label><Input {...register('footer.en.address')} /></div>
-                                    <div><label className="block text-sm font-medium">Working Hours (AR)</label><Input {...register('footer.ar.hours')} /></div>
-                                    <div><label className="block text-sm font-medium">Working Hours (EN)</label><Input {...register('footer.en.hours')} /></div>
+                                    <div><label className="block text-sm font-medium">{at('Email Address')}</label><Input type="email" {...register('footer.email')} /></div>
+                                    <div><label className="block text-sm font-medium">{at('Address (AR)')}</label><Input {...register('footer.ar.address')} /></div>
+                                    <div><label className="block text-sm font-medium">{at('Address (EN)')}</label><Input {...register('footer.en.address')} /></div>
+                                    <div><label className="block text-sm font-medium">{at('Working Hours (AR)')}</label><Input {...register('footer.ar.hours')} /></div>
+                                    <div><label className="block text-sm font-medium">{at('Working Hours (EN)')}</label><Input {...register('footer.en.hours')} /></div>
                                 </div>
                             </div>
                         )}
 
                         {activeTab === 'social' && (
                              <div className="space-y-4 animate-fadeIn">
-                                <div><label className="block text-sm font-medium">Facebook URL</label><Input {...register('footer.social.facebook')} /></div>
-                                <div><label className="block text-sm font-medium">Twitter URL</label><Input {...register('footer.social.twitter')} /></div>
-                                <div><label className="block text-sm font-medium">Instagram URL</label><Input {...register('footer.social.instagram')} /></div>
-                                <div><label className="block text-sm font-medium">LinkedIn URL</label><Input {...register('footer.social.linkedin')} /></div>
+                                <div><label className="block text-sm font-medium">{at('Facebook URL')}</label><Input {...register('footer.social.facebook')} /></div>
+                                <div><label className="block text-sm font-medium">{at('Twitter URL')}</label><Input {...register('footer.social.twitter')} /></div>
+                                <div><label className="block text-sm font-medium">{at('Instagram URL')}</label><Input {...register('footer.social.instagram')} /></div>
+                                <div><label className="block text-sm font-medium">{at('LinkedIn URL')}</label><Input {...register('footer.social.linkedin')} /></div>
                             </div>
                         )}
                     </div>
                 </div>
                 <div className="mt-8 flex justify-end items-center gap-4">
-                    {isDirty && <span className="text-sm text-yellow-600 dark:text-yellow-400">You have unsaved changes.</span>}
+                    {isDirty && <span className="text-sm text-yellow-600 dark:text-yellow-400">{at('You have unsaved changes.')}</span>}
                     <Button type="submit" isLoading={isSubmitting} disabled={!isDirty}>
                         {isSubmitting ? 'Saving...' : 'Save Settings'}
                     </Button>

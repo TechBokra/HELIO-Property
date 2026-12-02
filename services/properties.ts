@@ -573,6 +573,7 @@ const hydratePropertiesBatch = async (properties: Property[], options?: { client
             return {
                 ...prop,
                 partnerName: partner?.name,
+                partnerNameAr: (partner as any)?.nameAr || partner?.name,
                 partnerImageUrl: partner?.imageUrl,
                 projectName: project ? project.name : undefined,
             };
@@ -868,6 +869,7 @@ export const getLatestPublicProperties = async (cityId?: string, limit = 4): Pro
             return {
                 ...prop,
                 partnerName: partner ? partner.name_en || partner.name_ar : prop.partnerName,
+                partnerNameAr: partner ? partner.name_ar || partner.name_en : (prop as any).partnerNameAr,
                 partnerImageUrl: partner?.image_url ?? prop.partnerImageUrl,
                 projectName: project
                     ? { en: project.name_en || project.name_ar, ar: project.name_ar || project.name_en }

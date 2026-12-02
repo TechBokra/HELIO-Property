@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery } from '@tanstack/react-query';
 import { useLanguage } from '../../shared/LanguageContext';
 import { getAllPartnersForAdmin } from '../../../services/partners';
@@ -343,7 +344,7 @@ const AdminCustomersPage: React.FC = () => {
                                                     <a 
                                                         href={`tel:${cust.phone}`}
                                                         className="p-1 text-gray-400 hover:text-emerald-600 rounded"
-                                                        title="Call Customer"
+                                                        title={at('Call Customer')}
                                                     >
                                                         <PhoneIcon className="w-4 h-4" />
                                                     </a>
