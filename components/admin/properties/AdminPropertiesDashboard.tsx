@@ -80,7 +80,7 @@ const AdminPropertiesDashboard: React.FC = () => {
         };
 
         const partnerChartData = {
-            labels: topPartners.map(p => p.name),
+            labels: topPartners.map(p => (language === 'ar' ? (p as any).nameAr || p.name : p.name)),
             datasets: [{
                 label: 'Listings',
                 data: topPartners.map(p => p.count),
@@ -145,7 +145,7 @@ const AdminPropertiesDashboard: React.FC = () => {
                         <Link to={`/admin/properties/edit/${item.id}`} className="flex justify-between items-center group">
                             <div>
                                 <p className="font-medium group-hover:text-amber-600">{item.title[language]}</p>
-                                <p className="text-sm text-gray-500">{item.partnerName}</p>
+                                <p className="text-sm text-gray-500">{(language === 'ar' ? (item as any).partnerNameAr : item.partnerName) || item.partnerName}</p>
                             </div>
                             <p className="text-xs text-gray-400">{new Date(item.createdAt).toLocaleDateString(language)}</p>
                         </Link>
