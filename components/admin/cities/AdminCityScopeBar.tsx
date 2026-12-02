@@ -44,7 +44,7 @@ const AdminCityScopeBar: React.FC = () => {
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
                     <GlobeAltIcon className="w-4 h-4 text-amber-600" />
                     <span>
-                        {language === 'ar' ? 'نطاق التحكم التشغيلي:' : 'Operational City Scope:'}
+                        {language === 'ar' ? 'لوحة المدينة:' : 'City dashboard:'}
                     </span>
                 </div>
 
@@ -59,7 +59,7 @@ const AdminCityScopeBar: React.FC = () => {
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                         >
-                            {language === 'ar' ? 'كل المدن (Only Property)' : 'All Cities (Global)'}
+                            {language === 'ar' ? 'كل المدن' : 'All cities'}
                         </button>
                     )}
 
@@ -74,7 +74,7 @@ const AdminCityScopeBar: React.FC = () => {
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                         >
-                            {city.name[language]} · <span className="font-mono text-[11px]">{city.slug}</span>
+                            {city.name[language]}
                         </button>
                     ))}
                 </div>
@@ -96,7 +96,7 @@ const AdminCityScopeBar: React.FC = () => {
                     onClick={handlePreviewScope}
                     className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:border-amber-500 hover:text-amber-600 font-semibold transition-colors"
                 >
-                    {language === 'ar' ? 'معاينة البوابة' : 'Preview Portal'}
+                    {language === 'ar' ? 'معاينة موقع المدينة' : 'Preview city site'}
                 </button>
 
                 {canManageCities && (

@@ -16,6 +16,7 @@ import { StatusBadge } from '../../ui/StatusBadge';
 
 import { useToast } from '../../shared/ToastContext';
 import { getAllPartnersForAdmin } from '../../../services/partners';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -23,7 +24,9 @@ const RequestsManagement: React.FC = () => {
     const { language, t: i18n } = useLanguage();
     const { showToast } = useToast();
     const t = i18n.adminDashboard.decorationsManagement;
-    const { data: allLeads, refetch: refetchLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
+    const { data: rawAllLeads, refetch: refetchLeads, isLoading: loadingLeads } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
+    // Only the open city dashboard / the admin's own cities
+    const allLeads = useCityScopedRecords(rawAllLeads);
     const { data: allPartners = [] } = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
     const loading = loadingLeads;
 

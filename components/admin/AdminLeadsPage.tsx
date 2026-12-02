@@ -13,6 +13,7 @@ import { Input } from '../ui/Input';
 import { StatusBadge } from '../ui/StatusBadge';
 import { WhatsAppIcon, PhoneIcon, SearchIcon, AdjustmentsHorizontalIcon } from '../ui/Icons';
 import ErrorState from '../shared/ErrorState';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const AdminLeadsPage: React.FC = () => {
     const { language } = useLanguage();
@@ -23,10 +24,12 @@ const AdminLeadsPage: React.FC = () => {
     const [statusFilter, setStatusFilter] = useState('all');
     const [serviceFilter, setServiceFilter] = useState('all');
 
-    const { data: allLeads = [], isLoading, isError, refetch } = useQuery({
+    const { data: rawAllLeads = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['allLeads'],
         queryFn: getAllLeads,
     });
+    // Only the open city dashboard / the admin's own cities
+    const allLeads = useCityScopedRecords(rawAllLeads);
 
     const { data: partners = [] } = useQuery({
         queryKey: ['allPartnersAdmin'],

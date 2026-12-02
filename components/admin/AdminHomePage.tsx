@@ -20,6 +20,7 @@ import {
     getAllRequests 
 } from '../../services/requests';
 import { useCityStore } from '../../store/useCityStore';
+import CityDashboardsPanel from './cities/CityDashboardsPanel';
 import {
     filterRecordsByCityScope,
     getAccessibleCitiesForUser,
@@ -628,6 +629,9 @@ const AdminHomePage: React.FC = () => {
                 </div>
             )}
 
+            {/* City dashboards: one per city the admin may see */}
+            <CityDashboardsPanel properties={rawProperties || []} projects={rawProjects || []} requests={rawRequests || []} />
+
             {/* SECTION 1: NEEDS ATTENTION (Top Priority) */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
@@ -722,118 +726,6 @@ const AdminHomePage: React.FC = () => {
                         ))}
                     </div>
                 )}
-            </div>
-
-            {/* MULTI-CITY PORTALS BREAKDOWN */}
-            <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h2 className="text-lg font-bold text-gray-900">
-                            {isAr ? 'مؤشرات المواقع الفرعية للمدن (Only Property Ecosystem)' : 'City Subdomain Portals Breakdown'}
-                        </h2>
-                        <p className="text-xs text-gray-500">
-                            {isAr ? 'اضغط على أي مدينة لتخصيص لوحة التحكم والعمليات لبياناتها فقط' : 'Click any city portal to scope the entire Admin Dashboard to that city'}
-                        </p>
-                    </div>
-                    {canManageCities && (
-                        <Link
-                            to="/admin/cities"
-                            className="text-xs font-bold text-amber-600 hover:text-amber-700 inline-flex items-center gap-1"
-                        >
-                            <span>{isAr ? 'إدارة المدن والنطاقات' : 'Manage City Portals'}</span>
-                            <ChevronRightIcon className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
-                        </Link>
-                    )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {accessibleCities.map((city) => {
-                        const cityPropsCount = (rawProperties || []).filter(p => getRecordCityId(p) === city.id).length;
-                        const cityProjectsCount = (rawProjects || []).filter(p => getRecordCityId(p) === city.id).length;
-                        const cityReqsCount = (rawRequests || []).filter(r => getRecordCityId(r) === city.id).length;
-                        const isScoped = effectiveAdminCityScope === city.id;
-
-                        return (
-                            <div
-                                key={city.id}
-                                className={`rounded-xl border p-4 bg-white transition-all flex flex-col justify-between ${
-                                    isScoped
-                                        ? 'border-amber-500 ring-2 ring-amber-500/20 shadow-sm'
-                                        : 'border-gray-200 hover:border-amber-300 shadow-2xs'
-                                }`}
-                            >
-                                <div>
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-sm font-extrabold text-gray-900">
-                                                    {city.name[language]}
-                                                </span>
-                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                                    city.isFeatured ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-700'
-                                                }`}>
-                                                    {city.brandTitle[language]}
-                                                </span>
-                                            </div>
-                                            <p className="text-[11px] font-mono text-gray-400 mt-0.5" dir="ltr">
-                                                {city.subdomain}
-                                            </p>
-                                        </div>
-                                        {isScoped && (
-                                            <span className="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-extrabold">
-                                                {isAr ? 'النطاق النشط' : 'Active Scope'}
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-100 text-center">
-                                        <div className="bg-gray-50 rounded-lg p-2">
-                                            <span className="text-[10px] text-gray-500 block">{isAr ? 'العقارات' : 'Units'}</span>
-                                            <span className="text-sm font-extrabold text-gray-900 tabular-nums">{cityPropsCount}</span>
-                                        </div>
-                                        <div className="bg-gray-50 rounded-lg p-2">
-                                            <span className="text-[10px] text-gray-500 block">{isAr ? 'الكمبوندات' : 'Compounds'}</span>
-                                            <span className="text-sm font-extrabold text-gray-900 tabular-nums">{cityProjectsCount}</span>
-                                        </div>
-                                        <div className="bg-gray-50 rounded-lg p-2">
-                                            <span className="text-[10px] text-gray-500 block">{isAr ? 'الطلبات' : 'Requests'}</span>
-                                            <span className="text-sm font-extrabold text-gray-900 tabular-nums">{cityReqsCount}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
-                                    {(!isScoped || isGlobalAdmin) ? (
-                                        <button
-                                            type="button"
-                                            onClick={() => setAdminCityScope(isScoped ? 'all' : city.id)}
-                                            className={`text-xs font-bold px-2.5 py-1 rounded-lg transition-colors ${
-                                                isScoped
-                                                    ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                                    : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-                                            }`}
-                                        >
-                                            {isScoped
-                                                ? (isAr ? 'إلغاء الحصر (عرض الكل)' : 'Reset to All Cities')
-                                                : (isAr ? `حصر لوحة التحكم بـ ${city.name.ar}` : `Scope Admin to ${city.name.en}`)}
-                                        </button>
-                                    ) : (
-                                        <span className="text-[11px] font-semibold text-amber-700">
-                                            {isAr ? 'نطاق المدينة المخصص' : 'Assigned City Scope'}
-                                        </span>
-                                    )}
-                                    <Link
-                                        to={`/?city=${city.slug}`}
-                                        onClick={() => switchToCity(city.slug)}
-                                        className="text-[11px] font-semibold text-gray-500 hover:text-amber-600"
-                                    >
-                                        {isAr ? 'معاينة البوابة ↗' : 'Preview ↗'}
-                                    </Link>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
             </div>
 
             {/* SECTION 2: OPERATIONAL KPIS BY DOMAIN */}

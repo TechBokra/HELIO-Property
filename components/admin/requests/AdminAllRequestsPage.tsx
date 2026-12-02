@@ -19,6 +19,7 @@ import CardSkeleton from '../../ui/CardSkeleton';
 import TableSkeleton from '../../shared/TableSkeleton';
 import { PlusIcon } from '../../ui/Icons';
 import { StatusBadge } from '../../ui/StatusBadge';
+import { useCityScopedRecords } from '@/hooks/useCityScopedRecords';
 
 const AdminAllRequestsPage: React.FC = () => {
     const { language, t } = useLanguage();
@@ -30,7 +31,9 @@ const AdminAllRequestsPage: React.FC = () => {
     const [viewMode, setViewMode] = useState<'mine' | 'all'>('mine');
     const isSuperAdmin = currentUser?.role === Role.SUPER_ADMIN;
 
-    const { data: requests, isLoading: loadingRequests } = useQuery({ queryKey: ['allRequests'], queryFn: getAllRequests });
+    const { data: rawRequests, isLoading: loadingRequests } = useQuery({ queryKey: ['allRequests'], queryFn: getAllRequests });
+    // Only the open city dashboard / the admin's own cities
+    const requests = useCityScopedRecords(rawRequests);
     const { data: partners, isLoading: loadingPartners } = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
     const isLoading = loadingRequests || loadingPartners;
 

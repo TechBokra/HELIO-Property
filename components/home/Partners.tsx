@@ -49,6 +49,8 @@ const PartnerCard: React.FC<{ partner: AdminPartner }> = ({ partner }) => {
 import { siteContentData as fallbackData } from '../../data/content';
 import { ArrowPathIcon } from '../ui/Icons';
 import { getResponsiveImageSources } from '../../utils/imageUtils';
+import { useCityStore } from '../../store/useCityStore';
+import { partnerServesCity } from '../../utils/cityHome';
 
 const Partners: React.FC = () => {
     const { language } = useLanguage();
@@ -59,15 +61,27 @@ const Partners: React.FC = () => {
         refetch: refetchPartners 
     } = usePartners();
     const { data: siteContent } = useSiteContent();
+    const portalMode = useCityStore((s) => s.portalMode);
+    const activeCity = useCityStore((s) => s.getActiveCity());
+    const cityId = portalMode === 'city' ? activeCity?.id : undefined;
 
     const content = useMemo(() => {
-        return siteContent?.partners?.[language] || fallbackData.partners[language];
-    }, [siteContent, language]);
+        const base = siteContent?.partners?.[language] || fallbackData.partners[language];
+        if (!cityId || !activeCity) return base;
+        // City portal: say which city these partners serve.
+        return {
+            ...base,
+            description: language === 'ar'
+                ? `مطورين وشركات تشطيب ومكاتب عقارية ومصممين معتمدين بيخدموا ${activeCity.name.ar}.`
+                : `Approved developers, finishing companies, agencies and designers serving ${activeCity.name.en}.`,
+        };
+    }, [siteContent, language, cityId, activeCity]);
 
     const categorizedPartners = useMemo(() => {
         if (!partners || !content) return { majorDevelopers: [], cityDevelopers: [], sections: [] };
 
-        const activePartners = (partners || []).filter((p) => p.status === 'active');
+        // In a city portal only partners serving that city appear (each city has its own Only Helio account).
+        const activePartners = (partners || []).filter((p) => p.status === 'active' && (!cityId || partnerServesCity(p, cityId)));
 
         const majorDevelopers = activePartners.filter((p) => p.type === 'developer' && p.displayType === 'mega_project');
         const cityDevelopers = activePartners.filter((p) => p.type === 'developer' && p.displayType !== 'mega_project');
@@ -81,7 +95,7 @@ const Partners: React.FC = () => {
         ].filter((section) => section.partners.length > 0);
 
         return { majorDevelopers, cityDevelopers, sections };
-    }, [partners, content]);
+    }, [partners, content, cityId]);
 
     if (isLoadingPartners) {
         return <div className="py-20 bg-gray-50 animate-pulse h-[500px]"></div>;

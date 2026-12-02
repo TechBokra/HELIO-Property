@@ -16,7 +16,15 @@ const AboutCity: React.FC = () => {
     const timeoutRef = useRef<number | null>(null);
 
     const whyData = siteContent?.whyNewHeliopolis || fallbackData.whyNewHeliopolis;
-    const images = (whyData?.images && whyData.images.length > 0) ? whyData.images : fallbackData.whyNewHeliopolis.images;
+    // The "why" photos and distance figures in site content describe New Heliopolis. Other city
+    // portals use their own images/stats from the city's content overrides (or the city photo).
+    const isOtherCity = portalMode === 'city' && Boolean(activeCity) && activeCity.id !== 'heliopolis';
+    const overrides: any = activeCity?.contentOverrides || {};
+    const baseImages = (whyData?.images && whyData.images.length > 0) ? whyData.images : fallbackData.whyNewHeliopolis.images;
+    const cityImages: { src: string; alt: { ar: string; en: string } }[] = Array.isArray(overrides.aboutImages) && overrides.aboutImages.length > 0
+        ? overrides.aboutImages
+        : activeCity?.heroImageUrl ? [{ src: activeCity.heroImageUrl, alt: activeCity.name }] : [];
+    const images = isOtherCity && cityImages.length > 0 ? cityImages : baseImages;
 
     useEffect(() => {
         if (images.length === 0) return;
@@ -73,7 +81,10 @@ const AboutCity: React.FC = () => {
                         <h3 className="text-2xl md:text-3xl font-bold text-gray-900">{baseT.location.title}</h3>
                         <p className="text-gray-600 text-lg">{sectionDescription}</p>
                         <div className="grid grid-cols-2 gap-4 text-center">
-                            {baseT.location.stats.map((stat: any, index: number) => (
+                            {(isOtherCity
+                                ? (Array.isArray(overrides.aboutStats) ? overrides.aboutStats.map((s: any) => ({ value: s.value, desc: s.desc?.[language] || s.desc })) : [])
+                                : baseT.location.stats
+                            ).map((stat: any, index: number) => (
                                 <div key={index} className="bg-white p-4 rounded-lg">
                                     <p className="text-amber-500 text-2xl font-bold">{stat.value}</p>
                                     <p className="text-gray-500 text-sm">{stat.desc}</p>
@@ -84,7 +95,7 @@ const AboutCity: React.FC = () => {
                      <div className="relative w-full h-[500px] rounded-2xl shadow-xl overflow-hidden border-4 border-white">
                         {images.map((image: any, index: number) => (
                             <div key={index} className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${index === currentSlide ? 'opacity-100' : 'opacity-0'}`}>
-                                <img loading="lazy" decoding="async" src={getOptimizedImageUrl(image.src, 960)} alt={image.alt[language]} className="w-full h-full object-cover" />
+                                <img loading="lazy" decoding="async" src={getOptimizedImageUrl(image.src, 960)} alt={image.alt?.[language] || ''} className="w-full h-full object-cover" />
                             </div>
                         ))}
                         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex space-x-2">

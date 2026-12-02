@@ -88,7 +88,7 @@ const Hero: React.FC = () => {
 
             {/* Accessibility enhancement for screen readers */}
             <div className="sr-only" aria-live="polite" aria-atomic="true">
-                New background image: {currentImageAlt}
+                {language === 'ar' ? 'صورة الخلفية: ' : 'Background image: '}{currentImageAlt}
             </div>
 
             <div className="relative z-20 px-4 container mx-auto flex flex-col items-center">
