@@ -452,7 +452,7 @@ const PropertyDetailsPage: React.FC = () => {
                                     <div className="flex items-center gap-4">
                                         <div>
                                             <p className="text-sm text-gray-500 dark:text-gray-400">{t.propertyCard.by}</p>
-                                            <p className="font-bold text-lg">{property.partnerName}</p>
+                                            <p className="font-bold text-lg">{(language === 'ar' && property.partnerNameAr) || property.partnerName}</p>
                                         </div>
                                     </div>
                                 ) : null}

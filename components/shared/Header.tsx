@@ -178,7 +178,8 @@ export const Header = memo<HeaderProps>(({
                         <Link
                             to="/favorites"
                             className={`${desktopUtilityClass} text-gray-500 hover:text-amber-500 transition-colors`}
-                            aria-label="Favorites"
+                            aria-label={language === 'ar' ? 'المفضلة' : 'Favorites'}
+                            title={language === 'ar' ? 'المفضلة' : 'Favorites'}
                         >
                             <HeartIcon className="h-6 w-6" />
                         </Link>
@@ -186,7 +187,8 @@ export const Header = memo<HeaderProps>(({
                             type="button"
                             onClick={onToggleQuietZone}
                             className={`${desktopUtilityClass} text-gray-500 hover:text-amber-500 transition-colors`}
-                            aria-label="Quiet Zone"
+                            aria-label={language === 'ar' ? 'ركن الهدوء' : 'Quiet Zone'}
+                            title={language === 'ar' ? 'ركن الهدوء' : 'Quiet Zone'}
                         >
                             <LightBulbIcon className="h-6 w-6" />
                         </button>
@@ -194,7 +196,7 @@ export const Header = memo<HeaderProps>(({
                             type="button"
                             onClick={() => setLanguage(language === 'en' ? 'ar' : 'en')}
                             className={desktopLangClass}
-                            aria-label="Toggle language"
+                            aria-label={language === 'ar' ? 'تغيير اللغة' : 'Toggle language'}
                         >
                             {language === 'en' ? 'ع' : 'En'}
                         </button>
