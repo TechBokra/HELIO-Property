@@ -22,7 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Type check (server functions first: the app reads their built types)
+      - name: Type check (server functions first, the app reads their built types)
         run: npx tsc -b tsconfig.node.json && npx tsc --noEmit -p .
       - name: Tests
         run: npm test
