@@ -53,7 +53,7 @@ const SuperAdminHomePage: React.FC = () => {
     });
     const { data: rawProjects, isLoading: loadingProjects, refetch: refetchProjects } = useQuery({ queryKey: ['allProjects'], queryFn: getAllProjects });
     const { data: leads, isLoading: loadingLeads, refetch: refetchLeads } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
-    const { data: rawRequests, isLoading: loadingRequests, refetch: refetchRequests } = useQuery({ queryKey: ['allRequestsAdmin'], queryFn: getAllRequests });
+    const { data: rawRequests, isLoading: loadingRequests, refetch: refetchRequests } = useQuery({ queryKey: ['allRequests'], queryFn: getAllRequests });
     const { data: analyticsCounts, refetch: refetchAnalytics } = useQuery({ queryKey: ['analyticsEventCounts'], queryFn: () => getAnalyticsEventCounts() });
 
     const properties = useMemo(() => {

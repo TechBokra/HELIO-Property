@@ -18,9 +18,10 @@ export const getNotificationsByUserId = async (userId: string): Promise<Notifica
     if (!UUID_RE.test(userId)) return [];
     const { data, error } = await supabase
         .from('notifications')
-        .select('*')
+        .select('id,user_id,message,link,is_read,created_at')
         .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(100);
 
     if (error) throw error;
     return data.map(mapNotificationFromDb);

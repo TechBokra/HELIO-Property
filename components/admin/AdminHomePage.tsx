@@ -17,7 +17,7 @@ import {
     getAllProjects 
 } from '../../services/projects';
 import { 
-    getAllRequests 
+    getRequestSummaries 
 } from '../../services/requests';
 import { useCityStore } from '../../store/useCityStore';
 import CityDashboardsPanel from './cities/CityDashboardsPanel';
@@ -156,8 +156,8 @@ const AdminHomePage: React.FC = () => {
         error: errorRequestsDetail,
         refetch: refetchRequests 
     } = useQuery({ 
-        queryKey: ['allRequestsAdmin'], 
-        queryFn: getAllRequests,
+        queryKey: ['allRequests', 'summaries'], 
+        queryFn: getRequestSummaries,
         enabled: canViewRequests,
     });
 
@@ -232,7 +232,7 @@ const AdminHomePage: React.FC = () => {
                     id: 'prop-approvals',
                     domain: 'properties',
                     domainLabel: isAr ? 'العقارات' : 'Real Estate',
-                    title: isAr ? 'عقارات بانتظار التدقيق والاعتماد' : 'Properties Pending Verification',
+                    title: isAr ? 'عقارات محتاجة مراجعة أو توثيق' : 'Listings to review or verify',
                     count: pendingProperties.length,
                     explanation: isAr 
                         ? `${pendingProperties.length} عقار جديد بحاجة للمراجعة والنشر`
@@ -408,7 +408,9 @@ const AdminHomePage: React.FC = () => {
         // Real Estate KPIs
         if (canViewProperties) {
             const activeProps = (properties || []).filter(p => p.listingStatus === 'active').length;
-            const pendingProps = (properties || []).filter(p => p.verificationStatus === 'pending').length;
+            // Published but not yet verified on site (a listing can be both active and unverified).
+            const pendingProps = (properties || []).filter(p => p.verificationStatus !== 'verified').length;
+            const verifiedProps = (properties || []).filter(p => p.verificationStatus === 'verified').length;
             const totalProps = (properties || []).length;
             const totalProjects = (projects || []).length;
 
@@ -419,9 +421,10 @@ const AdminHomePage: React.FC = () => {
                 link: '/admin/properties',
                 permission: Permission.VIEW_PROPERTIES,
                 stats: [
-                    { label: isAr ? 'عقارات معتمدة' : 'Active Listings', value: activeProps },
-                    { label: isAr ? 'قيد التدقيق' : 'Pending Review', value: pendingProps },
-                    { label: isAr ? 'إجمالي العقارات' : 'Total Units', value: totalProps },
+                    { label: isAr ? 'نشطة (معروضة)' : 'Active (listed)', value: activeProps },
+                    { label: isAr ? 'موثّقة بمعاينة' : 'Verified on site', value: verifiedProps },
+                    { label: isAr ? 'لسه ماتوثقتش' : 'Not yet verified', value: pendingProps },
+                    { label: isAr ? 'إجمالي العقارات' : 'Total listings', value: totalProps },
                     { label: isAr ? 'المشاريع' : 'Projects', value: totalProjects },
                 ]
             });
@@ -460,9 +463,9 @@ const AdminHomePage: React.FC = () => {
                 link: '/admin/leads',
                 permission: Permission.VIEW_LEADS,
                 stats: [
-                    { label: isAr ? 'إجمالي العملاء' : 'Total Leads', value: totalLeads },
-                    { label: isAr ? 'عملاء جدد' : 'New Leads', value: newLeads },
-                    { label: isAr ? 'الطلبات العامة' : 'Total Inquiries', value: totalRequests },
+                    { label: isAr ? 'كل طلبات الخدمة' : 'All service leads', value: totalLeads },
+                    { label: isAr ? 'طلبات خدمة جديدة' : 'New leads', value: newLeads },
+                    { label: isAr ? 'كل الطلبات بأنواعها' : 'All requests', value: totalRequests },
                 ]
             });
         }

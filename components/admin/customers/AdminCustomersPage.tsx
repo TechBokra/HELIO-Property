@@ -46,7 +46,7 @@ const AdminCustomersPage: React.FC = () => {
         isError: errorRequests, 
         refetch: refetchRequests 
     } = useQuery({
-        queryKey: ['allRequestsAdmin'],
+        queryKey: ['allRequests'],
         queryFn: getAllRequests,
     });
 

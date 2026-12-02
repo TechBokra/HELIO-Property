@@ -24,7 +24,7 @@ export const useAdminAnalytics = () => {
         queryKey: propertyQueryKeys.operationalAll(currentUser, propertySource),
         queryFn: () => getAllProperties(),
     });
-    const { data: partners, isLoading: loadingPartners } = useQuery({ queryKey: ['allPartnersAnalytics'], queryFn: getAllPartnersForAdmin });
+    const { data: partners, isLoading: loadingPartners } = useQuery({ queryKey: ['allPartnersAdmin'], queryFn: getAllPartnersForAdmin });
 
     const loading = loadingRequests || loadingProperties || loadingPartners;
 

@@ -36,7 +36,7 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
     const { currentUser } = useAuth();
     const t = i18n.adminDashboard.finishingManagement;
     
-    const { data: allLeads, refetch: refetchLeads, isLoading } = useQuery({ queryKey: ['allLeadsAdmin'], queryFn: getAllLeads });
+    const { data: allLeads, refetch: refetchLeads, isLoading } = useQuery({ queryKey: ['allLeads'], queryFn: getAllLeads });
 
     const lead = useMemo(() => (allLeads || []).find(l => l.id === requestId), [allLeads, requestId]);
     

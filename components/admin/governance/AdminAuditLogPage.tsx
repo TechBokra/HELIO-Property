@@ -41,7 +41,7 @@ const AdminAuditLogPage: React.FC = () => {
         isLoading: loadingRequests, 
         isError: errorRequests, 
         refetch: refetchRequests 
-    } = useQuery({ queryKey: ['allRequestsAdmin'], queryFn: getAllRequests });
+    } = useQuery({ queryKey: ['allRequests'], queryFn: getAllRequests });
 
     const { 
         data: properties, 

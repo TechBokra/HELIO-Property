@@ -105,24 +105,27 @@ export const getAllLeads = async (): Promise<Lead[]> => {
         return [];
     }
 
+    // Messages for all leads, fetched in chunks so the id list never makes the URL too long.
     const leadIds = leadsData.map(l => l.id);
-    let messagesData: any[] = [];
-    if (leadIds.length > 0) {
-        const { data: msgs, error: msgsError } = await supabase
-            .from('request_messages')
-            .select('*')
-            .in('request_id', leadIds)
-            .order('created_at', { ascending: true });
-        
-        if (!msgsError && msgs) {
-            messagesData = msgs;
-        }
-    }
-
-    return leadsData.map(lead => {
-        const msgs = messagesData.filter(m => m.request_id === lead.id);
-        return mapLeadFromDb(lead, msgs);
+    const CHUNK = 80;
+    const chunks: string[][] = [];
+    for (let i = 0; i < leadIds.length; i += CHUNK) chunks.push(leadIds.slice(i, i + CHUNK));
+    const results = await Promise.all(
+        chunks.map((ids) =>
+            supabase.from('request_messages').select('*').in('request_id', ids).order('created_at', { ascending: true })
+        )
+    );
+    const messagesByLead = new Map<string, any[]>();
+    results.forEach(({ data: msgs, error: msgsError }) => {
+        if (msgsError || !msgs) return;
+        msgs.forEach((m: any) => {
+            const list = messagesByLead.get(m.request_id);
+            if (list) list.push(m);
+            else messagesByLead.set(m.request_id, [m]);
+        });
     });
+
+    return leadsData.map(lead => mapLeadFromDb(lead, messagesByLead.get(lead.id) || []));
 };
 
 const isValidUUID = (id?: string): boolean => {
