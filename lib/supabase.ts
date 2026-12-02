@@ -59,6 +59,9 @@ const { authUrl, dataApiUrl } = resolveNeonUrls();
 let authPromise: Promise<NeonAuth> | null = null;
 let authReady: NeonAuth | null = null;
 
+/** True once the full auth client is in use: someone is signed in or signing in. */
+export const isAuthClientLoaded = (): boolean => authReady !== null;
+
 export const loadAuth = (): Promise<NeonAuth> => {
     if (!authPromise) {
         authPromise = import('./neonAuthClient').then(({ createNeonAuth }) => {

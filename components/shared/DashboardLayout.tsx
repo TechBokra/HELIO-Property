@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from './LanguageContext';
@@ -18,6 +19,12 @@ interface DashboardLayoutProps {
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ navSet }) => {
   const navLinks = navSet === 'admin' ? adminNavLinks : partnerNavLinks;
+  const queryClient = useQueryClient();
+  // The partner list may have been cached on public pages before sign-in (public columns
+  // only); refresh it once when a dashboard opens so staff see the full records.
+  useEffect(() => {
+    queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
+  }, [queryClient]);
     const { language, t } = useLanguage();
     const { currentUser: user, logout: onLogout, hasPermission } = useAuth();
     const location = useLocation();

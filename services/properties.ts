@@ -822,11 +822,16 @@ export const getLatestPublicProperties = async (cityId?: string, limit = 4): Pro
     const pickActive = (list: Property[]) =>
         list.filter((p) => p.listingStatus === 'active').sort(byNewest).slice(0, safeLimit);
 
+    // Let sibling queries of the same render start first (they all start before the next
+    // microtask). The home page asks for the full public list at the same moment; when it
+    // is on its way, the newest listings come from it instead of a second request.
+    await Promise.resolve();
     const fresh =
         cachedPublicProperties &&
         cachedPublicProperties.cityKey === 'all' &&
         Date.now() - cachedPublicProperties.timestamp < PROPERTIES_CACHE_TTL;
-    if (fresh || isDemoModeEnabled() || isNeonCatalogEnabled()) {
+    const fullListInFlight = inFlightPublicProperties?.key === `${getCatalogDataSource()}:all`;
+    if (fresh || fullListInFlight || isDemoModeEnabled() || isNeonCatalogEnabled()) {
         return pickActive(await getProperties(cityId));
     }
 

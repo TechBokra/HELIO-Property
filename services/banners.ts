@@ -2,6 +2,7 @@
 import { supabase } from '../lib/supabase';
 import { Permission, type Banner } from '../types';
 import { requirePermission } from './authGuard';
+import { fetchPublicSiteContentRows } from './siteContentRows';
 
 // Banners are stored in 'site_content' table under key 'banners'
 // This is a simple key-value storage pattern for lists that don't need heavy relational queries
@@ -27,12 +28,11 @@ export const getAllBanners = async (): Promise<Banner[]> => {
 
     inFlightBannersPromise = (async () => {
         try {
-            const { data, error } = await supabase
-                .from('site_content')
-                .select('content')
-                .eq('key', 'banners')
-                .maybeSingle();
-            
+            const { data, error } = await fetchPublicSiteContentRows().then(({ rows, error }) => ({
+                data: rows.banners !== undefined ? { content: rows.banners } : null,
+                error,
+            }));
+
             if (error) {
                 console.warn("Supabase notice fetching banners:", error.message);
                 return cachedBanners ? cachedBanners.data : [];

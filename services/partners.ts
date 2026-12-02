@@ -1,5 +1,5 @@
 
-import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
+import { supabase, supabasePublic, resolveDbClient, isAuthClientLoaded } from '../lib/supabase';
 import { createAccountOnServer } from './credentials';
 import { Role, Permission, type Partner, type PartnerStatus, type PartnerRequest, type AdminPartner, type SubscriptionPlan, type PartnerType } from '../types';
 import { mapPartnerTypeToRole } from '../data/permissions';
@@ -97,7 +97,7 @@ export const mapPartnerFromDb = (row: any): Partner | AdminPartner => {
 };
 
 // In-memory cache for partners during navigation
-let cachedPartners: { data: Partner[]; timestamp: number } | null = null;
+let cachedPartners: { data: Partner[]; timestamp: number; full: boolean } | null = null;
 let inFlightPartnersPromise: Promise<Partner[]> | null = null;
 const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
 
@@ -119,6 +119,9 @@ export const isColumnPermissionError = (error: any): boolean =>
 
 /** Runs a partners query with all columns, falling back to the public columns for visitors. */
 export const selectPartnersWithFallback = async <T>(run: (columns: string) => PromiseLike<{ data: T; error: any }>) => {
+    // A visitor is never allowed the private columns: ask for the public ones straight away
+    // instead of a refused request plus a retry on every page.
+    if (!isAuthClientLoaded()) return run(PUBLIC_PARTNER_COLUMNS);
     const full = await run('*');
     if (!isColumnPermissionError(full.error)) return full;
     return run(PUBLIC_PARTNER_COLUMNS);
@@ -127,7 +130,8 @@ export const selectPartnersWithFallback = async <T>(run: (columns: string) => Pr
 export const getAllPartners = async (options?: { client?: any }): Promise<Partner[]> => {
     const useCache = !options?.client;
     const now = Date.now();
-    if (useCache && cachedPartners && (now - cachedPartners.timestamp) < CACHE_TTL_MS) {
+    // A list cached for a visitor lacks staff-only columns; after sign-in, fetch again.
+    if (useCache && cachedPartners && (now - cachedPartners.timestamp) < CACHE_TTL_MS && (cachedPartners.full || !isAuthClientLoaded())) {
         return cachedPartners.data;
     }
 
@@ -155,7 +159,7 @@ export const getAllPartners = async (options?: { client?: any }): Promise<Partne
 
             const mapped = (data || []).map(mapPartnerFromDb);
             if (useCache) {
-                cachedPartners = { data: mapped, timestamp: Date.now() };
+                cachedPartners = { data: mapped, timestamp: Date.now(), full: isAuthClientLoaded() };
             }
             return mapped;
         } catch (err: any) {

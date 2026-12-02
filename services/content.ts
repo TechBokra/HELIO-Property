@@ -1,4 +1,5 @@
 import { supabase, supabasePublic, resolveDbClient } from '../lib/supabase';
+import { fetchPublicSiteContentRows } from './siteContentRows';
 import { Permission, type SiteContent } from '../types';
 import { siteContentData as fallbackData } from '../data/content';
 import { requirePermission } from './authGuard';
@@ -308,14 +309,14 @@ export const getContent = async (options?: ContentServiceOptions): Promise<SiteC
 
     const fetchPromise = (async () => {
         try {
-            const readClient = customClient ?? supabasePublic;
-
-            // Direct query to authoritative Supabase site_content table
-            const { data: mainContent, error } = await readClient
-                .from('site_content')
-                .select('content')
-                .eq('key', 'main_content')
-                .maybeSingle();
+            // Default reads share one request with the banners; a caller-supplied client
+            // (tests, admin previews) reads its own row.
+            const { data: mainContent, error } = customClient
+                ? await customClient.from('site_content').select('content').eq('key', 'main_content').maybeSingle()
+                : await fetchPublicSiteContentRows().then(({ rows, error }) => ({
+                      data: rows.main_content !== undefined ? { content: rows.main_content } : null,
+                      error,
+                  }));
 
             if (error) {
                 console.warn('Supabase site_content query notice:', error.message);
