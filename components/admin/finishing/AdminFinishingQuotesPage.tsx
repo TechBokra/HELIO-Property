@@ -34,7 +34,7 @@ const AdminFinishingQuotesPage: React.FC = () => {
 
     const scoped = useCityScopedRecords(leadsQuery.data);
     const leadById = useMemo(() => new Map(scoped.filter(isFinishingLead).map((l) => [l.id, l])), [scoped]);
-    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data), [partnersQuery.data]);
+    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data, isAr), [partnersQuery.data, isAr]);
     const money = useMemo(() => new Intl.NumberFormat(isAr ? 'ar-EG' : 'en-EG', { maximumFractionDigits: 0 }), [isAr]);
 
     const groups = useMemo(() => {

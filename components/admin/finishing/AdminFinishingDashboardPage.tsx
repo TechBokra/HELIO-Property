@@ -19,6 +19,7 @@ import {
     STALE_NEW_DAYS,
     daysSince,
     getFinishingBucket,
+    isMisrouted,
 } from '../../../utils/finishingAdmin';
 import { formatDisplayDate } from '../../../utils/listingPeriod';
 
@@ -45,7 +46,7 @@ const AdminFinishingDashboardPage: React.FC = () => {
     const finishingLeads = useMemo(() => scopedLeads.filter(isFinishingLead), [scopedLeads]);
     const leadIds = useMemo(() => new Set(finishingLeads.map((l) => l.id)), [finishingLeads]);
     const stats = useMemo(() => computeFinishingStats(finishingLeads), [finishingLeads]);
-    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data), [partnersQuery.data]);
+    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data, isAr), [partnersQuery.data, isAr]);
 
     const quotes = useMemo(() => (quotesQuery.data || []).filter((q) => leadIds.has(q.requestId)), [quotesQuery.data, leadIds]);
     const openQuotes = quotes.filter((q) => q.status === 'submitted').length;
@@ -54,15 +55,21 @@ const AdminFinishingDashboardPage: React.FC = () => {
     const approvedServices = services.filter((s) => s.service.approvalStatus === 'approved').length;
     const finishingCompanies = (partnersQuery.data || []).filter((p) => p.type === 'finishing' && p.status === 'active').length;
 
+    const partnerTypes = useMemo(() => new Map((partnersQuery.data || []).map((p) => [p.id, String(p.type)])), [partnersQuery.data]);
+    const attentionNote = (l: (typeof finishingLeads)[number]): string | null => {
+        if (!getLeadPartnerId(l)) return L('الطلب مش متوجّه لأي شركة', 'Not routed to any company');
+        if (isMisrouted(l, partnerTypes)) return L('متحوّل لجهة مش شركة تشطيب، حوّله لشركة مناسبة', 'Routed to a non-finishing provider; reassign it');
+        if (getFinishingBucket(l.status) === 'new' && daysSince(l.createdAt) >= STALE_NEW_DAYS)
+            return L(`جديد من ${daysSince(l.createdAt)} يوم ومحدش رد`, `New for ${daysSince(l.createdAt)} days`);
+        return null;
+    };
     const needsAttention = useMemo(() => {
         return finishingLeads
-            .filter((l) => {
-                const b = getFinishingBucket(l.status);
-                return !getLeadPartnerId(l) || (b === 'new' && daysSince(l.updatedAt || l.createdAt) >= STALE_NEW_DAYS);
-            })
+            .filter((l) => attentionNote(l) !== null)
             .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
             .slice(0, 6);
-    }, [finishingLeads]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [finishingLeads, partnerTypes, isAr]);
 
     const recent = useMemo(
         () => [...finishingLeads].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 6),
@@ -163,7 +170,7 @@ const AdminFinishingDashboardPage: React.FC = () => {
                     <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle className="text-base">{L('محتاجة متابعة منك', 'Needs your attention')}</CardTitle>
                         <span className="text-xs text-gray-500">
-                            {L(`بدون شركة، أو جديدة من ${STALE_NEW_DAYS} أيام ومحدش رد`, `No company, or new for ${STALE_NEW_DAYS}+ days`)}
+                            {L('بدون شركة، أو متحوّلة لجهة غلط، أو واقفة من غير رد', 'Unrouted, misrouted or stalled')}
                         </span>
                     </CardHeader>
                     <CardContent className="space-y-1">
@@ -174,9 +181,7 @@ const AdminFinishingDashboardPage: React.FC = () => {
                                 <LeadRow
                                     key={l.id}
                                     lead={l}
-                                    note={!getLeadPartnerId(l)
-                                        ? L('الطلب مش متوجّه لأي شركة', 'Not routed to any company')
-                                        : L(`جديد من ${daysSince(l.updatedAt || l.createdAt)} يوم`, `New for ${daysSince(l.updatedAt || l.createdAt)} days`)}
+                                    note={attentionNote(l) || undefined}
                                 />
                             ))
                         )}

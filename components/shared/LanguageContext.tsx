@@ -9,7 +9,7 @@ interface LanguageContextType {
     t: any; // Represents the loaded translation object for the current language
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+export const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const translations = {
     ar: arTranslations,
