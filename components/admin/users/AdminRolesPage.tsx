@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Role, Permission } from '../../../types';
-import { getRolePermissions, updateRolePermissions } from '../../../services/permissions';
+import { getRoleConfig, updateRolePermissions } from '../../../services/permissions';
+import type { RoleScope } from '../../../data/permissions';
+import { isRoleScopeLocked, resolveRoleScope, roleHasScope } from '../../../utils/roleScopes';
 import { useLanguage } from '../../shared/LanguageContext';
 import { useToast } from '../../shared/ToastContext';
 import { Card, CardHeader, CardTitle, CardContent } from '../../ui/Card';
@@ -207,7 +209,7 @@ const ROLE_METADATA: Record<string, RoleMetadataItem> = {
         type: 'customer'
     },
 
-    // --- 3. Platform Internal Managers (10 Roles) ---
+    // --- 3. Platform Internal Managers ---
     [Role.PLATFORM_REAL_ESTATE_MANAGER]: {
         ar: 'مدير عقارات المنصة',
         en: 'Platform Real Estate Manager',
@@ -298,6 +300,16 @@ const ROLE_METADATA: Record<string, RoleMetadataItem> = {
         icon: '💬',
         type: 'internal'
     },
+    [Role.CITY_MANAGER]: {
+        ar: 'مدير المدينة',
+        en: 'City Manager',
+        badgeAr: 'إدارة مدينة',
+        badgeEn: 'City Mgr',
+        descAr: 'يدير مدينته بالكامل: العقارات والمشاريع والشركاء والطلبات وطلبات التشطيب والديكور والتقارير، داخل حدود المدينة فقط.',
+        descEn: 'Runs one city end to end: listings, projects, partners, requests, finishing and décor requests and reports — inside that city only.',
+        icon: '🏙️',
+        type: 'internal'
+    },
     [Role.LISTINGS_MANAGER]: {
         ar: 'مدير القوائم العقارية',
         en: 'Listings Manager',
@@ -320,29 +332,44 @@ const AdminRolesPage: React.FC = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedTab, setSelectedTab] = useState<'all' | 'partner' | 'customer' | 'internal'>('all');
 
-    const { data: initialPermissions, isLoading } = useQuery({
+    const { data: initialConfig, isLoading } = useQuery({
         queryKey: ['rolePermissions'],
-        queryFn: getRolePermissions,
+        queryFn: () => getRoleConfig({ fresh: true }),
     });
 
     const [permissionsMap, setPermissionsMap] = useState<Map<Role, Permission[]>>(new Map());
+    const [scopesMap, setScopesMap] = useState<Map<Role, RoleScope>>(new Map());
 
     useEffect(() => {
-        if (initialPermissions) {
-            setPermissionsMap(new Map(initialPermissions.entries()));
+        if (initialConfig) {
+            setPermissionsMap(new Map(initialConfig.permissions.entries()));
+            setScopesMap(new Map(initialConfig.scopes.entries()));
         }
-    }, [initialPermissions]);
+    }, [initialConfig]);
+
+    const handleScopeChange = (role: Role, scope: RoleScope) => {
+        setScopesMap((prev) => new Map(prev).set(role, scope));
+    };
 
     const mutation = useMutation({
-        mutationFn: updateRolePermissions,
-        onSuccess: () => {
+        mutationFn: () => updateRolePermissions(permissionsMap, scopesMap),
+        onSuccess: (result) => {
             showToast(
-                isAr 
-                    ? 'تم حفظ وتحديث الأدوار والصلاحيات بنجاح في قاعدة البيانات!' 
-                    : 'Permissions updated successfully in database!', 
+                isAr
+                    ? 'تم حفظ الأدوار والصلاحيات ونطاق العمل.'
+                    : 'Roles, permissions and work scopes saved.',
                 'success'
             );
+            if (result.movedToHomeCity > 0) {
+                showToast(
+                    isAr
+                        ? `${result.movedToHomeCity} حساب كان شغال على كل المدن ورجع لمدينة هليوبوليس الجديدة. حدّد مدنهم من صفحة المستخدمين.`
+                        : `${result.movedToHomeCity} accounts that worked in every city now default to New Heliopolis. Set their cities on the users page.`,
+                    'success'
+                );
+            }
             queryClient.invalidateQueries({ queryKey: ['rolePermissions'] });
+            queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
         },
         onError: (err: any) => {
             console.error('Failed to update permissions:', err);
@@ -378,7 +405,7 @@ const AdminRolesPage: React.FC = () => {
     };
 
     const handleSave = () => {
-        mutation.mutate(permissionsMap);
+        mutation.mutate();
     };
 
     // Helper to get role display title and metadata safely
@@ -432,6 +459,7 @@ const AdminRolesPage: React.FC = () => {
             Role.SERVICE_MANAGER,
             Role.CUSTOMER_RELATIONS_MANAGER,
             Role.LISTINGS_MANAGER,
+            Role.CITY_MANAGER,
         ];
 
         const sorted = allRoles.sort((a, b) => {
@@ -458,6 +486,12 @@ const AdminRolesPage: React.FC = () => {
         { key: 'partners', titleAr: 'الشركاء والعملاء', titleEn: 'Partners & Leads', icon: '👥' },
         { key: 'system', titleAr: 'النظام والمحتوى', titleEn: 'System & Content', icon: '⚙️' }
     ], []);
+
+    const roleCounts = useMemo(() => {
+        const roles = Array.from(permissionsMap.keys()).filter((role) => role !== Role.SUPER_ADMIN);
+        const count = (type: string) => roles.filter((role) => getRoleInfo(role).type === type).length;
+        return { all: roles.length, partner: count('partner'), customer: count('customer'), internal: count('internal') };
+    }, [permissionsMap]);
 
     if (isLoading) {
         return (
@@ -516,7 +550,7 @@ const AdminRolesPage: React.FC = () => {
                     }`}
                 >
                     <span>🛡️</span>
-                    <span>{isAr ? 'جميع الأدوار (14)' : 'All Roles (14)'}</span>
+                    <span>{isAr ? `جميع الأدوار (${roleCounts.all})` : `All Roles (${roleCounts.all})`}</span>
                 </button>
 
                 <button
@@ -529,7 +563,7 @@ const AdminRolesPage: React.FC = () => {
                     }`}
                 >
                     <BuildingIcon className="w-4 h-4" />
-                    <span>{isAr ? 'الشركاء الخارجيون (3 قوائم: مطور، تشطيبات، مكتب عقاري)' : 'External Partners (3: Developer, Finishing, Agency)'}</span>
+                    <span>{isAr ? `الشركاء الخارجيون (${roleCounts.partner}: مطور، تشطيبات، مكتب عقاري)` : `External Partners (${roleCounts.partner}: Developer, Finishing, Agency)`}</span>
                 </button>
 
                 <button
@@ -555,7 +589,7 @@ const AdminRolesPage: React.FC = () => {
                     }`}
                 >
                     <CogIcon className="w-4 h-4" />
-                    <span>{isAr ? 'مدراء ومسؤولو المنصة (10 أدوار)' : 'Platform Managers (10 Roles)'}</span>
+                    <span>{isAr ? `مدراء ومسؤولو المنصة (${roleCounts.internal} أدوار)` : `Platform Managers (${roleCounts.internal} Roles)`}</span>
                 </button>
             </div>
 
@@ -631,6 +665,54 @@ const AdminRolesPage: React.FC = () => {
                                         </p>
                                     </div>
                                 </div>
+
+                                {/* Work scope: one city or every city */}
+                                {roleHasScope(role) && (() => {
+                                    const scope = resolveRoleScope(role, scopesMap);
+                                    const locked = isRoleScopeLocked(role);
+                                    const options: { value: RoleScope; ar: string; en: string }[] = [
+                                        { value: 'city', ar: 'على مستوى المدينة', en: 'Per city' },
+                                        { value: 'all', ar: 'كل المدن', en: 'All cities' },
+                                    ];
+                                    return (
+                                        <div className="pt-3 mt-3 border-t border-gray-200/60 dark:border-gray-700/60">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-xs font-bold text-gray-700 dark:text-gray-200">
+                                                    {isAr ? 'نطاق العمل' : 'Work scope'}
+                                                </span>
+                                                <div className="inline-flex rounded-lg bg-gray-100 dark:bg-gray-700 p-0.5" role="radiogroup" aria-label={isAr ? 'نطاق العمل' : 'Work scope'}>
+                                                    {options.map((option) => {
+                                                        const active = scope === option.value;
+                                                        return (
+                                                            <button
+                                                                key={option.value}
+                                                                type="button"
+                                                                role="radio"
+                                                                aria-checked={active}
+                                                                disabled={locked && !active}
+                                                                onClick={() => !locked && handleScopeChange(role, option.value)}
+                                                                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                                                                    active
+                                                                        ? 'bg-white dark:bg-gray-900 text-amber-700 dark:text-amber-300 shadow-sm'
+                                                                        : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed'
+                                                                }`}
+                                                            >
+                                                                {isAr ? option.ar : option.en}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1.5 leading-relaxed">
+                                                {locked
+                                                    ? (isAr ? 'ثابت لهذا الدور: كل حساب مربوط بمدينة واحدة تختارها من صفحة المستخدم.' : 'Fixed for this role: each account is tied to one city chosen on the user page.')
+                                                    : scope === 'all'
+                                                        ? (isAr ? 'أصحاب الدور ده بيشتغلوا على كل المدن.' : 'Accounts with this role work across every city.')
+                                                        : (isAr ? 'كل حساب بيشتغل على المدن المحددة له في صفحة الحساب بس.' : 'Each account works only in the cities set on its account page.')}
+                                            </p>
+                                        </div>
+                                    );
+                                })()}
 
                                 {/* Active Count & Quick Selection */}
                                 <div className="flex items-center justify-between pt-3 mt-3 border-t border-gray-200/60 dark:border-gray-700/60 text-xs">

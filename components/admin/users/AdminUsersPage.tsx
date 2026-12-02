@@ -21,6 +21,7 @@ import { Permission } from '../../../types';
 import { PasswordManagementModal } from './PasswordManagementModal';
 import { useCityStore } from '../../../store/useCityStore';
 import { getUserAllowedCityIds, partnerMatchesCityScope } from '../../../utils/cityScope';
+import { getRoleConfig } from '../../../services/permissions';
 
 const AdminUsersPage: React.FC = () => {
     const { language, t } = useLanguage();
@@ -51,6 +52,7 @@ const AdminUsersPage: React.FC = () => {
         Role.SERVICE_MANAGER,
         Role.CUSTOMER_RELATIONS_MANAGER,
         Role.LISTINGS_MANAGER,
+        Role.CITY_MANAGER,
     ];
 
     const partnerRoles = [
@@ -61,6 +63,8 @@ const AdminUsersPage: React.FC = () => {
 
     const adminCityScope = useCityStore((s) => s.adminCityScope);
     const cities = useCityStore((s) => s.cities);
+    // Role work scopes (roles page) decide which accounts show "all cities".
+    useQuery({ queryKey: ['rolePermissions'], queryFn: () => getRoleConfig() });
 
     const renderAllowedCitiesBadges = (user: AdminPartner) => {
         const list = getUserAllowedCityIds(user);

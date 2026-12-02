@@ -16,6 +16,9 @@ import { Textarea } from '../../ui/Textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/Card';
 import { ArrowLeftIcon, UsersIcon, LockClosedIcon } from '../../ui/Icons';
 import { useCityStore } from '../../../store/useCityStore';
+import { getRoleConfig } from '../../../services/permissions';
+import { mapPartnerTypeToRole } from '../../../data/permissions';
+import { resolveRoleScope } from '../../../utils/roleScopes';
 
 const AdminPartnerFormPage: React.FC = () => {
     const { partnerId } = useParams();
@@ -65,13 +68,20 @@ const AdminPartnerFormPage: React.FC = () => {
         }
     }, [isEdit, partnerToEdit, reset, language]);
 
+    // Where the partner works follows its role's scope (roles page): every city, or the
+    // cities chosen here.
+    const { data: roleConfig } = useQuery({ queryKey: ['rolePermissions'], queryFn: () => getRoleConfig() });
+    const scopeType = watch('companyType');
+    const partnerScope = resolveRoleScope(mapPartnerTypeToRole(scopeType, scopeType), roleConfig?.scopes);
+    const chosenCities = selectedCities.includes('*') ? cities.map((c) => c.id) : selectedCities;
+    const citiesForScope = (): string[] => {
+        if (partnerScope === 'all') return ['*'];
+        return chosenCities.length > 0 ? chosenCities : ['heliopolis'];
+    };
+
     const toggleAllowedCity = (cityId: string) => {
-        if (cityId === '*') {
-            setSelectedCities(prev => prev.includes('*') ? ['heliopolis'] : ['*']);
-            return;
-        }
         setSelectedCities(prev => {
-            const withoutWildcard = prev.filter(c => c !== '*');
+            const withoutWildcard = prev.includes('*') ? cities.map((c) => c.id) : prev;
             if (withoutWildcard.includes(cityId)) {
                 const next = withoutWildcard.filter(c => c !== cityId);
                 return next.length > 0 ? next : ['heliopolis'];
@@ -107,7 +117,7 @@ const AdminPartnerFormPage: React.FC = () => {
                 subscriptionEndDate: data.endDate || undefined,
                 displayType: data.displayType,
                 contactEmail: data.contactEmail,
-                allowedCities: selectedCities,
+                allowedCities: citiesForScope(),
             };
             if (data.password) {
                 updates.password = data.password;
@@ -122,7 +132,7 @@ const AdminPartnerFormPage: React.FC = () => {
                 managementContacts: [],
                 logo: 'https://via.placeholder.com/150',
                 status: 'approved' as const,
-                allowedCities: selectedCities
+                allowedCities: citiesForScope()
             };
             addMutation.mutate(fullData);
         }
@@ -203,7 +213,13 @@ const AdminPartnerFormPage: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Multi-City Authorized Portals Section */}
+                        {/* Cities: follow the role's work scope */}
+                        {partnerScope === 'all' ? (
+                            <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700">
+                                <p className="text-sm font-bold text-gray-900 dark:text-white">{isAr ? 'نطاق العمل: كل المدن' : 'Work scope: all cities'}</p>
+                                <p className="text-xs text-gray-500 mt-0.5">{isAr ? 'نوع الشريك ده متضبط إنه يشتغل على كل المدن من صفحة الأدوار والصلاحيات.' : 'This partner type is set to work across every city on the roles page.'}</p>
+                            </div>
+                        ) : (
                         <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3">
                             <div>
                                 <label className="block text-sm font-bold text-gray-900 dark:text-white">
@@ -217,27 +233,9 @@ const AdminPartnerFormPage: React.FC = () => {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <label className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                                    selectedCities.includes('*')
-                                        ? 'bg-amber-50 border-amber-400 text-amber-950 dark:bg-amber-900/30 dark:border-amber-500 dark:text-white'
-                                        : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700'
-                                }`}>
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedCities.includes('*')}
-                                        onChange={() => toggleAllowedCity('*')}
-                                        className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
-                                    />
-                                    <div>
-                                        <span className="text-xs font-extrabold block">
-                                            {isAr ? 'كل المدن (تغطية شاملة *)' : 'All Cities (Full Ecosystem *)'}
-                                        </span>
-                                        <span className="text-[11px] text-gray-500 font-mono">*.only-property.com</span>
-                                    </div>
-                                </label>
 
                                 {cities.map(city => {
-                                    const isChecked = selectedCities.includes('*') || selectedCities.includes(city.id);
+                                    const isChecked = chosenCities.includes(city.id);
                                     return (
                                         <label
                                             key={city.id}
@@ -250,7 +248,6 @@ const AdminPartnerFormPage: React.FC = () => {
                                             <input
                                                 type="checkbox"
                                                 checked={isChecked}
-                                                disabled={selectedCities.includes('*')}
                                                 onChange={() => toggleAllowedCity(city.id)}
                                                 className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 disabled:opacity-50"
                                             />
@@ -263,6 +260,7 @@ const AdminPartnerFormPage: React.FC = () => {
                                 })}
                             </div>
                         </div>
+                        )}
                     </CardContent>
                 </Card>
 

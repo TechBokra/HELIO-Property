@@ -18,6 +18,7 @@ export enum Role {
     SERVICE_MANAGER = 'service_manager',
     CUSTOMER_RELATIONS_MANAGER = 'customer_relations_manager',
     LISTINGS_MANAGER = 'listings_manager',
+    CITY_MANAGER = 'city_manager',
     CUSTOMER = 'customer'
 }
 
@@ -124,7 +125,7 @@ export enum Permission {
     MANAGE_TEAM = 'manage_team'
 }
 
-export type PartnerType = 'developer' | 'finishing' | 'agency' | 'admin' | 'customer' | 'decoration_manager' | 'platform_finishing_manager' | 'finishing_market_manager' | 'platform_real_estate_manager' | 'real_estate_market_manager' | 'partner_relations_manager' | 'content_manager' | 'service_manager' | 'customer_relations_manager' | 'listings_manager';
+export type PartnerType = 'developer' | 'finishing' | 'agency' | 'admin' | 'customer' | 'decoration_manager' | 'platform_finishing_manager' | 'finishing_market_manager' | 'platform_real_estate_manager' | 'real_estate_market_manager' | 'partner_relations_manager' | 'content_manager' | 'service_manager' | 'customer_relations_manager' | 'listings_manager' | 'city_manager';
 
 export type SubscriptionPlan = 'basic' | 'professional' | 'elite' | 'commission' | 'paid_listing';
 export type PlanCategory = 'developer' | 'agency' | 'finishing' | 'individual';

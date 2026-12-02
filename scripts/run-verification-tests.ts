@@ -5965,6 +5965,50 @@ async function runTests() {
         assert.strictEqual(getLeadPartnerId({ partnerId: 'p2' } as any), 'p2');
     });
 
+    console.log('\n--- Roles: city manager and work scope ---');
+
+    await test('RS.1: city_manager maps to its role, gets city-level permissions only, and its scope is locked to a city', async () => {
+        const { rolePermissions: codeMatrix } = await import('../data/permissions');
+        const { resolveRoleScope, isRoleScopeLocked, roleHasScope } = await import('../utils/roleScopes');
+        assert.strictEqual(mapPartnerTypeToRole('city_manager', 'city_manager'), Role.CITY_MANAGER);
+        assert.strictEqual(mapPartnerTypeToRole('city_manager'), Role.CITY_MANAGER);
+        const perms = codeMatrix.get(Role.CITY_MANAGER) || [];
+        assert.ok(perms.includes(Permission.MANAGE_ALL_PROPERTIES));
+        assert.ok(perms.includes(Permission.MANAGE_REQUESTS));
+        for (const forbidden of [Permission.MANAGE_ROLES_PERMISSIONS, Permission.MANAGE_SETTINGS, Permission.MANAGE_CITIES, Permission.MANAGE_USERS, Permission.MANAGE_SITE_CONTENT, Permission.MANAGE_FINANCE]) {
+            assert.ok(!perms.includes(forbidden), `city manager must not get ${forbidden}`);
+        }
+        assert.ok(isRoleScopeLocked(Role.CITY_MANAGER));
+        assert.strictEqual(resolveRoleScope(Role.CITY_MANAGER, new Map([[Role.CITY_MANAGER, 'all']])), 'city');
+        assert.strictEqual(roleHasScope(Role.CUSTOMER), false);
+    });
+
+    await test('RS.2: a role set to "all cities" sees every city; a city role only its own cities', async () => {
+        const { setRoleScopes } = await import('../utils/roleScopes');
+        const { isGlobalCityAdmin, canUserAccessCity, filterRecordsByCityScope } = await import('../utils/cityScope');
+        const listings = { id: 'u1', role: Role.LISTINGS_MANAGER, allowedCities: ['shorouk'] } as any;
+        const records = [{ id: 'a', cityId: 'heliopolis' }, { id: 'b', cityId: 'shorouk' }];
+        try {
+            setRoleScopes(new Map());
+            assert.strictEqual(isGlobalCityAdmin(listings), false);
+            assert.strictEqual(canUserAccessCity(listings, 'heliopolis'), false);
+            assert.deepStrictEqual(filterRecordsByCityScope(records, 'all', listings).map((r) => r.id), ['b']);
+
+            setRoleScopes(new Map([[Role.LISTINGS_MANAGER, 'all']]));
+            assert.strictEqual(isGlobalCityAdmin(listings), true);
+            assert.strictEqual(canUserAccessCity(listings, 'heliopolis'), true);
+            assert.deepStrictEqual(filterRecordsByCityScope(records, 'all', listings).map((r) => r.id), ['a', 'b']);
+
+            const cityManager = { id: 'u2', role: Role.CITY_MANAGER, allowedCities: ['badr'] } as any;
+            setRoleScopes(new Map([[Role.CITY_MANAGER, 'all']]));
+            assert.strictEqual(isGlobalCityAdmin(cityManager), false, 'city manager stays in its city');
+            assert.strictEqual(canUserAccessCity(cityManager, 'badr'), true);
+            assert.strictEqual(canUserAccessCity(cityManager, 'heliopolis'), false);
+        } finally {
+            setRoleScopes(new Map());
+        }
+    });
+
     useAuthStore.setState({ currentUser: null, permissions: [] });
 
     console.log('\n======================================================');

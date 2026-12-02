@@ -88,7 +88,8 @@ export const admin = {
             "content_manager": "Content Manager",
             "service_manager": "Service Manager",
             "customer_relations_manager": "Customer Relations Mgr",
-            "listings_manager": "Listings Manager"
+            "listings_manager": "Listings Manager",
+            "city_manager": "City Manager"
         },
         "partnerStatuses": {
             "active": "Active",
@@ -225,7 +226,8 @@ export const admin = {
             "CONTENT_MANAGER": "Manages site content.",
             "SERVICE_MANAGER": "General service manager.",
             "CUSTOMER_RELATIONS_MANAGER": "Customer support manager.",
-            "LISTINGS_MANAGER": "General listings manager."
+            "LISTINGS_MANAGER": "General listings manager.",
+            "CITY_MANAGER": "Runs one city end to end."
         },
         "adminRequests": {
             "partnerRequestsTitle": "Partner Requests",
