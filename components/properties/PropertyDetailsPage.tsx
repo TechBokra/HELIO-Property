@@ -27,6 +27,7 @@ import { trackPropertyView, trackWhatsAppClick, trackCallClick } from '../../ser
 import { resolvePropertyReferenceCode } from '../../utils/propertyFormShared';
 import { getEffectivePropertySource, propertyQueryKeys } from '../../utils/propertyQueryKeys';
 import { formatDisplayDate } from '../../utils/listingPeriod';
+import { PLATFORM_PHONE_INTL, PLATFORM_WHATSAPP } from '../../utils/platformContact';
 
 const PropertyDetailsPage: React.FC = () => {
     const { propertyId } = useParams<{ propertyId: string }>();
@@ -150,8 +151,8 @@ const PropertyDetailsPage: React.FC = () => {
     }, [property?.id, property?.partnerId]);
 
     const propertyUrl = typeof window !== 'undefined' ? window.location.href : `https://onlyhelio.com/properties/${property?.id}`;
-    const targetPhone = partner?.contactMethods?.phone?.number || property?.ownerPhone || '+201099999999';
-    const targetWhatsApp = partner?.contactMethods?.whatsapp?.number?.replace(/[^0-9]/g, '') || property?.ownerPhone?.replace(/[^0-9]/g, '') || '201099999999';
+    const targetPhone = partner?.contactMethods?.phone?.number || property?.ownerPhone || PLATFORM_PHONE_INTL;
+    const targetWhatsApp = partner?.contactMethods?.whatsapp?.number?.replace(/[^0-9]/g, '') || property?.ownerPhone?.replace(/[^0-9]/g, '') || PLATFORM_WHATSAPP;
     const refCode = property?.referenceNumber || property?.id?.slice(0, 8) || '';
     
     const whatsappText = encodeURIComponent(

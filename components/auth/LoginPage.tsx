@@ -296,8 +296,8 @@ const LoginPage: React.FC = () => {
                         </div>
                     </form>
 
-                    {/* Quick 1-Click Demo Logins */}
-                    {!isSignUp && (
+                    {/* Quick 1-Click Demo Logins: development only (demo accounts must not be one click away on the live site). */}
+                    {import.meta.env.DEV && !isSignUp && (
                         <div className="mt-6 pt-5 border-t border-gray-100 dark:border-gray-700/60">
                             <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-3 text-center">
                                 {isAr ? '⚡ تجربة سريعة بنقرة واحدة (حسابات تجريبية):' : '⚡ 1-Click Quick Demo Login:'}
