@@ -33,7 +33,8 @@ const PropertyCard = memo<PropertyCardProps>((props) => {
     finishingStatus,
     isInCompound,
     partnerId,
-    partnerName,
+    partnerName: partnerNameEn,
+    partnerNameAr,
     installmentsAvailable,
     realEstateFinanceAvailable,
     projectId,
@@ -48,6 +49,7 @@ const PropertyCard = memo<PropertyCardProps>((props) => {
   const isFav = isFavorite(id, 'property');
   const isCommercialProp = isCommercial(props);
 
+  const partnerName = (language === 'ar' ? partnerNameAr : undefined) || partnerNameEn;
   const localizedTitle = title?.[language] || title?.ar || title?.en || '';
   const localizedStatus = status?.[language] || status?.ar || status?.en || '';
   const localizedPrice = price?.[language] || price?.ar || price?.en || '';

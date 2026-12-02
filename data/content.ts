@@ -35,7 +35,7 @@ export let siteContentData: SiteContent = {
     { id: 'whyUs', label: { ar: 'لماذا تختارنا', en: 'Why Choose Us' }, enabled: true, order: 6 },
     { id: 'homeListings', label: { ar: 'أحدث العقارات', en: 'Latest Properties' }, enabled: true, order: 7 },
     { id: 'partners', label: { ar: 'الشركاء والمطورون', en: 'Partners & Developers' }, enabled: true, order: 8 },
-    { id: 'testimonials', label: { ar: 'آراء العملاء', en: 'Testimonials' }, enabled: true, order: 9 },
+    { id: 'testimonials', label: { ar: 'آراء العملاء', en: 'Testimonials' }, enabled: false, order: 9 },
     { id: 'homeCTA', label: { ar: 'الدعوة لاتخاذ إجراء (CTA)', en: 'Call to Action (CTA)' }, enabled: true, order: 10 },
   ],
   contactPage: {
@@ -207,7 +207,7 @@ export let siteContentData: SiteContent = {
       }
   },
   testimonials: {
-      enabled: true,
+      enabled: false,
       ar: {
           title: 'آراء العملاء',
           subtitle: 'نفتخر بثقة عملائنا ونسعد بمشاركتهم تجاربهم معنا.',
@@ -216,43 +216,16 @@ export let siteContentData: SiteContent = {
           title: 'Testimonials',
           subtitle: 'We are proud of our clients trust and happy to share their experiences.',
       },
-      items: [
-          {
-              id: 't1',
-              quote: {
-                  ar: "تجربة ممتازة مع فريق أونلي هيليو. ساعدوني في العثور على فيلا أحلامي في الحي المتميز بسرعة واحترافية.",
-                  en: "Excellent experience with the Only Helio team. They helped me find my dream villa in the Distinguished District quickly and professionally."
-              },
-              author: { ar: "محمد عبد الرحمن", en: "Mohamed Abdelrahman" },
-              location: { ar: "هليوبوليس الجديدة", en: "New Heliopolis" }
-          },
-          {
-              id: 't2',
-              quote: {
-                  ar: "خدمات التشطيب كانت رائعة. التصميم ثلاثي الأبعاد كان مطابقاً للتنفيذ تماماً. شكراً للمهندس المسؤول.",
-                  en: "The finishing services were amazing. The 3D design matched the execution perfectly. Thanks to the engineer in charge."
-              },
-              author: { ar: "سارة الشريف", en: "Sarah El-Sherif" },
-              location: { ar: "كمبوند تلالا", en: "Talala Compound" }
-          },
-          {
-              id: 't3',
-              quote: {
-                  ar: "اشتريت قطعة أرض عن طريق الموقع، الإجراءات كانت شفافة وواضحة جداً. أنصح بالتعامل معهم.",
-                  en: "I bought a plot of land through the site, the procedures were very transparent and clear. I recommend dealing with them."
-              },
-              author: { ar: "د. يوسف كمال", en: "Dr. Youssef Kamal" },
-              location: { ar: "القاهرة", en: "Cairo" }
-          }
-      ]
+      // Only real, consented customer reviews go here (added from the admin editor).
+      items: []
   },
   socialProof: {
       enabled: true,
       stats: [
-          { value: '100+', name: { ar: 'عقار', en: 'Properties' } },
-          { value: '50+', name: { ar: 'شريك', en: 'Partners' } },
-          { value: '1000+', name: { ar: 'عميل', en: 'Clients' } },
-          { value: '5', name: { ar: 'سنوات خبرة', en: 'Years Experience' } }
+          { value: '38', name: { ar: 'عقار متاح', en: 'Listed properties' } },
+          { value: '13', name: { ar: 'مشروع', en: 'Projects' } },
+          { value: '7', name: { ar: 'مطور ووكالة', en: 'Developers & agencies' } },
+          { value: '8', name: { ar: 'شركة تشطيب', en: 'Finishing companies' } },
       ]
   },
   whyNewHeliopolis: {

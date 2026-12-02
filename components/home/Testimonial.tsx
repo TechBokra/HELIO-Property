@@ -15,7 +15,7 @@ const Testimonial: React.FC = () => {
     const { data: siteContent, isLoading } = useSiteContent();
 
     const testimonialsContent = siteContent?.testimonials || fallbackData.testimonials;
-    const testimonialItems = testimonialsContent?.items || [];
+    const testimonialItems = (siteContent?.testimonials?.items || []).filter((item: any) => item?.quote?.[language] && item?.author?.[language]);
 
     if (isLoading && testimonialItems.length === 0) {
         return (
@@ -48,7 +48,7 @@ const Testimonial: React.FC = () => {
                             </blockquote>
                             <footer className="font-semibold border-t border-gray-200 pt-4">
                                 <p className="text-gray-900">{testimonial.author[language]}</p>
-                                <p className="text-gray-500 text-sm">{testimonial.location[language]}</p>
+                                {testimonial.location?.[language] && <p className="text-gray-500 text-sm">{testimonial.location[language]}</p>}
                             </footer>
                         </div>
                     ))}
