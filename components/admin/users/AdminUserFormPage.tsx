@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -99,11 +100,11 @@ const AdminUserFormPage: React.FC = () => {
             allowedCities: selectedCities
         }),
         onSuccess: () => {
-            showToast('User added successfully!', 'success');
+            showToast(at('User added successfully!'), 'success');
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
             navigate('/admin/users');
         },
-        onError: () => showToast('Failed to add user.', 'error'),
+        onError: () => showToast(at('Failed to add user.'), 'error'),
     });
 
     const updateMutation = useMutation({
@@ -122,7 +123,7 @@ const AdminUserFormPage: React.FC = () => {
             }
         },
         onSuccess: () => {
-            showToast('User updated successfully!', 'success');
+            showToast(at('User updated successfully!'), 'success');
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
             navigate('/admin/users');
         },
@@ -158,14 +159,14 @@ const AdminUserFormPage: React.FC = () => {
         return true;
     });
 
-    if (isEdit && isLoading) return <div>Loading user...</div>;
+    if (isEdit && isLoading) return <div>{at('Loading user...')}</div>;
 
     return (
         <div className="max-w-3xl mx-auto animate-fadeIn">
             <div className="mb-6">
                 <Link to="/admin/users" className="inline-flex items-center gap-2 text-amber-600 hover:underline mb-4">
                     <ArrowLeftIcon className="w-5 h-5" />
-                    Back to Users
+                    {at('Back to Users')}
                 </Link>
                 <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
                     {isEdit ? t_admin.userManagement.editUser : t_admin.userManagement.addUser}
@@ -191,7 +192,7 @@ const AdminUserFormPage: React.FC = () => {
                         <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
                             <ShieldCheckIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
-                        <CardTitle>User Information</CardTitle>
+                        <CardTitle>{at('User Information')}</CardTitle>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -208,7 +209,7 @@ const AdminUserFormPage: React.FC = () => {
                         </div>
                         
                         <div>
-                            <label className="block text-sm font-medium mb-1">Email</label>
+                            <label className="block text-sm font-medium mb-1">{at('Email')}</label>
                             <Input type="email" readOnly={isEdit} className={isEdit ? 'opacity-70 cursor-not-allowed' : undefined} {...register('email', { required: !isEdit })} />
                         </div>
                         
@@ -230,8 +231,8 @@ const AdminUserFormPage: React.FC = () => {
                              <div>
                                 <label className="block text-sm font-medium mb-1">{t_admin.userManagement.status}</label>
                                 <Select {...register('status')}>
-                                    <option value="active">Active</option>
-                                    <option value="disabled">Disabled</option>
+                                    <option value="active">{at('Active')}</option>
+                                    <option value="disabled">{at('Disabled')}</option>
                                 </Select>
                             </div>
                         </div>

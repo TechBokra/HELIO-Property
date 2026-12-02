@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
     getAllContactRequests,
@@ -71,7 +72,7 @@ const AdminContactRequestsPage: React.FC = () => {
                     {isLoading ? (
                         <TableRow>
                             <TableCell colSpan={5} className="text-center p-8">
-                                Loading...
+                                {at('Loading...')}
                             </TableCell>
                         </TableRow>
                     ) : items.length > 0 ? (

@@ -2,6 +2,7 @@
 
 
 import React, { useState, useRef } from 'react';
+import { at } from '../../utils/adminText';
 import type { DecorationCategory } from '../../types';
 import FormField, { inputClasses } from '../ui/FormField';
 import { CloseIcon } from '../ui/Icons';
@@ -73,11 +74,11 @@ const AdminDecorationCategoryFormModal: React.FC<AdminDecorationCategoryFormModa
                             </div>
                         )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <FormField label="Name (Arabic)" id="name.ar"><input type="text" name="name.ar" value={formData.name.ar} onChange={handleChange} className={inputClasses} dir="rtl" required /></FormField>
-                            <FormField label="Name (English)" id="name.en"><input type="text" name="name.en" value={formData.name.en} onChange={handleChange} className={inputClasses} dir="ltr" required /></FormField>
+                            <FormField label={at('Name (Arabic)')} id="name.ar"><input type="text" name="name.ar" value={formData.name.ar} onChange={handleChange} className={inputClasses} dir="rtl" required /></FormField>
+                            <FormField label={at('Name (English)')} id="name.en"><input type="text" name="name.en" value={formData.name.en} onChange={handleChange} className={inputClasses} dir="ltr" required /></FormField>
                         </div>
-                        <FormField label="Description (Arabic)" id="description.ar"><textarea name="description.ar" value={formData.description.ar} onChange={handleChange} className={inputClasses} dir="rtl" rows={3} required /></FormField>
-                        <FormField label="Description (English)" id="description.en"><textarea name="description.en" value={formData.description.en} onChange={handleChange} className={inputClasses} dir="ltr" rows={3} required /></FormField>
+                        <FormField label={at('Description (Arabic)')} id="description.ar"><textarea name="description.ar" value={formData.description.ar} onChange={handleChange} className={inputClasses} dir="rtl" rows={3} required /></FormField>
+                        <FormField label={at('Description (English)')} id="description.en"><textarea name="description.en" value={formData.description.en} onChange={handleChange} className={inputClasses} dir="ltr" rows={3} required /></FormField>
                     </div>
                     <div className="p-4 bg-gray-100 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-3">
                         <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">{t_shared.cancel}</button>

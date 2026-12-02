@@ -38,7 +38,7 @@ const AdminInquiryManagementPage: React.FC = () => {
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
         },
         onError: () => {
-            showToast('Failed to update contact method.', 'error');
+            showToast(at('Failed to update contact method.'), 'error');
         },
     });
     

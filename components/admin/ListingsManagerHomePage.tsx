@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllProperties } from '../../services/properties';
@@ -65,7 +66,7 @@ const ListingsManagerHomePage: React.FC = () => {
         };
     }, [properties, projects, language]);
 
-    if (isLoading || !dashboardData) return <div>Loading...</div>;
+    if (isLoading || !dashboardData) return <div>{at('Loading...')}</div>;
     
     const { activePropertiesCount, totalProjectsCount, typeChartData, latestProperties } = dashboardData;
 

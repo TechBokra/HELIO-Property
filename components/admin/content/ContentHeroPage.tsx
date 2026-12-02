@@ -144,7 +144,7 @@ const ContentHeroPage: React.FC = () => {
                             </div>
                             <div>
                                 <CardTitle>{at('Background Slider Images')}</CardTitle>
-                                <p className="text-sm text-gray-500 mt-1">Manage the rotating background images. Upload high-quality images for best results.</p>
+                                <p className="text-sm text-gray-500 mt-1">{at('Manage the rotating background images. Upload high-quality images for best results.')}</p>
                             </div>
                         </div>
                         <Button 
@@ -166,7 +166,7 @@ const ContentHeroPage: React.FC = () => {
                             
                             <div className="flex flex-col md:flex-row gap-6">
                                 <div className="w-full md:w-1/3 shrink-0">
-                                    <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Preview (Slide {index + 1})</label>
+                                    <label className="block text-xs font-bold text-gray-500 uppercase mb-2">{at('Preview')} ({index + 1})</label>
                                     <div className="relative aspect-video bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600">
                                         <img loading="lazy" decoding="async" 
                                             src={watch(`hero.images.${index}.src`) || (field as any).src || 'https://via.placeholder.com/300x169?text=No+Image'} 

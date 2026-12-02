@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import { useFieldArray, UseFormReturn } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -28,36 +29,36 @@ const ContentServicesPage: React.FC = () => {
                                 <CogIcon className="w-6 h-6 text-gray-600 dark:text-gray-300" />
                             </div>
                             <div>
-                                <CardTitle>General Settings</CardTitle>
-                                <p className="text-sm text-gray-500">Configure the section header and visibility.</p>
+                                <CardTitle>{at('General Settings')}</CardTitle>
+                                <p className="text-sm text-gray-500">{at('Configure the section header and visibility.')}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-700">
                             <Checkbox id="services-enabled" {...register('services.enabled')} />
-                            <label htmlFor="services-enabled" className="font-medium cursor-pointer text-sm">Enable Section</label>
+                            <label htmlFor="services-enabled" className="font-medium cursor-pointer text-sm">{at('Enable Section')}</label>
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-4">
-                         <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">Arabic Content</h4>
+                         <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('Arabic Content')}</h4>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Section Title</label>
+                            <label className="block text-sm font-medium mb-1">{at('Section Title')}</label>
                             <Input {...register('services.ar.title')} dir="rtl" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Section Description</label>
+                            <label className="block text-sm font-medium mb-1">{at('Section Description')}</label>
                             <Textarea {...register('services.ar.description')} rows={3} dir="rtl" />
                         </div>
                     </div>
                      <div className="space-y-4">
-                         <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">English Content</h4>
+                         <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('English Content')}</h4>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Section Title</label>
+                            <label className="block text-sm font-medium mb-1">{at('Section Title')}</label>
                             <Input {...register('services.en.title')} dir="ltr" />
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-1">Section Description</label>
+                            <label className="block text-sm font-medium mb-1">{at('Section Description')}</label>
                             <Textarea {...register('services.en.description')} rows={3} dir="ltr" />
                         </div>
                     </div>
@@ -68,7 +69,7 @@ const ContentServicesPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
                         <SparklesIcon className="w-6 h-6 text-amber-500" />
-                        Service Cards
+                        {at('Service Cards')}
                     </h3>
                     <Button 
                         type="button" 
@@ -79,7 +80,7 @@ const ContentServicesPage: React.FC = () => {
                             setValue('services.ar.features', [...currentAr, newFeature], { shouldDirty: true });
                         }}
                     >
-                        Add Service Card
+                        {at('Add Service Card')}
                     </Button>
                 </div>
                 
@@ -96,19 +97,19 @@ const ContentServicesPage: React.FC = () => {
                                 <div className="p-6 space-y-6">
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                                          <div className="space-y-3">
-                                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Arabic</span>
-                                            <div><label className="text-xs mb-1 block text-gray-500">Title</label><Input {...register(`services.ar.features.${index}.title`)} dir="rtl" /></div>
-                                            <div><label className="text-xs mb-1 block text-gray-500">Description</label><Textarea {...register(`services.ar.features.${index}.description`)} rows={3} dir="rtl"/></div>
+                                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{at('Arabic')}</span>
+                                            <div><label className="text-xs mb-1 block text-gray-500">{at('Title')}</label><Input {...register(`services.ar.features.${index}.title`)} dir="rtl" /></div>
+                                            <div><label className="text-xs mb-1 block text-gray-500">{at('Description')}</label><Textarea {...register(`services.ar.features.${index}.description`)} rows={3} dir="rtl"/></div>
                                         </div>
                                         <div className="space-y-3">
-                                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">English</span>
-                                            <div><label className="text-xs mb-1 block text-gray-500">Title</label><Input {...register(`services.en.features.${index}.title`)} dir="ltr" /></div>
-                                            <div><label className="text-xs mb-1 block text-gray-500">Description</label><Textarea {...register(`services.en.features.${index}.description`)} rows={3} dir="ltr"/></div>
+                                            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{at('English')}</span>
+                                            <div><label className="text-xs mb-1 block text-gray-500">{at('Title')}</label><Input {...register(`services.en.features.${index}.title`)} dir="ltr" /></div>
+                                            <div><label className="text-xs mb-1 block text-gray-500">{at('Description')}</label><Textarea {...register(`services.en.features.${index}.description`)} rows={3} dir="ltr"/></div>
                                         </div>
                                     </div>
                                     <div className="pt-4 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-medium mb-1 text-gray-500">Link (e.g., /properties)</label>
+                                            <label className="block text-xs font-medium mb-1 text-gray-500">{at('Link (e.g., /properties)')}</label>
                                             <Input
                                                 {...linkReg}
                                                 className="font-mono text-sm"
@@ -119,11 +120,11 @@ const ContentServicesPage: React.FC = () => {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium mb-1 text-gray-500">Icon Name</label>
+                                            <label className="block text-xs font-medium mb-1 text-gray-500">{at('Icon Name')}</label>
                                             <Input
                                                 {...iconReg}
                                                 className="font-mono text-sm"
-                                                placeholder="e.g. BuildingIcon"
+                                                placeholder={at('e.g. BuildingIcon')}
                                                 onChange={(e) => {
                                                     iconReg.onChange(e);
                                                     setValue(`services.ar.features.${index}.icon` as any, e.target.value, { shouldDirty: true });
@@ -139,7 +140,7 @@ const ContentServicesPage: React.FC = () => {
                  {serviceFields.length === 0 && (
                     <div className="text-center py-12 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl">
                         <SparklesIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                        <p className="text-gray-500">No service cards added yet.</p>
+                        <p className="text-gray-500">{at('No service cards added yet.')}</p>
                     </div>
                 )}
             </div>

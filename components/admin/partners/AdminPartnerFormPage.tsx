@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -82,21 +83,21 @@ const AdminPartnerFormPage: React.FC = () => {
     const addMutation = useMutation({
         mutationFn: (data: PartnerRequest & { password?: string }) => addPartner(data, data.password),
         onSuccess: () => {
-            showToast('Partner added successfully!', 'success');
+            showToast(at('Partner added successfully!'), 'success');
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
             navigate('/admin/users');
         },
-        onError: () => showToast('Failed to add partner.', 'error'),
+        onError: () => showToast(at('Failed to add partner.'), 'error'),
     });
 
     const updateMutation = useMutation({
         mutationFn: (updates: Partial<AdminPartner> & { password?: string }) => updatePartnerAdmin(partnerId!, updates),
         onSuccess: () => {
-            showToast('Partner updated successfully!', 'success');
+            showToast(at('Partner updated successfully!'), 'success');
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
             navigate('/admin/users');
         },
-        onError: () => showToast('Failed to update partner.', 'error'),
+        onError: () => showToast(at('Failed to update partner.'), 'error'),
     });
 
     const onSubmit = (data: any) => {
@@ -131,7 +132,7 @@ const AdminPartnerFormPage: React.FC = () => {
     const partnerTypes = ['developer', 'agency', 'finishing'];
     const availablePlans = plansData && companyType ? Object.keys(plansData[companyType as keyof typeof plansData] || {}) : ['basic', 'professional', 'elite', 'commission'];
 
-    if (isEdit && loadingPartner) return <div>Loading Partner...</div>;
+    if (isEdit && loadingPartner) return <div>{at('Loading Partner...')}</div>;
 
     return (
         <div className="max-w-4xl mx-auto animate-fadeIn">
@@ -160,11 +161,11 @@ const AdminPartnerFormPage: React.FC = () => {
                         {!isEdit && (
                             <>
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">Company Name</label>
-                                    <Input {...register('companyName', { required: true })} placeholder="e.g. Sunrise Developments" />
+                                    <label className="block text-sm font-medium mb-1">{at('Company Name')}</label>
+                                    <Input {...register('companyName', { required: true })} placeholder={at('e.g. Sunrise Developments')} />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">Description</label>
+                                    <label className="block text-sm font-medium mb-1">{at('Description')}</label>
                                     <Textarea {...register('description')} rows={3} />
                                 </div>
                             </>
@@ -272,13 +273,13 @@ const AdminPartnerFormPage: React.FC = () => {
                             <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
                                 <LockClosedIcon className="w-6 h-6 text-blue-600 dark:text-blue-500" />
                             </div>
-                            <CardTitle>Account Security</CardTitle>
+                            <CardTitle>{at('Account Security')}</CardTitle>
                         </div>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label className="block text-sm font-medium mb-1">Contact Email (Login ID)</label>
+                                <label className="block text-sm font-medium mb-1">{at('Contact Email (Login ID)')}</label>
                                 <Input type="email" {...register('contactEmail', { required: true })} placeholder="contact@company.com" />
                             </div>
                             <div>
@@ -290,7 +291,7 @@ const AdminPartnerFormPage: React.FC = () => {
                                     {...register('password', { required: !isEdit, minLength: 6 })} 
                                     placeholder={isEdit ? "Leave blank to keep current" : "********"} 
                                 />
-                                {isEdit && <p className="text-xs text-gray-500 mt-1">Only enter a value if you want to change the user's password.</p>}
+                                {isEdit && <p className="text-xs text-gray-500 mt-1">{at('Only enter a value if you want to change the user\'s password.')}</p>}
                             </div>
                         </div>
                     </CardContent>

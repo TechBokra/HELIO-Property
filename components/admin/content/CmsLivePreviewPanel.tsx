@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { at } from '../../../utils/adminText';
 import type { Control } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
 import type { Language, SiteContent } from '../../../types';
@@ -182,7 +183,7 @@ const CmsLivePreviewPanel: React.FC<CmsLivePreviewPanelProps> = ({
                                 previewLang === 'en' ? 'bg-amber-500 text-gray-900' : 'text-gray-300 hover:text-white'
                             }`}
                         >
-                            English
+                            {at('English')}
                         </button>
                     </div>
 

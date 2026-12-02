@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
@@ -141,9 +142,9 @@ const CategoryEditor: React.FC<{ category: FinishingMarketCategory; onSave: (c: 
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <input className={input} dir="rtl" value={draft.name.ar} onChange={(e) => setDraft({ ...draft, name: { ...draft.name, ar: e.target.value } })} placeholder="الاسم بالعربي" />
-                <input className={input} dir="ltr" value={draft.name.en} onChange={(e) => setDraft({ ...draft, name: { ...draft.name, en: e.target.value } })} placeholder="Name (English)" />
+                <input className={input} dir="ltr" value={draft.name.en} onChange={(e) => setDraft({ ...draft, name: { ...draft.name, en: e.target.value } })} placeholder={at('Name (English)')} />
                 <textarea className={input} dir="rtl" rows={2} value={draft.description.ar} onChange={(e) => setDraft({ ...draft, description: { ...draft.description, ar: e.target.value } })} placeholder="الوصف بالعربي" />
-                <textarea className={input} dir="ltr" rows={2} value={draft.description.en} onChange={(e) => setDraft({ ...draft, description: { ...draft.description, en: e.target.value } })} placeholder="Description (English)" />
+                <textarea className={input} dir="ltr" rows={2} value={draft.description.en} onChange={(e) => setDraft({ ...draft, description: { ...draft.description, en: e.target.value } })} placeholder={at('Description (English)')} />
             </div>
             <div className="flex items-center justify-between gap-3">
                 <label className="flex items-center gap-2 text-sm">

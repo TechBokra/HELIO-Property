@@ -1,5 +1,6 @@
 
 import React, { useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllPropertyRequests } from '../../services/propertyRequests';
@@ -30,7 +31,7 @@ const RealEstateMarketHomePage: React.FC = () => {
         };
     }, [isLoading, propertyRequests, propertyInquiries, contactRequests]);
 
-    if (isLoading || !stats) return <div>Loading dashboard...</div>;
+    if (isLoading || !stats) return <div>{at('Loading dashboard...')}</div>;
 
     return (
         <div className="space-y-8 animate-fadeIn">

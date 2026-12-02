@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { at } from '../../utils/adminText';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllPartnersForAdmin } from '@/services/partners';
@@ -100,12 +101,12 @@ const GlobalSearch: React.FC = () => {
 
             {isFocused && query && (
                 <div className="absolute top-full mt-2 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl z-50 max-h-96 overflow-y-auto">
-                    {isLoading && <div className="p-4 text-sm text-gray-500">Loading...</div>}
+                    {isLoading && <div className="p-4 text-sm text-gray-500">{at('Loading...')}</div>}
                     {!isLoading && !searchResults && <div className="p-4 text-sm text-gray-500">{language === 'ar' ? 'لا توجد نتائج' : 'No results found.'}</div>}
                     
                     {searchResults?.partners && searchResults.partners.length > 0 && (
                         <div className="border-b border-gray-200 dark:border-gray-700">
-                            <h3 className="p-3 text-xs font-bold text-gray-400 uppercase">Partners</h3>
+                            <h3 className="p-3 text-xs font-bold text-gray-400 uppercase">{at('Partners')}</h3>
                             <ul>
                                 {searchResults.partners.map(p => (
                                     <li key={p.id}>
@@ -124,7 +125,7 @@ const GlobalSearch: React.FC = () => {
 
                     {searchResults?.properties && searchResults.properties.length > 0 && (
                         <div className="border-b border-gray-200 dark:border-gray-700">
-                            <h3 className="p-3 text-xs font-bold text-gray-400 uppercase">Properties</h3>
+                            <h3 className="p-3 text-xs font-bold text-gray-400 uppercase">{at('Properties')}</h3>
                              <ul>
                                 {searchResults.properties.map(p => (
                                     <li key={p.id}>
@@ -142,7 +143,7 @@ const GlobalSearch: React.FC = () => {
 
                     {searchResults?.projects && searchResults.projects.length > 0 && (
                         <div>
-                             <h3 className="p-3 text-xs font-bold text-gray-400 uppercase">Projects</h3>
+                             <h3 className="p-3 text-xs font-bold text-gray-400 uppercase">{at('Projects')}</h3>
                              <ul>
                                 {searchResults.projects.map(p => (
                                     <li key={p.id}>

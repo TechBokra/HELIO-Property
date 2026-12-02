@@ -1,6 +1,7 @@
 
 
 import React, { useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
@@ -108,8 +109,8 @@ const AdminCreateRequestPage: React.FC = () => {
                     <ArrowLeftIcon className="w-5 h-5" />
                     {t.adminShared.backToRequests}
                 </Link>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Create New Request</h1>
-                <p className="text-gray-500 dark:text-gray-400">Manually add a new lead, inquiry, or message to the system.</p>
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{at('Create New Request')}</h1>
+                <p className="text-gray-500 dark:text-gray-400">{at('Manually add a new lead, inquiry, or message to the system.')}</p>
             </div>
 
             <Card>
@@ -118,7 +119,7 @@ const AdminCreateRequestPage: React.FC = () => {
                         <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
                             <ClipboardDocumentListIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
-                        <CardTitle>Request Information</CardTitle>
+                        <CardTitle>{at('Request Information')}</CardTitle>
                     </div>
                 </CardHeader>
                 <CardContent className="pt-6">
@@ -126,9 +127,9 @@ const AdminCreateRequestPage: React.FC = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField label={language === 'ar' ? 'نوع الطلب' : 'Request Type'} id="type">
                                 <select {...register('type')} className={selectClasses}>
-                                    <option value={RequestType.LEAD}>Service Lead (Finishing/Decor)</option>
-                                    <option value={RequestType.PROPERTY_INQUIRY}>Property Inquiry (Buyer)</option>
-                                    <option value={RequestType.CONTACT_MESSAGE}>General Message</option>
+                                    <option value={RequestType.LEAD}>{at('Service Lead (Finishing/Decor)')}</option>
+                                    <option value={RequestType.PROPERTY_INQUIRY}>{at('Property Inquiry (Buyer)')}</option>
+                                    <option value={RequestType.CONTACT_MESSAGE}>{at('General Message')}</option>
                                 </select>
                             </FormField>
 
@@ -144,53 +145,53 @@ const AdminCreateRequestPage: React.FC = () => {
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <FormField label="Requester Name" id="name">
-                                <Input {...register('name', { required: true })} placeholder="Full Name" />
+                            <FormField label={at('Requester Name')} id="name">
+                                <Input {...register('name', { required: true })} placeholder={at('Full Name')} />
                             </FormField>
-                             <FormField label="Phone Number" id="phone">
+                             <FormField label={at('Phone Number')} id="phone">
                                 <Input {...register('phone', { required: true })} placeholder="+20..." dir="ltr" />
                             </FormField>
                         </div>
                         
-                        <FormField label="Email (Optional)" id="email">
+                        <FormField label={at('Email (Optional)')} id="email">
                             <Input {...register('email')} placeholder="client@example.com" type="email" />
                         </FormField>
 
                         <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                            <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-white">Details</h3>
+                            <h3 className="text-lg font-semibold mb-4 text-gray-800 dark:text-white">{at('Details')}</h3>
                             
                             {selectedType === RequestType.LEAD && (
                                 <div className="space-y-4 animate-fadeIn">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <FormField label="Service Type" id="serviceType">
+                                        <FormField label={at('Service Type')} id="serviceType">
                                             <select {...register('serviceType')} className={selectClasses}>
-                                                <option value="finishing">Finishing</option>
-                                                <option value="decorations">Decorations</option>
-                                                <option value="property">Property</option>
+                                                <option value="finishing">{at('Finishing')}</option>
+                                                <option value="decorations">{at('Decorations')}</option>
+                                                <option value="property">{at('Property')}</option>
                                             </select>
                                         </FormField>
-                                        <FormField label="Title / Subject" id="serviceTitle">
-                                            <Input {...register('serviceTitle', { required: true })} placeholder="e.g. Apartment Finishing in 5th Settlement" />
+                                        <FormField label={at('Title / Subject')} id="serviceTitle">
+                                            <Input {...register('serviceTitle', { required: true })} placeholder={at('e.g. Apartment Finishing in 5th Settlement')} />
                                         </FormField>
                                     </div>
-                                    <FormField label="Notes & Requirements" id="notes">
-                                        <Textarea {...register('notes')} rows={4} placeholder="Enter detailed request requirements..." />
+                                    <FormField label={at('Notes & Requirements')} id="notes">
+                                        <Textarea {...register('notes')} rows={4} placeholder={at('Enter detailed request requirements...')} />
                                     </FormField>
                                 </div>
                             )}
 
                             {selectedType === RequestType.PROPERTY_INQUIRY && (
                                 <div className="animate-fadeIn">
-                                    <FormField label="Requirements Details" id="details">
-                                        <Textarea {...register('details', { required: true })} rows={5} placeholder="Looking for 3 bedrooms apartment in..." />
+                                    <FormField label={at('Requirements Details')} id="details">
+                                        <Textarea {...register('details', { required: true })} rows={5} placeholder={at('Looking for 3 bedrooms apartment in...')} />
                                     </FormField>
                                 </div>
                             )}
 
                             {selectedType === RequestType.CONTACT_MESSAGE && (
                                  <div className="animate-fadeIn">
-                                    <FormField label="Message Content" id="message">
-                                        <Textarea {...register('message', { required: true })} rows={5} placeholder="Type message here..." />
+                                    <FormField label={at('Message Content')} id="message">
+                                        <Textarea {...register('message', { required: true })} rows={5} placeholder={at('Type message here...')} />
                                     </FormField>
                                 </div>
                             )}

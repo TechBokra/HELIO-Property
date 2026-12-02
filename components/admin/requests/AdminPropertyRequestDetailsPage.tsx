@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
+import { at } from '../../../utils/adminText';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import type { Property, Request } from '../../../types';
 import { RequestType, Role, LeadStatus, RequestStatus } from '../../../types';
@@ -194,8 +195,8 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
         showToast(L('اتحول للمراجعة. ابعت رسالة للعميل.', 'Marked for review. Please message the client.'), 'success');
     }
 
-    if (isLoading) return <div className="p-12 text-center text-gray-500">Loading request details...</div>;
-    if (!request) return <div className="p-12 text-center text-red-500 font-bold">Request not found.</div>;
+    if (isLoading) return <div className="p-12 text-center text-gray-500">{at('Loading request details...')}</div>;
+    if (!request) return <div className="p-12 text-center text-red-500 font-bold">{at('Request not found.')}</div>;
 
     // Access payload securely
     const payload = request.payload as any;
@@ -203,7 +204,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
     // Logic for Property Listing Requests
     if (request.type === RequestType.PROPERTY_LISTING_REQUEST) {
         const pd = payload.propertyDetails;
-        if (!pd) return <div className="p-12 text-center text-red-500">Corrupted request data.</div>;
+        if (!pd) return <div className="p-12 text-center text-red-500">{at('Corrupted request data.')}</div>;
         
         const isProcessed = request.status === 'approved' || request.status === 'rejected';
         const isPaid = payload.cooperationType === 'paid_listing';
@@ -537,7 +538,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                 </span>
              </div>
             
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">Request Details</h1>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">{at('Request Details')}</h1>
 
              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-6">
@@ -552,7 +553,7 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
 
                     <Card>
                          <CardHeader className="border-b border-gray-100 dark:border-gray-700 pb-3 bg-gray-50 dark:bg-gray-800">
-                            <CardTitle className="text-lg">Communication History</CardTitle>
+                            <CardTitle className="text-lg">{at('Communication History')}</CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
                              <ConversationThread 
@@ -581,8 +582,8 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                              <CardTitle className="text-lg text-amber-500">{t.adminDashboard.decorationsManagement.customerInformation}</CardTitle>
                         </CardHeader>
                         <CardContent className="pt-4 space-y-3 text-sm">
-                            <div><span className="text-gray-500 block mb-1">Name</span><span className="font-semibold text-lg">{request.requesterInfo.name}</span></div>
-                            <div><span className="text-gray-500 block mb-1">Phone</span><span className="font-mono text-lg" dir="ltr">{request.requesterInfo.phone}</span></div>
+                            <div><span className="text-gray-500 block mb-1">{at('Name')}</span><span className="font-semibold text-lg">{request.requesterInfo.name}</span></div>
+                            <div><span className="text-gray-500 block mb-1">{at('Phone')}</span><span className="font-mono text-lg" dir="ltr">{request.requesterInfo.phone}</span></div>
                         </CardContent>
                     </Card>
 

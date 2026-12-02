@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { NavLink, Outlet, useOutletContext, Link, useLocation } from 'react-router-dom';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -116,41 +117,41 @@ const AdminContentLayout: React.FC = () => {
         {
             title: isAr ? 'الصفحة الرئيسية' : 'Home Page',
             links: [
-                { key: 'homeLayout', href: 'home-layout', icon: ListIcon, label: 'Home Layout & Order' },
-                { key: 'hero', href: 'hero', icon: PhotoIcon, label: 'Hero Section' },
-                { key: 'homeListings', href: 'home-listings', icon: HomeIcon, label: 'Home Listings' },
-                { key: 'socialProof', href: 'social-proof', icon: ChartBarIcon, label: 'Social Proof' },
-                { key: 'whyNewHeliopolis', href: 'why-new-heliopolis', icon: LocationMarkerIcon, label: 'Why New Heliopolis' },
-                { key: 'whyUs', href: 'why-us', icon: CheckCircleIcon, label: 'Why Us' },
-                { key: 'partners', href: 'partners', icon: UsersIcon, label: 'Partners' },
-                { key: 'testimonials', href: 'testimonials', icon: QuoteIcon, label: 'Testimonials' },
-                { key: 'cta', href: 'home-cta', icon: MegaphoneIcon, label: 'Call to Action' },
+                { key: 'homeLayout', href: 'home-layout', icon: ListIcon, label: at('Home Layout & Order') },
+                { key: 'hero', href: 'hero', icon: PhotoIcon, label: at('Hero Section') },
+                { key: 'homeListings', href: 'home-listings', icon: HomeIcon, label: at('Home Listings') },
+                { key: 'socialProof', href: 'social-proof', icon: ChartBarIcon, label: at('Social Proof') },
+                { key: 'whyNewHeliopolis', href: 'why-new-heliopolis', icon: LocationMarkerIcon, label: at('Why New Heliopolis') },
+                { key: 'whyUs', href: 'why-us', icon: CheckCircleIcon, label: at('Why Us') },
+                { key: 'partners', href: 'partners', icon: UsersIcon, label: at('Partners') },
+                { key: 'testimonials', href: 'testimonials', icon: QuoteIcon, label: at('Testimonials') },
+                { key: 'cta', href: 'home-cta', icon: MegaphoneIcon, label: at('Call to Action') },
             ],
         },
         {
             title: isAr ? 'الصفحات الأساسية' : 'Core Pages',
             links: [
-                { key: 'contactPage', href: 'contact-page', icon: PhoneIcon, label: 'Contact Page' },
-                { key: 'projectsPage', href: 'projects-page', icon: CubeIcon, label: 'Projects Page' },
-                { key: 'services', href: 'services', icon: SparklesIcon, label: 'Services Overview' },
-                { key: 'finishingPage', href: 'finishing-page', icon: WrenchScrewdriverIcon, label: 'Finishing Page' },
-                { key: 'decorationsPage', href: 'decorations-page', icon: SparklesIcon, label: 'Decorations Page' },
+                { key: 'contactPage', href: 'contact-page', icon: PhoneIcon, label: at('Contact Page') },
+                { key: 'projectsPage', href: 'projects-page', icon: CubeIcon, label: at('Projects Page') },
+                { key: 'services', href: 'services', icon: SparklesIcon, label: at('Services Overview') },
+                { key: 'finishingPage', href: 'finishing-page', icon: WrenchScrewdriverIcon, label: at('Finishing Page') },
+                { key: 'decorationsPage', href: 'decorations-page', icon: SparklesIcon, label: at('Decorations Page') },
             ],
         },
         {
             title: isAr ? 'السياسات والقانونية' : 'Legal & Policies',
             links: [
-                { key: 'privacyPolicy', href: 'privacy-policy', icon: ShieldCheckIcon, label: 'Privacy Policy' },
-                { key: 'termsOfUse', href: 'terms-of-use', icon: ShieldCheckIcon, label: 'Terms of Use' },
+                { key: 'privacyPolicy', href: 'privacy-policy', icon: ShieldCheckIcon, label: at('Privacy Policy') },
+                { key: 'termsOfUse', href: 'terms-of-use', icon: ShieldCheckIcon, label: at('Terms of Use') },
             ],
         },
         {
             title: isAr ? 'العناصر العامة والقوائم' : 'Global Elements',
             links: [
-                { key: 'navigation', href: 'navigation', icon: ListIcon, label: 'Navigation Menu' },
-                { key: 'actionButtons', href: 'action-buttons', icon: MegaphoneIcon, label: 'Action Buttons (CTAs)' },
-                { key: 'quotes', href: 'quotes', icon: QuoteIcon, label: 'Wisdom Quotes' },
-                { key: 'footer', href: 'footer', icon: PhoneIcon, label: 'Footer & Contact' },
+                { key: 'navigation', href: 'navigation', icon: ListIcon, label: at('Navigation Menu') },
+                { key: 'actionButtons', href: 'action-buttons', icon: MegaphoneIcon, label: at('Action Buttons (CTAs)') },
+                { key: 'quotes', href: 'quotes', icon: QuoteIcon, label: at('Wisdom Quotes') },
+                { key: 'footer', href: 'footer', icon: PhoneIcon, label: at('Footer & Contact') },
             ],
         },
     ];

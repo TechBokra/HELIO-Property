@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { RoutingRule } from '../../../data/routingRules';
@@ -46,7 +47,7 @@ const RoutingRuleFormModal: React.FC<RoutingRuleFormModalProps> = ({ ruleToEdit,
             onSave();
         },
         onError: () => {
-            showToast('Failed to save rule.', 'error');
+            showToast(at('Failed to save rule.'), 'error');
         }
     });
 
@@ -84,7 +85,7 @@ const RoutingRuleFormModal: React.FC<RoutingRuleFormModalProps> = ({ ruleToEdit,
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium mb-1">{t_auto.ruleName} (EN)</label>
-                            <Input {...register('name.en', { required: true })} placeholder="e.g. Route Decor to Manager" />
+                            <Input {...register('name.en', { required: true })} placeholder={at('e.g. Route Decor to Manager')} />
                         </div>
                         <div>
                             <label className="block text-sm font-medium mb-1">{t_auto.ruleName} (AR)</label>
@@ -95,7 +96,7 @@ const RoutingRuleFormModal: React.FC<RoutingRuleFormModalProps> = ({ ruleToEdit,
                     {/* Logic Builder */}
                     <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                         <div className="bg-gray-50 dark:bg-gray-700/50 px-4 py-2 border-b border-gray-200 dark:border-gray-700 font-semibold text-sm text-gray-700 dark:text-gray-200">
-                            LOGIC BUILDER
+                            {at('LOGIC BUILDER')}
                         </div>
                         <div className="p-4 space-y-6">
                             {/* IF SECTION */}
@@ -113,7 +114,7 @@ const RoutingRuleFormModal: React.FC<RoutingRuleFormModalProps> = ({ ruleToEdit,
                                             <Select {...register(`conditions.${index}.operator`)} className="w-1/4" defaultValue="equals">
                                                 {operators.map(op => <option key={op} value={op}>{op.replace('_', ' ')}</option>)}
                                             </Select>
-                                            <Input {...register(`conditions.${index}.value`, { required: true })} placeholder="Value" className="flex-grow" />
+                                            <Input {...register(`conditions.${index}.value`, { required: true })} placeholder={at('Value')} className="flex-grow" />
                                             <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} className="text-gray-400 hover:text-red-500">
                                                 <TrashIcon className="w-4 h-4" />
                                             </Button>
@@ -130,14 +131,14 @@ const RoutingRuleFormModal: React.FC<RoutingRuleFormModalProps> = ({ ruleToEdit,
                             {/* THEN SECTION */}
                             <div>
                                 <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                    <span className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-[10px]">THEN</span>
+                                    <span className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-[10px]">{at('THEN')}</span>
                                     {t_auto.action}
                                 </h4>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-green-50 dark:bg-green-900/10 p-4 rounded-md border border-green-100 dark:border-green-800/30">
                                      <div>
                                         <label className="block text-sm font-medium mb-1 text-green-800 dark:text-green-300">{t_auto.assignTo}</label>
                                         <Select {...register('action.assignTo', { required: true })} className="bg-white dark:bg-gray-800">
-                                            <option value="" disabled>Select a user...</option>
+                                            <option value="" disabled>{at('Select a user...')}</option>
                                             {managers.map(p => (
                                                 <option key={p.id} value={p.id}>{language === 'ar' ? p.nameAr : p.name} ({p.role.replace(/_/g, ' ')})</option>
                                             ))}

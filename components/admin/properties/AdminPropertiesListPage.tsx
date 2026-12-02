@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllProperties, updateProperty, deleteProperty, archiveExpiredListings, republishProperty } from '../../../services/properties';
@@ -631,11 +632,11 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                 {!safeHideFilters.includes('search') && <Input placeholder={t_admin.filter?.search || 'Search...'} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="max-w-sm"/>}
                 
                 <Select value={filters.status || 'all'} onChange={(e) => updateUrlFilter('status', e.target.value)} className="max-w-xs">
-                    <option value="all">All Publication Statuses</option>
-                    <option value="active">Active (Published)</option>
-                    <option value="draft">Draft (Under Review)</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="sold">Sold</option>
+                    <option value="all">{at('All Publication Statuses')}</option>
+                    <option value="active">{at('Active (Published)')}</option>
+                    <option value="draft">{at('Draft (Under Review)')}</option>
+                    <option value="inactive">{at('Inactive')}</option>
+                    <option value="sold">{at('Sold')}</option>
                 </Select>
 
                 <Select value={filters.verification || 'all'} onChange={(e) => updateUrlFilter('verification', e.target.value)} className="max-w-xs">
@@ -668,8 +669,8 @@ const AdminPropertiesListPage: React.FC<AdminPropertiesListPageProps> = ({
                         <div className="p-3 bg-white dark:bg-gray-800 flex items-center justify-between gap-2 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md animate-fadeIn">
                             <span className="font-semibold text-sm whitespace-nowrap">{selectedProperties.length} selected</span>
                             <div className="flex gap-2">
-                                 <Button variant="secondary" size="sm" onClick={() => setActionToConfirm('activate')}>Activate</Button>
-                                <Button variant="danger" size="sm" onClick={() => setActionToConfirm('delete')}>Delete</Button>
+                                 <Button variant="secondary" size="sm" onClick={() => setActionToConfirm('activate')}>{at('Activate')}</Button>
+                                <Button variant="danger" size="sm" onClick={() => setActionToConfirm('delete')}>{at('Delete')}</Button>
                                 <Button variant="ghost" size="sm" onClick={() => setSelectedProperties([])} className="text-gray-500">X</Button>
                             </div>
                         </div>

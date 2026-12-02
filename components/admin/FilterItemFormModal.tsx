@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { at } from '../../utils/adminText';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { FilterOption } from '../../types';
 import FormField from '../ui/FormField';
@@ -57,7 +58,7 @@ const FilterItemFormModal: React.FC<FilterItemFormModalProps> = ({ dataType, ite
             onSave();
         },
         onError: () => {
-            showToast('Failed to save filter option.', 'error');
+            showToast(at('Failed to save filter option.'), 'error');
         }
     });
 
@@ -92,10 +93,10 @@ const FilterItemFormModal: React.FC<FilterItemFormModalProps> = ({ dataType, ite
             <form onSubmit={handleSubmit}>
                 <ModalContent className="space-y-6 pt-2">
                     <div className="space-y-4">
-                        <FormField label="Name (English)" id="en">
-                            <Input type="text" name="en" value={formData.en} onChange={handleChange} required placeholder="e.g. Swimming Pool" />
+                        <FormField label={at('Name (English)')} id="en">
+                            <Input type="text" name="en" value={formData.en} onChange={handleChange} required placeholder={at('e.g. Swimming Pool')} />
                         </FormField>
-                        <FormField label="Name (Arabic)" id="ar">
+                        <FormField label={at('Name (Arabic)')} id="ar">
                             <Input type="text" name="ar" value={formData.ar} onChange={handleChange} required placeholder="مثال: حمام سباحة" />
                         </FormField>
                     </div>
@@ -103,10 +104,10 @@ const FilterItemFormModal: React.FC<FilterItemFormModalProps> = ({ dataType, ite
                     {isApplicableSectionVisible && (
                         <div className="border-t border-gray-200 dark:border-gray-700 pt-4 animate-fadeIn">
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                                Applicable To (Property Types)
+                                {at('Applicable To (Property Types)')}
                             </label>
                             <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                                Select which property types this option should appear for. Leave unchecked to apply to all (or none, depending on logic).
+                                {at('Select which property types this option should appear for. Leave unchecked to apply to all (or none, depending on logic).')}
                             </p>
                             <div className="grid grid-cols-2 gap-3">
                                 {propertyTypes?.map((type) => (

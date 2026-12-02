@@ -1,6 +1,7 @@
 
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import { useFieldArray, UseFormReturn } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -17,7 +18,7 @@ const ContentQuotesPage: React.FC = () => {
 
     return (
         <div className="space-y-4 animate-fadeIn">
-            <h3 className="text-xl font-bold">Wisdom Quotes</h3>
+            <h3 className="text-xl font-bold">{at('Wisdom Quotes')}</h3>
             <div className="space-y-4">
                 {fields.map((field, index) => (
                     <div key={field.id} className="p-4 border rounded-md space-y-3 relative bg-gray-50 dark:bg-gray-800/50">
@@ -28,19 +29,19 @@ const ContentQuotesPage: React.FC = () => {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium">Quote (AR)</label>
+                                <label className="block text-sm font-medium">{at('Quote (AR)')}</label>
                                 <Textarea {...register(`quotes.${index}.quote.ar`)} rows={2} />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium">Quote (EN)</label>
+                                <label className="block text-sm font-medium">{at('Quote (EN)')}</label>
                                 <Textarea {...register(`quotes.${index}.quote.en`)} rows={2} />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium">Author (AR)</label>
+                                <label className="block text-sm font-medium">{at('Author (AR)')}</label>
                                 <Input {...register(`quotes.${index}.author.ar`)} />
                             </div>
                              <div>
-                                <label className="block text-sm font-medium">Author (EN)</label>
+                                <label className="block text-sm font-medium">{at('Author (EN)')}</label>
                                 <Input {...register(`quotes.${index}.author.en`)} />
                             </div>
                         </div>
@@ -48,7 +49,7 @@ const ContentQuotesPage: React.FC = () => {
                 ))}
             </div>
             <Button type="button" variant="secondary" onClick={() => append({ quote: { ar: '', en: '' }, author: { ar: '', en: '' } })}>
-                Add Quote
+                {at('Add Quote')}
             </Button>
         </div>
     );

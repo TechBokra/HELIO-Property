@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { at } from '../../utils/adminText';
 import type { FilterOption } from '../../types';
 import FilterItemFormModal from './FilterItemFormModal';
 import { getAllPropertyTypes, getAllFinishingStatuses, getAllAmenities, deleteFilterOption as apiDeleteFilterOption } from '../../services/filters';
@@ -79,7 +80,7 @@ const AdminFilterManagementPage: React.FC = () => {
         queryClient.invalidateQueries({ queryKey: ['amenities'] });
     };
     
-    if (ptLoading || fsLoading || amLoading) return <div>Loading filters...</div>;
+    if (ptLoading || fsLoading || amLoading) return <div>{at('Loading filters...')}</div>;
 
     return (
         <div className="space-y-8">
@@ -91,25 +92,25 @@ const AdminFilterManagementPage: React.FC = () => {
                     onSave={handleSave}
                 />
             )}
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Filter Management</h1>
-            <p className="text-gray-500 dark:text-gray-400">Manage dropdown options for property filtering.</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{at('Filter Management')}</h1>
+            <p className="text-gray-500 dark:text-gray-400">{at('Manage dropdown options for property filtering.')}</p>
 
             <FilterManagerSection
-                title="Property Types"
+                title={at('Property Types')}
                 items={propertyTypes}
                 onAdd={() => setModalState({ isOpen: true, dataType: 'propertyType' })}
                 onEdit={(item) => setModalState({ isOpen: true, dataType: 'propertyType', itemToEdit: item })}
                 onDelete={(id) => handleDelete('propertyType', id)}
             />
             <FilterManagerSection
-                title="Finishing Statuses"
+                title={at('Finishing Statuses')}
                 items={finishingStatuses}
                 onAdd={() => setModalState({ isOpen: true, dataType: 'finishingStatus' })}
                 onEdit={(item) => setModalState({ isOpen: true, dataType: 'finishingStatus', itemToEdit: item })}
                 onDelete={(id) => handleDelete('finishingStatus', id)}
             />
             <FilterManagerSection
-                title="Amenities"
+                title={at('Amenities')}
                 items={amenities}
                 onAdd={() => setModalState({ isOpen: true, dataType: 'amenity' })}
                 onEdit={(item) => setModalState({ isOpen: true, dataType: 'amenity', itemToEdit: item })}

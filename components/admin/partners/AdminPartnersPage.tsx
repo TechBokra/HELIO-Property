@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { at } from '../../../utils/adminText';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllPartnersForAdmin, updatePartnerStatus, deletePartner } from '../../../services/partners';
@@ -76,21 +77,21 @@ const AdminPartnersPage: React.FC = () => {
         mutationFn: ({ id, status }: { id: string, status: PartnerStatus }) => updatePartnerStatus(id, status),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
-            showToast('Status updated successfully', 'success');
+            showToast(at('Status updated successfully'), 'success');
         },
-        onError: () => showToast('Failed to update status', 'error')
+        onError: () => showToast(at('Failed to update status'), 'error')
     });
 
     const deleteMutation = useMutation({
         mutationFn: (id: string) => deletePartner(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['allPartnersAdmin'] });
-            showToast('Partner deleted successfully', 'success');
+            showToast(at('Partner deleted successfully'), 'success');
             setActionToConfirm(null); // Close modal if open (for bulk)
         },
         onError: (error: any) => {
             console.error("Delete failed", error);
-            showToast('Failed to delete partner. Check console for details.', 'error');
+            showToast(at('Failed to delete partner. Check console for details.'), 'error');
         }
     });
 
@@ -156,9 +157,9 @@ const AdminPartnersPage: React.FC = () => {
         
         try {
             await Promise.all(promises);
-            showToast('Bulk action completed successfully', 'success');
+            showToast(at('Bulk action completed successfully'), 'success');
         } catch (error) {
-            showToast('Some actions failed', 'error');
+            showToast(at('Some actions failed'), 'error');
         }
         
         setSelectedPartners([]);
@@ -277,7 +278,7 @@ const AdminPartnersPage: React.FC = () => {
                     <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs font-medium capitalize">
                          {t_admin.partnerTypes[p.type as keyof typeof t_admin.partnerTypes]}
                     </span>
-                    {p.parentId && <span className="px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded text-xs font-medium">Team Member</span>}
+                    {p.parentId && <span className="px-2 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded text-xs font-medium">{at('Team Member')}</span>}
                 </div>
 
                 <div className="w-full flex items-center justify-between border-t border-gray-200 dark:border-gray-700 pt-3 mt-auto">
@@ -302,7 +303,7 @@ const AdminPartnersPage: React.FC = () => {
             </div>
         </>
     );
-    const emptyState = <div className="text-center py-8 text-gray-500">No partners found.</div>;
+    const emptyState = <div className="text-center py-8 text-gray-500">{at('No partners found.')}</div>;
 
     if (isError) {
         return <ErrorState onRetry={refetch} />;
@@ -346,9 +347,9 @@ const AdminPartnersPage: React.FC = () => {
                 </Select>
                  <Select value={filters.plan || 'all'} onChange={e => updateUrlFilter('plan', e.target.value)}>
                     <option value="all">{t_admin.filter.filterByPlan} ({t_admin.filter.all})</option>
-                    <option value="basic">Basic</option>
-                    <option value="professional">Professional</option>
-                    <option value="elite">Elite</option>
+                    <option value="basic">{at('Basic')}</option>
+                    <option value="professional">{at('Professional')}</option>
+                    <option value="elite">{at('Elite')}</option>
                 </Select>
             </div>
 
@@ -357,8 +358,8 @@ const AdminPartnersPage: React.FC = () => {
                     <div className="p-3 bg-white dark:bg-gray-800 flex items-center justify-between gap-2 border border-gray-200 dark:border-gray-700 rounded-lg shadow-md animate-fadeIn">
                         <span className="font-semibold text-sm whitespace-nowrap">{selectedPartners.length} selected</span>
                         <div className="flex gap-2">
-                             <Button variant="secondary" size="sm" onClick={() => setActionToConfirm('activate')}>Activate</Button>
-                            <Button variant="danger" size="sm" onClick={() => setActionToConfirm('delete')}>Delete</Button>
+                             <Button variant="secondary" size="sm" onClick={() => setActionToConfirm('activate')}>{at('Activate')}</Button>
+                            <Button variant="danger" size="sm" onClick={() => setActionToConfirm('delete')}>{at('Delete')}</Button>
                             <Button variant="ghost" size="sm" onClick={() => setSelectedPartners([])} className="text-gray-500">X</Button>
                         </div>
                     </div>

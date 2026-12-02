@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import type { UseFormReturn } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -25,7 +26,7 @@ const ContentDecorationsPage: React.FC = () => {
         try {
             const url = await uploadFile(file);
             setValue('decorationsPage.heroImageUrl', url, { shouldDirty: true, shouldTouch: true });
-            showToast('Hero image uploaded successfully!', 'success');
+            showToast(at('Hero image uploaded successfully!'), 'success');
         } catch (err: any) {
             showToast(err?.message || 'Image upload failed', 'error');
         } finally {
@@ -42,83 +43,83 @@ const ContentDecorationsPage: React.FC = () => {
                             <SparklesIcon className="w-6 h-6 text-amber-600 dark:text-amber-500" />
                         </div>
                         <div>
-                            <CardTitle>Decorations Page Content</CardTitle>
-                            <p className="text-sm text-gray-500 mt-1">Manage text content for the /decorations page.</p>
+                            <CardTitle>{at('Decorations Page Content')}</CardTitle>
+                            <p className="text-sm text-gray-500 mt-1">{at('Manage text content for the /decorations page.')}</p>
                         </div>
                     </div>
                 </CardHeader>
                 <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-6">
-                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">Arabic Content</h4>
+                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('Arabic Content')}</h4>
                         
                         {/* Hero Section */}
                         <div className="space-y-3">
-                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">Hero Section</h5>
+                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">{at('Hero Section')}</h5>
                             <div>
-                                <label className="block text-xs font-medium mb-1">Title</label>
+                                <label className="block text-xs font-medium mb-1">{at('Title')}</label>
                                 <Input {...register('decorationsPage.ar.heroTitle')} dir="rtl" />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium mb-1">Subtitle</label>
+                                <label className="block text-xs font-medium mb-1">{at('Subtitle')}</label>
                                 <Textarea {...register('decorationsPage.ar.heroSubtitle')} rows={3} dir="rtl" />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium mb-1">Custom Request Button Text</label>
+                                <label className="block text-xs font-medium mb-1">{at('Custom Request Button Text')}</label>
                                 <Input {...register('decorationsPage.ar.customRequestButton')} dir="rtl" />
                             </div>
                         </div>
 
                          {/* Tabs Descriptions */}
                         <div className="space-y-3">
-                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">Category Descriptions</h5>
+                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">{at('Category Descriptions')}</h5>
                              <div>
-                                <label className="block text-xs font-medium mb-1">Wall Sculptures Description</label>
+                                <label className="block text-xs font-medium mb-1">{at('Wall Sculptures Description')}</label>
                                 <Textarea {...register('decorationsPage.ar.sculptures_desc')} rows={3} dir="rtl" />
                             </div>
                              <div>
-                                <label className="block text-xs font-medium mb-1">Canvas Paintings Description</label>
+                                <label className="block text-xs font-medium mb-1">{at('Canvas Paintings Description')}</label>
                                 <Textarea {...register('decorationsPage.ar.paintings_desc')} rows={3} dir="rtl" />
                             </div>
                              <div>
-                                <label className="block text-xs font-medium mb-1">Antiques Description</label>
+                                <label className="block text-xs font-medium mb-1">{at('Antiques Description')}</label>
                                 <Textarea {...register('decorationsPage.ar.antiques_desc')} rows={3} dir="rtl" />
                             </div>
                         </div>
                     </div>
                     
                     <div className="space-y-6">
-                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">English Content</h4>
+                        <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{at('English Content')}</h4>
                         
                          {/* Hero Section */}
                         <div className="space-y-3">
-                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">Hero Section</h5>
+                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">{at('Hero Section')}</h5>
                             <div>
-                                <label className="block text-xs font-medium mb-1">Title</label>
+                                <label className="block text-xs font-medium mb-1">{at('Title')}</label>
                                 <Input {...register('decorationsPage.en.heroTitle')} dir="ltr" />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium mb-1">Subtitle</label>
+                                <label className="block text-xs font-medium mb-1">{at('Subtitle')}</label>
                                 <Textarea {...register('decorationsPage.en.heroSubtitle')} rows={3} dir="ltr" />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium mb-1">Custom Request Button Text</label>
+                                <label className="block text-xs font-medium mb-1">{at('Custom Request Button Text')}</label>
                                 <Input {...register('decorationsPage.en.customRequestButton')} dir="ltr" />
                             </div>
                         </div>
 
                          {/* Tabs Descriptions */}
                         <div className="space-y-3">
-                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">Category Descriptions</h5>
+                            <h5 className="text-sm font-bold text-amber-600 uppercase tracking-wider">{at('Category Descriptions')}</h5>
                              <div>
-                                <label className="block text-xs font-medium mb-1">Wall Sculptures Description</label>
+                                <label className="block text-xs font-medium mb-1">{at('Wall Sculptures Description')}</label>
                                 <Textarea {...register('decorationsPage.en.sculptures_desc')} rows={3} dir="ltr" />
                             </div>
                              <div>
-                                <label className="block text-xs font-medium mb-1">Canvas Paintings Description</label>
+                                <label className="block text-xs font-medium mb-1">{at('Canvas Paintings Description')}</label>
                                 <Textarea {...register('decorationsPage.en.paintings_desc')} rows={3} dir="ltr" />
                             </div>
                              <div>
-                                <label className="block text-xs font-medium mb-1">Antiques Description</label>
+                                <label className="block text-xs font-medium mb-1">{at('Antiques Description')}</label>
                                 <Textarea {...register('decorationsPage.en.antiques_desc')} rows={3} dir="ltr" />
                             </div>
                         </div>
@@ -126,7 +127,7 @@ const ContentDecorationsPage: React.FC = () => {
 
                     <div className="lg:col-span-2 space-y-4 pt-4 border-t border-gray-100 dark:border-gray-700">
                         <div>
-                            <label className="block text-xs font-medium mb-1 text-gray-500">Custom Design CTA Target Link</label>
+                            <label className="block text-xs font-medium mb-1 text-gray-500">{at('Custom Design CTA Target Link')}</label>
                             <Input {...register('decorationsPage.customRequestLink')} dir="ltr" className="font-mono text-sm max-w-md" placeholder="/request-service" />
                         </div>
 
@@ -140,10 +141,10 @@ const ContentDecorationsPage: React.FC = () => {
                                     <img loading="lazy" decoding="async" src={heroImageUrl} alt="Decorations Hero Preview" className="w-40 h-24 rounded-lg object-cover border border-gray-200 dark:border-gray-700 flex-shrink-0" />
                                 )}
                                 <div className="flex-1 w-full space-y-2">
-                                    <Input {...register('decorationsPage.heroImageUrl')} dir="ltr" className="font-mono text-xs" placeholder="https://..." />
+                                    <Input {...register('decorationsPage.heroImageUrl')} dir="ltr" className="font-mono text-xs" placeholder={at('https://...')} />
                                     <div className="flex items-center gap-3">
                                         <input type="file" accept="image/*" onChange={handleHeroImageUpload} disabled={isUploading} className="text-xs text-gray-500 file:me-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:bg-amber-500/20 file:text-amber-700 dark:file:text-amber-300 file:font-semibold" />
-                                        {isUploading && <span className="text-xs text-amber-600">Uploading...</span>}
+                                        {isUploading && <span className="text-xs text-amber-600">{at('Uploading...')}</span>}
                                     </div>
                                 </div>
                             </div>

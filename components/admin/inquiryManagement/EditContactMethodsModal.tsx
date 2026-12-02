@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useMutation } from '@tanstack/react-query';
 import { AdminPartner } from '../../../types';
 import { useLanguage } from '../../shared/LanguageContext';
@@ -40,7 +41,7 @@ const EditContactMethodsModal: React.FC<EditContactMethodsModalProps> = ({ partn
             onSave();
         },
         onError: () => {
-            showToast('Failed to update numbers.', 'error');
+            showToast(at('Failed to update numbers.'), 'error');
         },
     });
     
@@ -66,7 +67,7 @@ const EditContactMethodsModal: React.FC<EditContactMethodsModalProps> = ({ partn
                      <img loading="lazy" decoding="async" src={partner.imageUrl} alt="" className="w-12 h-12 rounded-full border border-gray-200" />
                      <div>
                          <p className="font-bold text-gray-900 dark:text-white">{language === 'ar' ? partner.nameAr : partner.name}</p>
-                         <p className="text-xs text-gray-500">Update contact routing numbers</p>
+                         <p className="text-xs text-gray-500">{at('Update contact routing numbers')}</p>
                      </div>
                 </div>
 

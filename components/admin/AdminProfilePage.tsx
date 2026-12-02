@@ -1,6 +1,7 @@
 
 
 import React, { useState, useEffect } from 'react';
+import { at } from '../../utils/adminText';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
@@ -53,7 +54,7 @@ const AdminProfilePage: React.FC = () => {
             setTimeout(() => window.location.reload(), 1000);
         },
         onError: () => {
-            showToast('Failed to update profile.', 'error');
+            showToast(at('Failed to update profile.'), 'error');
         },
     });
 

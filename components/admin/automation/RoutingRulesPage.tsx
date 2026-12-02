@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllRoutingRules, deleteRoutingRule, updateRoutingRule, reorderRoutingRules } from '../../../services/routingRules';
 import { getAllPartnersForAdmin } from '../../../services/partners';
@@ -43,7 +44,7 @@ const RoutingRulesPage: React.FC = () => {
     const deleteMutation = useMutation({
         mutationFn: deleteRoutingRule,
         onSuccess: () => {
-            showToast('Rule deleted successfully', 'success');
+            showToast(at('Rule deleted successfully'), 'success');
             queryClient.invalidateQueries({ queryKey: ['routingRules'] });
             setRuleToDelete(null);
         }
@@ -96,10 +97,10 @@ const RoutingRulesPage: React.FC = () => {
 
             <div className="space-y-4">
                 {isLoading ? (
-                     <div className="text-center p-8">Loading rules...</div>
+                     <div className="text-center p-8">{at('Loading rules...')}</div>
                 ) : (rules || []).length === 0 ? (
                      <div className="text-center p-12 bg-gray-50 dark:bg-gray-800 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-700 text-gray-500">
-                        No automation rules defined yet.
+                        {at('No automation rules defined yet.')}
                      </div>
                 ) : (rules || []).map((rule, index) => {
                     const assignedToUser = (partners || []).find(p => p.id === rule.action.assignTo);

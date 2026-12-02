@@ -1,6 +1,7 @@
 
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { useOutletContext } from 'react-router-dom';
 import { useFieldArray, UseFormReturn, Control } from 'react-hook-form';
 import type { SiteContent } from '../../../types';
@@ -43,33 +44,33 @@ const ContentWhyNewHeliopolisPage: React.FC = () => {
                 <label htmlFor="whyNewHeliopolis-enabled" className="font-medium cursor-pointer">Enable "Why New Heliopolis" section on homepage</label>
             </div>
 
-            <div><label className="block text-sm font-medium">Section Title (AR)</label><Input {...register('whyNewHeliopolis.ar.title')} /></div>
-            <div><label className="block text-sm font-medium">Section Title (EN)</label><Input {...register('whyNewHeliopolis.en.title')} /></div>
-            <div><label className="block text-sm font-medium">Location Title (AR)</label><Input {...register('whyNewHeliopolis.ar.location.title')} /></div>
-            <div><label className="block text-sm font-medium">Location Title (EN)</label><Input {...register('whyNewHeliopolis.en.location.title')} /></div>
-            <div><label className="block text-sm font-medium">Location Description (AR)</label><Textarea {...register('whyNewHeliopolis.ar.location.description')} rows={3}/></div>
-            <div><label className="block text-sm font-medium">Location Description (EN)</label><Textarea {...register('whyNewHeliopolis.en.location.description')} rows={3}/></div>
+            <div><label className="block text-sm font-medium">{at('Section Title (AR)')}</label><Input {...register('whyNewHeliopolis.ar.title')} /></div>
+            <div><label className="block text-sm font-medium">{at('Section Title (EN)')}</label><Input {...register('whyNewHeliopolis.en.title')} /></div>
+            <div><label className="block text-sm font-medium">{at('Location Title (AR)')}</label><Input {...register('whyNewHeliopolis.ar.location.title')} /></div>
+            <div><label className="block text-sm font-medium">{at('Location Title (EN)')}</label><Input {...register('whyNewHeliopolis.en.location.title')} /></div>
+            <div><label className="block text-sm font-medium">{at('Location Description (AR)')}</label><Textarea {...register('whyNewHeliopolis.ar.location.description')} rows={3}/></div>
+            <div><label className="block text-sm font-medium">{at('Location Description (EN)')}</label><Textarea {...register('whyNewHeliopolis.en.location.description')} rows={3}/></div>
 
             <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                <h4 className="font-semibold mb-2">Location Stats</h4>
+                <h4 className="font-semibold mb-2">{at('Location Stats')}</h4>
                 <div className="space-y-3">
                     {statFields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-md relative bg-gray-50 dark:bg-gray-800/50">
                              <Button type="button" size="icon" variant="ghost" onClick={() => { removeStat(index); removeArStat(index); }} className="absolute top-1 right-1"><TrashIcon className="w-4 h-4 text-red-500"/></Button>
                             <div className="grid grid-cols-2 gap-4">
-                                <div><label className="text-xs">Value (AR)</label><Input {...register(`whyNewHeliopolis.ar.location.stats.${index}.value`)} /></div>
-                                <div><label className="text-xs">Value (EN)</label><Input {...register(`whyNewHeliopolis.en.location.stats.${index}.value`)} /></div>
-                                <div><label className="text-xs">Description (AR)</label><Input {...register(`whyNewHeliopolis.ar.location.stats.${index}.desc`)} /></div>
-                                <div><label className="text-xs">Description (EN)</label><Input {...register(`whyNewHeliopolis.en.location.stats.${index}.desc`)} /></div>
+                                <div><label className="text-xs">{at('Value (AR)')}</label><Input {...register(`whyNewHeliopolis.ar.location.stats.${index}.value`)} /></div>
+                                <div><label className="text-xs">{at('Value (EN)')}</label><Input {...register(`whyNewHeliopolis.en.location.stats.${index}.value`)} /></div>
+                                <div><label className="text-xs">{at('Description (AR)')}</label><Input {...register(`whyNewHeliopolis.ar.location.stats.${index}.desc`)} /></div>
+                                <div><label className="text-xs">{at('Description (EN)')}</label><Input {...register(`whyNewHeliopolis.en.location.stats.${index}.desc`)} /></div>
                             </div>
                         </div>
                     ))}
                 </div>
-                 <Button type="button" variant="secondary" className="mt-4" onClick={() => { appendStat({ value: '', desc: ''}); (control as any)._formValues.whyNewHeliopolis.ar.location.stats.push({ value: '', desc: ''}); }}>Add Stat</Button>
+                 <Button type="button" variant="secondary" className="mt-4" onClick={() => { appendStat({ value: '', desc: ''}); (control as any)._formValues.whyNewHeliopolis.ar.location.stats.push({ value: '', desc: ''}); }}>{at('Add Stat')}</Button>
             </div>
             
             <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                <h4 className="font-semibold mb-2 text-lg">Images</h4>
+                <h4 className="font-semibold mb-2 text-lg">{at('Images')}</h4>
                 <div className="space-y-3">
                     {imageFields.map((field, index) => (
                         <div key={field.id} className="p-4 border rounded-md space-y-3 relative bg-gray-50 dark:bg-gray-800/50">
@@ -82,19 +83,19 @@ const ContentWhyNewHeliopolisPage: React.FC = () => {
                                 <img loading="lazy" decoding="async" src={(field as any).src} alt="preview" className="w-36 h-24 object-cover rounded-md bg-gray-200 dark:bg-gray-700"/>
                                 <div className="flex-grow space-y-2">
                                      <div>
-                                        <label className="text-xs">Upload Image</label>
+                                        <label className="text-xs">{at('Upload Image')}</label>
                                         <Input type="file" accept="image/*" onChange={(e) => handleFileChange(e, index)} />
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
-                                        <div><label className="text-xs">Alt Text (AR)</label><Input {...register(`whyNewHeliopolis.images.${index}.alt.ar`)} /></div>
-                                        <div><label className="text-xs">Alt Text (EN)</label><Input {...register(`whyNewHeliopolis.images.${index}.alt.en`)} /></div>
+                                        <div><label className="text-xs">{at('Alt Text (AR)')}</label><Input {...register(`whyNewHeliopolis.images.${index}.alt.ar`)} /></div>
+                                        <div><label className="text-xs">{at('Alt Text (EN)')}</label><Input {...register(`whyNewHeliopolis.images.${index}.alt.en`)} /></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     ))}
                 </div>
-                 <Button type="button" variant="secondary" className="mt-4" onClick={() => appendImage({ src: '', alt: { ar: '', en: '' } })}>Add Image</Button>
+                 <Button type="button" variant="secondary" className="mt-4" onClick={() => appendImage({ src: '', alt: { ar: '', en: '' } })}>{at('Add Image')}</Button>
             </div>
         </div>
     );

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { at } from '../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllBanners } from '../../services/banners';
@@ -50,7 +51,7 @@ const ContentManagerHomePage: React.FC = () => {
         };
     }, [banners, siteContent]);
 
-    if (isLoading || !dashboardData) return <div>Loading content dashboard...</div>;
+    if (isLoading || !dashboardData) return <div>{at('Loading content dashboard...')}</div>;
     
     const { activeBannersCount, totalQuotesCount, chartData } = dashboardData;
 
@@ -75,7 +76,7 @@ const ContentManagerHomePage: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-gray-200 dark:border-gray-700">
-                    <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">Active Banners by Location</h3>
+                    <h3 className="text-lg font-bold text-gray-800 dark:text-white mb-4">{at('Active Banners by Location')}</h3>
                     <div className="h-64">
                          <Bar 
                             data={chartData} 

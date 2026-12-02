@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { at } from '../../../utils/adminText';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getAllPartnerRequests } from '../../../services/partnerRequests';
@@ -50,7 +51,7 @@ const AdminPartnerRequestsPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8">Loading...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center p-8">{at('Loading...')}</TableCell></TableRow>
                     ) : items.length > 0 ? (
                         items.map(req => (
                             <TableRow key={req.id}>
@@ -98,7 +99,7 @@ const AdminPartnerRequestsPage: React.FC = () => {
                     </span>
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-300">
-                    <p><span className="font-semibold">Contact:</span> {req.contactName}</p>
+                    <p><span className="font-semibold">{at('Contact:')}</span> {req.contactName}</p>
                     <p className="text-gray-500">{req.contactPhone}</p>
                 </div>
                 <p className="text-xs text-gray-400 text-right">{new Date(req.createdAt).toLocaleDateString(language)}</p>
