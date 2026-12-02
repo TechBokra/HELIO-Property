@@ -43,7 +43,7 @@ const FinishingRequestsManagement: React.FC = () => {
 
     const scoped = useCityScopedRecords(leadsQuery.data);
     const finishing = useMemo(() => scoped.filter(isFinishingLead), [scoped]);
-    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data), [partnersQuery.data]);
+    const partnerNames = useMemo(() => buildPartnerNameMap(partnersQuery.data, isAr), [partnersQuery.data, isAr]);
     const quoteCount = useMemo(() => {
         const m = new Map<string, number>();
         (quotesQuery.data || []).forEach((q) => m.set(q.requestId, (m.get(q.requestId) || 0) + 1));

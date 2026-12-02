@@ -55,7 +55,8 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
         () => allPartners.filter((p) => p.type === 'finishing' && (p.status === 'active' || p.id === (lead?.assignedTo || lead?.partnerId))),
         [allPartners, lead]
     );
-    const partnerName = (id?: string) => (id ? allPartners.find((p) => p.id === id)?.name : undefined);
+    const displayName = (p: any) => (isAr ? p?.nameAr || p?.name : p?.name || p?.nameAr);
+    const partnerName = (id?: string) => (id ? displayName(allPartners.find((p) => p.id === id)) : undefined);
 
     const { data: quotes = [], refetch: refetchQuotes } = useQuery({
         queryKey: ['finishingQuotes', requestId],
@@ -336,7 +337,7 @@ const AdminFinishingRequestDetailsPage: React.FC = () => {
                                 >
                                     <option value="" disabled>{L('اختار شركة أو مهندس', 'Choose a company or engineer')}</option>
                                     {finishingPartners.map(p => (
-                                        <option key={p.id} value={p.id}>{p.name}</option>
+                                        <option key={p.id} value={p.id}>{displayName(p)}</option>
                                     ))}
                                 </select>
                                 <p className="text-[11px] text-gray-500 leading-normal">
