@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllTransactions, getFinanceStats, updateTransactionStatus } from '../../../services/finance';
 import { useAdminTable } from '../../hooks/useAdminTable';
@@ -231,7 +232,7 @@ const AdminFinancePage: React.FC = () => {
             {detailsTxn && <TransactionDetailsModal txn={detailsTxn} onClose={() => setDetailsTxn(null)} />}
             <div>
                 <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">{language === 'ar' ? 'المركز المالي' : 'Financial Center'}</h1>
-                <p className="text-gray-500">Overview of all revenue and pending transactions.</p>
+                <p className="text-gray-500">{at('Overview of all revenue and pending transactions.')}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -256,11 +257,11 @@ const AdminFinancePage: React.FC = () => {
                 </div>
                 <Select value={filters.status || 'all'} onChange={e => setFilter('status', e.target.value)} className="w-full md:w-40">
                     <option value="all">{language === 'ar' ? 'كل الحالات' : 'All Statuses'}</option>
-                    <option value="paid">Paid</option>
-                    <option value="reviewing">Reviewing</option>
-                    <option value="pending">Pending</option>
-                    <option value="failed">Failed</option>
-                    <option value="refunded">Refunded</option>
+                    <option value="paid">{at('Paid')}</option>
+                    <option value="reviewing">{at('Reviewing')}</option>
+                    <option value="pending">{at('Pending')}</option>
+                    <option value="failed">{at('Failed')}</option>
+                    <option value="refunded">{at('Refunded')}</option>
                 </Select>
             </div>
 

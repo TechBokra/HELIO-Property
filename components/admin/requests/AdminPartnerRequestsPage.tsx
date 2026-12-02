@@ -56,7 +56,7 @@ const AdminPartnerRequestsPage: React.FC = () => {
                             <TableRow key={req.id}>
                                 <TableCell>
                                     <div className="font-medium text-gray-900 dark:text-white">{req.companyName}</div>
-                                    <div className="text-sm text-gray-500 capitalize">{req.companyType}</div>
+                                    <div className="text-sm text-gray-500 capitalize">{(t.adminDashboard?.partnerTypes as any)?.[req.companyType] || req.companyType}</div>
                                 </TableCell>
                                 <TableCell>
                                     <div>{req.contactName}</div>
@@ -91,7 +91,7 @@ const AdminPartnerRequestsPage: React.FC = () => {
                  <div className="flex justify-between items-start">
                     <div>
                         <h3 className="font-bold text-gray-900 dark:text-white">{req.companyName}</h3>
-                        <p className="text-sm text-gray-500 capitalize">{req.companyType}</p>
+                        <p className="text-sm text-gray-500 capitalize">{(t.adminDashboard?.partnerTypes as any)?.[req.companyType] || req.companyType}</p>
                     </div>
                     <span className="px-2 py-1 text-xs font-medium rounded-full capitalize bg-gray-100 dark:bg-gray-700">
                          {t_admin.requestStatus[req.status as keyof typeof t_admin.requestStatus] || req.status}

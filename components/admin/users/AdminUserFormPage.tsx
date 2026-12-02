@@ -240,7 +240,7 @@ const AdminUserFormPage: React.FC = () => {
                         <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-700 space-y-3">
                             <div>
                                 <label className="block text-sm font-bold text-gray-900 dark:text-white">
-                                    {isAr ? 'المدن والبوابات الفرعية المصرح بإدارتها (Only Property Ecosystem)' : 'Authorized City Subdomain Portals'}
+                                    {isAr ? 'المدن والبوابات الفرعية المصرح بإدارتها' : 'Authorized City Subdomain Portals'}
                                 </label>
                                 <p className="text-xs text-gray-500 mt-0.5">
                                     {isAr

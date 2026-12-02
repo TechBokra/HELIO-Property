@@ -2,6 +2,7 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode, useCallback, useMemo } from 'react';
 import type { Language } from '../../types';
 import { arTranslations, enTranslations } from '../../data/translations';
+import { setAdminTextLanguage } from '../../utils/adminText';
 
 interface LanguageContextType {
     language: Language;
@@ -9,7 +10,7 @@ interface LanguageContextType {
     t: any; // Represents the loaded translation object for the current language
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+export const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const translations = {
     ar: arTranslations,
@@ -27,6 +28,9 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
             return 'ar'; // Default to Arabic on error
         }
     });
+
+    // Keep plain-function admin text in step with the chosen language (read during render).
+    setAdminTextLanguage(language);
 
     useEffect(() => {
         document.documentElement.lang = language;

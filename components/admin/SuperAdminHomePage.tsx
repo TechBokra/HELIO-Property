@@ -339,7 +339,7 @@ const SuperAdminHomePage: React.FC = () => {
                         <div>
                             <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                                 <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-                                {language === 'ar' ? 'قائمة الاهتمام الفوري (Needs Attention)' : 'Needs Immediate Attention'}
+                                {language === 'ar' ? 'قائمة الاهتمام الفوري' : 'Needs Immediate Attention'}
                             </h2>
                             <p className="text-xs text-gray-500 mt-0.5">
                                 {language === 'ar' ? 'معاملات تتطلب اتخاذ إجراء فوري مباشر' : 'Actionable items awaiting admin intervention'}

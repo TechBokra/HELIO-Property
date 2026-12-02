@@ -67,6 +67,8 @@ export const admin = {
             "searchByRequesterOrPhone": "بحث بمقدم الطلب أو الهاتف"
         },
         "partnerTypes": {
+            "system": "حساب نظام",
+            "individual": "فرد",
             "developer": "مطور عقاري",
             "finishing": "شركة تشطيبات",
             "agency": "مكتب عقاري",

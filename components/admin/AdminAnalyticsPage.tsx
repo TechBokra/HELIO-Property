@@ -169,7 +169,7 @@ const AdminAnalyticsPage: React.FC = () => {
                                         <img loading="lazy" decoding="async" src={partner.imageUrl} alt="" className="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" />
                                         <div className="flex-grow min-w-0">
                                             <p className="font-semibold text-sm truncate text-gray-900 dark:text-white group-hover:text-amber-500 transition-colors">{language === 'ar' ? partner.nameAr : partner.name}</p>
-                                            <p className="text-xs text-gray-500 capitalize">{partner.type}</p>
+                                            <p className="text-xs text-gray-500">{(t.adminDashboard?.partnerTypes as any)?.[partner.type] || partner.type}</p>
                                         </div>
                                         <div className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-xs">
                                             {count} <span className="font-normal text-gray-500">{t_analytics.leads}</span>

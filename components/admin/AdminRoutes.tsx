@@ -75,7 +75,6 @@ const AdminUserFormPage = React.lazy(() => import('./users/AdminUserFormPage'));
 const AdminRolesPage = React.lazy(() => import('./users/AdminRolesPage'));
 const RoutingRulesPage = React.lazy(() => import('./automation/RoutingRulesPage'));
 const AdminSettingsPage = React.lazy(() => import('./AdminSettingsPage'));
-const AdminExternalSettingsPage = React.lazy(() => import('./settings/AdminExternalSettingsPage'));
 const AdminTestDataPage = React.lazy(() => import('./settings/AdminTestDataPage'));
 const AdminProfilePage = React.lazy(() => import('./AdminProfilePage'));
 const AllNotificationsPage = React.lazy(() => import('../shared/AllNotificationsPage'));
@@ -556,14 +555,8 @@ const AdminRoutes: React.FC = () => {
                         </ProtectedRoute>
                     } 
                 />
-                <Route 
-                    path="external-settings" 
-                    element={
-                        <ProtectedRoute permission={Permission.MANAGE_SETTINGS}>
-                            <AdminExternalSettingsPage />
-                        </ProtectedRoute>
-                    } 
-                />
+                {/* Secrets never live in site content (it is public); keys are set in Vercel env vars. */}
+                <Route path="external-settings" element={<Navigate to="/admin/settings" replace />} />
                 <Route 
                     path="test-data" 
                     element={

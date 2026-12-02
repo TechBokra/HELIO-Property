@@ -215,6 +215,7 @@ export interface Project {
     features: { icon: string; text: { ar: string; en: string } }[];
     unitCount?: number;
     partnerName?: string;
+    partnerNameAr?: string;
 }
 
 export type ListingStatus = 'active' | 'inactive' | 'draft' | 'sold';
@@ -275,6 +276,7 @@ export interface Property {
     listingStatus: ListingStatus;
     publicationStatus?: PublicationStatus;
     partnerName?: string;
+    partnerNameAr?: string;
     partnerImageUrl?: string;
     projectName?: { ar: string; en: string };
     contactMethod?: 'platform' | 'direct';

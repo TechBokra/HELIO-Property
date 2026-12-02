@@ -283,7 +283,7 @@ const AdminDecorationRequestDetailsPage: React.FC = () => {
                     }`}
                 >
                     <ClockIcon className="w-4 h-4" />
-                    <span>{isAr ? 'سجل العمليات (Audit Trail)' : 'Audit Trail History'}</span>
+                    <span>{isAr ? 'سجل العمليات' : 'Audit Trail History'}</span>
                 </button>
             </div>
 
@@ -463,7 +463,7 @@ const AdminDecorationRequestDetailsPage: React.FC = () => {
                         <div className="flex justify-between items-center">
                             <CardTitle className="text-base flex items-center gap-2">
                                 <ClockIcon className="w-5 h-5 text-amber-600" />
-                                <span>{isAr ? 'سجل العمليات والتدقيق المحمي (PostgreSQL Audit Log)' : 'Immutable PostgreSQL Audit Trail'}</span>
+                                <span>{isAr ? 'سجل العمليات والتدقيق المحمي' : 'Immutable PostgreSQL Audit Trail'}</span>
                             </CardTitle>
                             <span className="text-xs text-gray-500 font-mono">
                                 Table: public.request_history

@@ -58,10 +58,16 @@ export const labelFor = (map: Record<string, { ar: string; en: string }>, key: s
 export const getLeadPartnerId = (lead: Pick<Lead, 'assignedTo' | 'partnerId'>): string | undefined =>
     lead.assignedTo || lead.partnerId || undefined;
 
-export const buildPartnerNameMap = (partners: Partner[] | undefined): Map<string, string> => {
+export const buildPartnerNameMap = (partners: Partner[] | undefined, isAr = true): Map<string, string> => {
     const map = new Map<string, string>();
-    (partners || []).forEach((p) => map.set(p.id, p.name));
+    (partners || []).forEach((p: any) => map.set(p.id, (isAr ? p.nameAr || p.name : p.name || p.nameAr) || p.id));
     return map;
+};
+
+/** A finishing request sitting with a company that is not a finishing provider (wrong routing). */
+export const isMisrouted = (lead: Pick<Lead, 'assignedTo' | 'partnerId'>, partnerTypes: Map<string, string>): boolean => {
+    const pid = getLeadPartnerId(lead);
+    return !!pid && partnerTypes.has(pid) && partnerTypes.get(pid) !== 'finishing';
 };
 
 /** Days since the request was last touched; used to flag requests nobody has moved. */
@@ -88,7 +94,7 @@ export const computeFinishingStats = (leads: Lead[], now: number = Date.now()): 
         const b = getFinishingBucket(l.status);
         byBucket[b] += 1;
         if (!getLeadPartnerId(l)) unassigned += 1;
-        if (b === 'new' && daysSince(l.updatedAt || l.createdAt, now) >= STALE_NEW_DAYS) staleNew += 1;
+        if (b === 'new' && daysSince(l.createdAt, now) >= STALE_NEW_DAYS) staleNew += 1;
     });
     return { total: leads.length, byBucket, unassigned, staleNew };
 };

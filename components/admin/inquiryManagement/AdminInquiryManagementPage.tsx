@@ -1,5 +1,6 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
+import { at } from '../../../utils/adminText';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getAllPartnersForAdmin, updatePartnerAdmin } from '../../../services/partners';
 import { useAdminTable } from '../../hooks/useAdminTable';
@@ -86,7 +87,7 @@ const AdminInquiryManagementPage: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow><TableCell colSpan={5} className="text-center p-8">Loading...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={5} className="text-center p-8">{at('Loading...')}</TableCell></TableRow>
                     ) : items.map(p => {
                         const methods = p.contactMethods || { whatsapp: { enabled: false, number: '' }, phone: { enabled: false, number: '' }, form: { enabled: true } };
                         return (
@@ -114,10 +115,10 @@ const AdminInquiryManagementPage: React.FC = () => {
                                         <div className="flex flex-col">
                                             <div className="flex items-center gap-1 text-xs font-semibold text-gray-700 dark:text-gray-300">
                                                 <WhatsAppIcon className={`w-3 h-3 ${methods.whatsapp.enabled ? 'text-green-600' : 'text-gray-400'}`} />
-                                                WhatsApp
+                                                {at('WhatsApp')}
                                             </div>
                                             <span className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-1" dir="ltr">
-                                                {methods.whatsapp.number || <span className="text-red-400 italic">No Number</span>}
+                                                {methods.whatsapp.number || <span className="text-red-400 italic">{at('No Number')}</span>}
                                             </span>
                                         </div>
                                     </div>
@@ -136,10 +137,10 @@ const AdminInquiryManagementPage: React.FC = () => {
                                         <div className="flex flex-col">
                                             <div className="flex items-center gap-1 text-xs font-semibold text-gray-700 dark:text-gray-300">
                                                 <PhoneIcon className={`w-3 h-3 ${methods.phone.enabled ? 'text-blue-600' : 'text-gray-400'}`} />
-                                                Phone
+                                                {at('Phone')}
                                             </div>
                                             <span className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-1" dir="ltr">
-                                                {methods.phone.number || <span className="text-red-400 italic">No Number</span>}
+                                                {methods.phone.number || <span className="text-red-400 italic">{at('No Number')}</span>}
                                             </span>
                                         </div>
                                     </div>
@@ -189,7 +190,7 @@ const AdminInquiryManagementPage: React.FC = () => {
                          <div className="flex justify-between items-center">
                             <div className="flex items-center gap-2">
                                 <WhatsAppIcon className={`w-4 h-4 ${methods.whatsapp.enabled ? 'text-green-600' : 'text-gray-400'}`} />
-                                <span className="text-sm font-medium">WhatsApp</span>
+                                <span className="text-sm font-medium">{at('WhatsApp')}</span>
                             </div>
                             <ToggleSwitch
                                 checked={methods.whatsapp.enabled}
@@ -201,7 +202,7 @@ const AdminInquiryManagementPage: React.FC = () => {
                         <div className="flex justify-between items-center">
                             <div className="flex items-center gap-2">
                                 <PhoneIcon className={`w-4 h-4 ${methods.phone.enabled ? 'text-blue-600' : 'text-gray-400'}`} />
-                                <span className="text-sm font-medium">Phone</span>
+                                <span className="text-sm font-medium">{at('Phone')}</span>
                             </div>
                              <ToggleSwitch
                                 checked={methods.phone.enabled}
@@ -213,7 +214,7 @@ const AdminInquiryManagementPage: React.FC = () => {
                          <div className="flex justify-between items-center">
                             <div className="flex items-center gap-2">
                                 <ClipboardDocumentListIcon className={`w-4 h-4 ${methods.form.enabled ? 'text-amber-500' : 'text-gray-400'}`} />
-                                <span className="text-sm font-medium">Internal Form</span>
+                                <span className="text-sm font-medium">{at('Internal Form')}</span>
                             </div>
                              <ToggleSwitch
                                 checked={methods.form.enabled}
@@ -266,7 +267,7 @@ const AdminInquiryManagementPage: React.FC = () => {
                 items={paginatedPartners}
                 renderTable={renderTable}
                 renderCard={renderCard}
-                emptyState={<div className="text-center p-8 text-gray-500">No partners found.</div>}
+                emptyState={<div className="text-center p-8 text-gray-500">{at('No partners found.')}</div>}
             />
         </div>
     );

@@ -67,6 +67,8 @@ export const admin = {
             "searchByRequesterOrPhone": "Search by Requester or Phone"
         },
         "partnerTypes": {
+            "system": "System account",
+            "individual": "Individual",
             "developer": "Developer",
             "finishing": "Finishing Co.",
             "agency": "Agency",

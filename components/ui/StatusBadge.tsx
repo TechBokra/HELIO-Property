@@ -1,5 +1,6 @@
 
-import React from 'react';
+import React, { useContext } from 'react';
+import { LanguageContext } from '../shared/LanguageContext';
 
 export type StatusType = 
   | 'new' | 'active' | 'pending' | 'reviewed' | 'approved' | 'rejected' | 'assigned' 
@@ -48,11 +49,54 @@ export const statusConfig: Record<string, string> = {
   suspended: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400 border-orange-200'
 };
 
+/** Words shown on the badge; the raw value stays the key for colours and logic. */
+export const STATUS_LABELS: Record<string, { ar: string; en: string }> = {
+  new: { ar: 'جديد', en: 'New' },
+  active: { ar: 'نشط', en: 'Active' },
+  pending: { ar: 'قيد المراجعة', en: 'Pending' },
+  reviewed: { ar: 'تمت المراجعة', en: 'Reviewed' },
+  reviewing: { ar: 'جاري المراجعة', en: 'Reviewing' },
+  approved: { ar: 'مقبول', en: 'Approved' },
+  rejected: { ar: 'مرفوض', en: 'Rejected' },
+  assigned: { ar: 'متحوّل', en: 'Assigned' },
+  'in-progress': { ar: 'قيد التنفيذ', en: 'In progress' },
+  in_progress: { ar: 'قيد التنفيذ', en: 'In progress' },
+  closed: { ar: 'مقفول', en: 'Closed' },
+  contacted: { ar: 'تم التواصل', en: 'Contacted' },
+  'site-visit': { ar: 'معاينة', en: 'Site visit' },
+  quoted: { ar: 'تم التسعير', en: 'Quoted' },
+  completed: { ar: 'مكتمل', en: 'Completed' },
+  cancelled: { ar: 'ملغي', en: 'Cancelled' },
+  paid: { ar: 'مدفوع', en: 'Paid' },
+  failed: { ar: 'فشل', en: 'Failed' },
+  refunded: { ar: 'مسترد', en: 'Refunded' },
+  draft: { ar: 'مسودة', en: 'Draft' },
+  inactive: { ar: 'غير نشط', en: 'Inactive' },
+  sold: { ar: 'اتباع', en: 'Sold' },
+  disabled: { ar: 'متوقف', en: 'Disabled' },
+  archived: { ar: 'مؤرشف', en: 'Archived' },
+  suspended: { ar: 'موقوف', en: 'Suspended' },
+  converted: { ar: 'اتحوّل لعقار', en: 'Converted' },
+  published: { ar: 'منشور', en: 'Published' },
+  submitted: { ar: 'مقدَّم', en: 'Submitted' },
+  accepted: { ar: 'مقبول', en: 'Accepted' },
+  expired: { ar: 'منتهي', en: 'Expired' },
+  verified: { ar: 'موثّق', en: 'Verified' },
+  unverified: { ar: 'غير موثّق', en: 'Unverified' },
+  open: { ar: 'مفتوح', en: 'Open' },
+  resolved: { ar: 'اتحل', en: 'Resolved' },
+  won: { ar: 'اتكسب', en: 'Won' },
+  lost: { ar: 'اتخسر', en: 'Lost' },
+};
+
 const defaultStyle = 'bg-gray-50 text-gray-600 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700';
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = '' }) => {
   // Normalize status key (handle case sensitivity)
   const statusKey = (status || '').toLowerCase();
+  // Safe outside a LanguageProvider (defaults to Arabic, the site's main language).
+  const language = useContext(LanguageContext)?.language || 'ar';
+  const label = STATUS_LABELS[statusKey]?.[language === 'en' ? 'en' : 'ar'] || (status || '—').replace(/[-_]/g, ' ');
   
   // Lookup style or fallback
   const styles = statusConfig[statusKey] || defaultStyle;
@@ -61,7 +105,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize whitespace-nowrap ${styles} ${className}`}
     >
-      {(status || 'Unknown').replace(/-/g, ' ')}
+      {label}
     </span>
   );
 };
