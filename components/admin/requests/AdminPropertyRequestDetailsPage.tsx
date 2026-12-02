@@ -9,6 +9,7 @@ import { getAllPartnersForAdmin } from '../../../services/partners';
 import { approvePropertyListingRequest } from '../../../services/propertyRequests';
 import { cairoToday, toDateInput } from '../../../utils/listingPeriod';
 import { REQUEST_STATUS_LABELS } from '../../../utils/ownerListings';
+import { useCityStore } from '../../../store/useCityStore';
 import { invalidateAllPropertyQueries } from '../../../utils/queryInvalidation';
 import { resolvePropertyReferenceCode } from '../../../utils/propertyFormShared';
 import { ArrowLeftIcon, CheckCircleIcon, XCircleIcon, BuildingIcon, UsersIcon, PhoneIcon, BedIcon, BathIcon, AreaIcon, FloorIcon, WrenchScrewdriverIcon } from '../../ui/Icons';
@@ -27,6 +28,8 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
     const { requestId } = useParams<{ requestId: string }>();
     const { language, t } = useLanguage();
     const L = (ar: string, en: string) => (language === 'ar' ? ar : en);
+    const adminCityScope = useCityStore((st) => st.adminCityScope);
+    const setAdminCityScope = useCityStore((st) => st.setAdminCityScope);
     const t_admin = t.adminDashboard.adminRequests;
     const { showToast } = useToast();
     const { currentUser } = useAuth();
@@ -137,6 +140,10 @@ const AdminPropertyRequestDetailsPage: React.FC = () => {
                 'success'
             );
             setTimeout(() => {
+                // Show the new listing in its own city dashboard.
+                if (adminCityScope !== 'all' && property.cityId && adminCityScope !== property.cityId) {
+                    setAdminCityScope(property.cityId);
+                }
                 navigate(`/admin/owner-listings/listings?highlight=${property.id}`);
             }, 900);
         },
