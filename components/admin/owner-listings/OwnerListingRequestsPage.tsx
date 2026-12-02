@@ -11,7 +11,7 @@ import { ResponsiveList } from '../../shared/ResponsiveList';
 import TableSkeleton from '../../shared/TableSkeleton';
 import ErrorState from '../../shared/ErrorState';
 import { useOwnerListingsData } from './useOwnerListingsData';
-import { getOwnerRequestBucket, REQUEST_STATUS_LABELS, whatsappLink, type OwnerRequestBucket } from '../../../utils/ownerListings';
+import { getOwnerRequestBucket, REQUEST_STATUS_LABELS, whatsappLink, type OwnerRequestBucket, paymentStatusLabel } from '../../../utils/ownerListings';
 import { cairoToday, toDateInput } from '../../../utils/listingPeriod';
 import type { AddPropertyRequest } from '../../../types';
 
@@ -153,7 +153,7 @@ const OwnerListingRequestsPage: React.FC = () => {
                                 </TableCell>
                                 <TableCell className="text-xs whitespace-nowrap">
                                     {r.cooperationType === 'paid_listing' ? (ar ? 'عرض مدفوع' : 'Paid listing') : (ar ? 'عمولة' : 'Commission')}
-                                    {(r as any).paymentStatus && <div className="text-gray-400">{(r as any).paymentStatus}</div>}
+                                    {(r as any).paymentStatus && <div className="text-gray-400">{paymentStatusLabel((r as any).paymentStatus, ar)}</div>}
                                 </TableCell>
                                 <TableCell>
                                     <span className={`inline-flex px-2 py-0.5 rounded border text-xs font-semibold ${bucketTone[b]}`}>{statusLabel(r.status)}</span>
