@@ -13,7 +13,8 @@ import { siteContentData } from '../data/content';
 import { bannersData } from '../data/banners';
 import { leadsData } from '../data/leads';
 import { requestsData } from '../data/requests';
-import { arTranslations, enTranslations } from '../data/translations';
+import { ar as arTranslations } from '../locales/ar/index';
+import { en as enTranslations } from '../locales/en/index';
 
 // @ts-ignore
 import { PrismaClient } from '@prisma/client';

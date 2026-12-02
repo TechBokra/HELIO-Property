@@ -3,10 +3,9 @@
  * `at('English')` returns the Arabic wording while the site language is Arabic,
  * and the original English otherwise. The current language is set by LanguageProvider.
  */
-let currentLanguage: 'ar' | 'en' = 'ar';
-export const setAdminTextLanguage = (lang: 'ar' | 'en') => {
-    currentLanguage = lang;
-};
+import { getAdminTextLanguage, setAdminTextLanguage } from './adminTextLanguage';
+
+export { getAdminTextLanguage, setAdminTextLanguage };
 
 const AR: Record<string, string> = {
     // General
@@ -552,7 +551,5 @@ const AR: Record<string, string> = {
     'Option 1, Option 2, Option 3': 'اختيار 1، اختيار 2، اختيار 3',
 };
 
-export const getAdminTextLanguage = () => currentLanguage;
-
-export const at = (en: string): string => (currentLanguage === 'ar' ? AR[en] ?? en : en);
+export const at = (en: string): string => (getAdminTextLanguage() === 'ar' ? AR[en] ?? en : en);
 export const hasAdminText = (en: string) => en in AR;

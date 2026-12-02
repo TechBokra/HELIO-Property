@@ -10,6 +10,28 @@ import { handleNeonCatalogRequest } from './server/neonCatalogEndpoint';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+/**
+ * Arabic is the default language and its text now loads as its own file. Without a hint the
+ * browser only asks for it after the main bundle runs; this preloads it alongside, so the
+ * first screen does not wait an extra round trip. English visitors fetch theirs on start.
+ */
+function preloadDefaultLanguagePlugin() {
+    return {
+        name: 'preload-default-language',
+        apply: 'build' as const,
+        transformIndexHtml: {
+            order: 'post' as const,
+            handler(html: string, ctx: { bundle?: Record<string, any> }) {
+                const chunk = Object.values(ctx.bundle || {}).find(
+                    (c: any) => c.type === 'chunk' && typeof c.facadeModuleId === 'string' && /locales[\\/]ar[\\/]index\.ts$/.test(c.facadeModuleId)
+                ) as { fileName: string } | undefined;
+                if (!chunk) return html;
+                return html.replace('</head>', `    <link rel="modulepreload" crossorigin href="/${chunk.fileName}">\n  </head>`);
+            },
+        },
+    };
+}
+
 function cloudinaryServerProxyPlugin() {
     return {
         name: 'cloudinary-proxy',
@@ -196,7 +218,7 @@ function cloudinaryServerProxyPlugin() {
 }
 
 export default defineConfig({
-    plugins: [react(), cloudinaryServerProxyPlugin()],
+    plugins: [react(), cloudinaryServerProxyPlugin(), preloadDefaultLanguagePlugin()],
     server: {
         host: '0.0.0.0',
         port: 3000,
@@ -219,6 +241,12 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks(id) {
+                    // Bundler helpers shared by many chunks (CommonJS interop, preload): keep them in
+                    // the core chunk, or they land beside their first user (once, the PDF library)
+                    // and every page then has to download that chunk too.
+                    if (id.includes('commonjsHelpers') || id.includes('vite/preload-helper') || id.includes('vite/modulepreload-polyfill')) {
+                        return 'vendor';
+                    }
                     if (id.includes('node_modules')) {
                         if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('canvg')) {
                             return 'pdf-export';
@@ -229,7 +257,9 @@ export default defineConfig({
                         if (id.includes('@supabase')) {
                             return 'supabase';
                         }
-                        if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom') || id.includes('@tanstack/react-query')) {
+                        // Only the core every page needs. Matched by exact package folder: a loose
+                        // includes('react') also caught react-hook-form, which only form pages use.
+                        if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@tanstack[\\/]react-query|@tanstack[\\/]query-core|@babel[\\/]runtime)[\\/]/.test(id)) {
                             return 'vendor';
                         }
                     }
