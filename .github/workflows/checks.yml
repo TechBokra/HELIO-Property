@@ -1,0 +1,36 @@
+name: Checks
+
+# Runs on every pull request and on main: types, tests, build, first-load budget,
+# unused files/dependencies. No secrets are needed (tests use stubs, no database).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check (server functions first, the app reads their built types)
+        run: ./scripts/ci-step.sh "Type check" sh -c "npx tsc -b tsconfig.node.json && npx tsc --noEmit -p ."
+      - name: Tests
+        run: ./scripts/ci-step.sh "Tests" npm test
+        env:
+          TZ: UTC
+      - name: Build
+        run: ./scripts/ci-step.sh "Build" npx vite build
+      - name: First-load budget
+        run: ./scripts/ci-step.sh "First-load budget" npm run check:size
+      - name: Unused files and dependencies
+        run: ./scripts/ci-step.sh "Unused files and dependencies" npm run check:unused

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["api/**/*.ts", "scripts/**/*.ts", "scripts/**/*.mjs", "server/**/*.ts"],
+  "project": ["**/*.{ts,tsx,mjs}"],
+  "rules": { "exports": "off", "types": "off", "enumMembers": "off", "duplicates": "off" }
+}

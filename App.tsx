@@ -7,6 +7,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import { Permission } from './types';
 import ToastContainer from './components/shared/ToastContainer';
 import BackToTopButton from './components/shared/BackToTopButton';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useLanguage } from './components/shared/LanguageContext';
 import LoadingFallback from './components/shared/LoadingFallback';
 import { useAuthStore } from './store/useAuthStore';
@@ -144,6 +145,9 @@ const App = () => {
             </Suspense>
             <ToastContainer />
             <BackToTopButton />
+            {/* Real-visitor speed measurements (Vercel Speed Insights). Sends nothing on
+                localhost; on Vercel it reports only once enabled in the project settings. */}
+            <SpeedInsights />
         </div>
     );
 };
